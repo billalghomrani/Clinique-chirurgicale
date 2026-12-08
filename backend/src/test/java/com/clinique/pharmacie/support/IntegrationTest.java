@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(EmbeddedPostgresTestConfig.class)
+@Import({EmbeddedPostgresTestConfig.class, TestUsers.class})
 @Transactional
 public @interface IntegrationTest {
 }
