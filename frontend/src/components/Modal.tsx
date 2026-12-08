@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -20,12 +20,25 @@ export default function Modal({ open, titre, onClose, children, pied, taille = '
   const boite = useRef<HTMLDivElement>(null)
   const fermer = useRef(onClose)
   fermer.current = onClose
+  // Élément à qui rendre le focus. Noté au rendu d'ouverture : un champ autoFocus de la fenêtre
+  // prend le focus avant les effets, il serait alors pris pour l'élément d'origine.
+  const [etaitOuvert, setEtaitOuvert] = useState(false)
+  const [origine, setOrigine] = useState<HTMLElement | null>(null)
+  if (open !== etaitOuvert) {
+    setEtaitOuvert(open)
+    if (open) setOrigine(document.activeElement as HTMLElement | null)
+  }
+
+  // Champ de la fenêtre qui avait pris le focus (autoFocus) : en mode strict, l'effet est rejoué
+  // après avoir rendu le focus à l'origine, il faut alors le lui redonner.
+  const cible = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!open) return
-    const precedent = document.activeElement as HTMLElement | null
-    const premier = boite.current?.querySelector<HTMLElement>('[autofocus], ' + FOCUSABLES)
-    ;(premier ?? boite.current)?.focus()
+    const actif = document.activeElement as HTMLElement | null
+    if (actif && boite.current?.contains(actif)) cible.current = actif
+    const garde = cible.current && boite.current?.contains(cible.current) ? cible.current : null
+    ;(garde ?? boite.current?.querySelector<HTMLElement>(FOCUSABLES) ?? boite.current)?.focus()
     function touche(e: globalThis.KeyboardEvent) {
       if (e.key === 'Escape') {
         e.stopPropagation()
@@ -46,9 +59,9 @@ export default function Modal({ open, titre, onClose, children, pied, taille = '
     document.addEventListener('keydown', touche)
     return () => {
       document.removeEventListener('keydown', touche)
-      precedent?.focus()
+      origine?.focus()
     }
-  }, [open])
+  }, [open, origine])
 
   if (!open) return null
   return createPortal(

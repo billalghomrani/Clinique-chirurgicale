@@ -53,7 +53,7 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-.codes-fabricant .code-produit {
+.codes-fabricant .code {
   flex: 1;
 }
 

@@ -1,6 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiFetch, type PageResponse } from '../../api/client'
 
+/** Rôles qui créent ou modifient des produits (comme le serveur). */
+export const ROLES_ECRITURE_PRODUIT = ['PHARMACIEN', 'PREPARATEUR'] as const
+
 export type CodeFabricantDto = { id: number; code: string; type: 'GTIN' | 'HIBC' | 'AUTRE' }
 
 export type ProduitDto = {

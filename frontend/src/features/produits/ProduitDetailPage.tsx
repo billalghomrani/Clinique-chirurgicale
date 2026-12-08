@@ -13,10 +13,9 @@ import ScanInput from '../../components/ScanInput'
 import { useToast } from '../../components/Toast'
 import { useErrorMessage } from '../../components/useErrorMessage'
 import { formatMontant, formatNombre } from '../../format'
-import { ajouterCodeFabricant, CLES_PRODUITS, supprimerCodeFabricant, useProduit, type CodeFabricantDto, type ProduitDto } from './api'
+import { ajouterCodeFabricant, CLES_PRODUITS, ROLES_ECRITURE_PRODUIT, supprimerCodeFabricant, useProduit, type CodeFabricantDto, type ProduitDto } from './api'
 import ProduitForm from './ProduitForm'
 import './produits.css'
-import { ROLES_ECRITURE_PRODUIT } from './ProduitsPage'
 
 export default function ProduitDetailPage() {
   const { t } = useTranslation()
@@ -55,7 +54,7 @@ function Fiche({ produit: p }: { produit: ProduitDto }) {
             {p.nom} {!p.actif && <Badge>{t('commun.inactif')}</Badge>}
           </h1>
           <p>
-            <span className="code-produit">{p.code}</span>
+            <span className="code">{p.code}</span>
             {p.formeDosage ? `, ${p.formeDosage}` : ''}
           </p>
         </div>
@@ -165,14 +164,14 @@ function CodesFabricant({ produit: p, peutModifier }: { produit: ProduitDto; peu
       <h2 id="titre-codes" className="panneau-titre">
         {t('produits.codesFabricant')}
       </h2>
-      <p className="texte-secondaire">{t('produits.codesFabricantIntro')}</p>
+      <p className="muet">{t('produits.codesFabricantIntro')}</p>
       {p.codesFabricant.length === 0 ? (
-        <p className="texte-secondaire">{t('produits.codesFabricantVide')}</p>
+        <p className="muet">{t('produits.codesFabricantVide')}</p>
       ) : (
         <ul className="codes-fabricant">
           {p.codesFabricant.map((c) => (
             <li key={c.id}>
-              <span className="code-produit">{c.code}</span>
+              <span className="code">{c.code}</span>
               <Badge ton="info">{t(`produits.typeCode.${c.type}`)}</Badge>
               {peutModifier && (
                 <Button taille="petite" variant="ghost" onClick={() => setARetirer(c)}>

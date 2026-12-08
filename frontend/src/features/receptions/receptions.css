@@ -1,0 +1,168 @@
+/* En-tête : fournisseur, bon de livraison, date */
+.entete-reception {
+  display: grid;
+  grid-template-columns: minmax(14rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr);
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+/* Le champ de scan domine l'écran : c'est là que tout commence */
+.zone-scan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.zone-scan .scan {
+  flex: 1;
+}
+
+.zone-scan .scan-champ {
+  inline-size: 100%;
+}
+
+.message-alerte-scan {
+  margin-block-end: var(--space-3);
+  padding: var(--space-3);
+  border-inline-start: 4px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.table-reception td {
+  vertical-align: top;
+}
+
+.table-reception td:first-child {
+  min-inline-size: 14rem;
+}
+
+.table-reception .origine {
+  margin-block-start: var(--space-1);
+}
+
+.table-reception input {
+  min-block-size: 2.25rem;
+}
+
+.table-reception .champ-lot {
+  inline-size: 8rem;
+}
+
+.table-reception input[type='date'] {
+  inline-size: 9rem;
+}
+
+.champ-nombre {
+  inline-size: 5rem;
+  text-align: end;
+}
+
+.table-reception .champ-prix {
+  inline-size: 6.5rem;
+  text-align: end;
+}
+
+.sous-texte {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Chaque ligne est un tbody (ligne + erreurs) : garder le trait entre deux lignes */
+.table-reception tbody tr:last-child td {
+  border-block-end: 1px solid var(--color-border);
+}
+
+/* Ligne touchée par le dernier scan */
+.table-reception .ligne-active td {
+  background: var(--color-primary-soft);
+}
+
+.table-reception .ligne-active tr:first-child td:first-child {
+  position: relative;
+}
+
+.table-reception .ligne-active tr:first-child td:first-child::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 4px;
+  background: var(--color-primary);
+}
+
+.table-reception .ligne-erreurs td {
+  padding-block: var(--space-1) var(--space-2);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.table-reception tfoot td {
+  border-block-end: 0;
+  background: var(--color-surface-muted);
+  font-weight: 600;
+}
+
+.actions-reception {
+  margin-block-start: var(--space-4);
+}
+
+/* Recherche de produit dans les fenêtres */
+.choix-produit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.choix-produit-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.choix-produit-liste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+}
+
+.choix-produit-liste li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.choix-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choix-format legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+
+@media (max-width: 60rem) {
+  .entete-reception {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zone-scan {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

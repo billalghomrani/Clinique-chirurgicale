@@ -225,7 +225,9 @@
   background: var(--color-surface);
 }
 
+/* Code produit, lot ou code-barres : chiffres alignés, lisibles d'un coup d'œil */
 .code {
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -481,17 +483,6 @@ a.btn {
   text-decoration: none;
 }
 
-/* Code produit ou code-barres : chiffres alignés, lisibles d'un coup d'œil */
-.code-produit {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.texte-secondaire {
-  color: var(--color-text-muted);
-}
-
 /* Fil d'Ariane au-dessus du titre d'une fiche */
 .fil {
   margin-block-end: var(--space-1);
@@ -514,4 +505,39 @@ a.btn {
 .fiche dd {
   margin: 0;
   font-weight: 600;
+}
+
+/* Bascule à deux choix (boutons aria-pressed) */
+.bascule {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.bascule button {
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bascule button + button {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.bascule button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.bascule-petite button {
+  min-block-size: 2rem;
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
 }

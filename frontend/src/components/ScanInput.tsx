@@ -60,6 +60,7 @@ export default function ScanInput({ onScan, placeholder, garderFocus = false, di
         onBlur={sortie}
         placeholder={placeholder ?? t('scan.placeholder')}
         disabled={disabled}
+        autoFocus={garderFocus}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"

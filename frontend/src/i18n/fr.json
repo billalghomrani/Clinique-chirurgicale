@@ -192,6 +192,94 @@
     "introuvable": "Ce produit n'existe pas ou a été supprimé.",
     "retourListe": "Retour aux produits"
   },
+  "reception": {
+    "nouvelle": "Nouvelle réception",
+    "intro": "Scannez chaque boîte reçue : le lot et la date de péremption sont lus sur le code quand il les contient.",
+    "fournisseur": "Fournisseur",
+    "choisirFournisseur": "Choisir le fournisseur",
+    "numeroBl": "N° de bon de livraison",
+    "dateReception": "Date de réception",
+    "scanPlaceholder": "Scannez une boîte, ou saisissez son code puis Entrée",
+    "produit": "Produit",
+    "lot": "N° de lot",
+    "peremption": "Péremption",
+    "conditionnement": "Reçu par",
+    "BOITE": "Boîte",
+    "UNITE": "Unité",
+    "quantite": "Quantité",
+    "prixUnitaire": "Prix unitaire",
+    "parBoite": "par boîte",
+    "parUnite": "par {{unite}}",
+    "equivalent": "soit {{n}} {{unite}}",
+    "montant": "Montant",
+    "sources": {
+      "GS1_AVEC_LOT": "Code GS1",
+      "HIBC_AVEC_LOT": "Code HIBC",
+      "ETIQUETTE_INTERNE": "Étiquette clinique",
+      "CODE_FIXE": "Code sans lot",
+      "SANS_CODE": "Sans code"
+    },
+    "retirer": "Retirer",
+    "retirerLigne": "Retirer la ligne {{nom}}",
+    "aSaisir": "À saisir",
+    "vide": "Aucune boîte scannée",
+    "videTexte": "Chaque scan ajoute une ligne, ou augmente la quantité si le même lot est déjà listé.",
+    "ajouterSansCode": "Ajouter un article sans code",
+    "valider": "Valider la réception",
+    "resume": "{{lignes}} ligne(s), {{boites}} boîte(s)",
+    "total": "Total",
+    "enregistree": "Réception {{numero}} enregistrée.",
+    "erreurs": {
+      "lotRequis": "Saisissez le numéro de lot.",
+      "peremptionRequise": "Saisissez la date de péremption.",
+      "quantite": "Quantité : nombre entier d'au moins 1.",
+      "prix": "Prix : montant attendu, ex. 1200 ou 1200,50.",
+      "fournisseurRequis": "Choisissez le fournisseur.",
+      "aucuneLigne": "Scannez au moins une boîte avant de valider.",
+      "aCorriger": "Certaines lignes sont à compléter : voir les messages en rouge."
+    },
+    "avertissements": {
+      "CODE_INVALIDE": "Code non reconnu : « {{valeur}} ». Scannez à nouveau. Si le texte ne ressemble pas au code imprimé, vérifiez la configuration du lecteur (clavier AZERTY).",
+      "SECONDAIRE_SANS_LIGNE": "Ce code ne contient que le lot et la péremption. Scannez d'abord le code produit de la même boîte.",
+      "decodage": "Le code « {{valeur}} » n'a pas pu être lu."
+    },
+    "sansCode": {
+      "titre": "Ajouter un article sans code-barres",
+      "ajouter": "Ajouter",
+      "creer": "Créer un nouveau produit"
+    },
+    "lier": {
+      "titre": "Code-barres inconnu",
+      "intro": "Ce code n'est rattaché à aucun produit. Rattachez-le une fois : il sera reconnu à chaque réception.",
+      "code": "Code scanné",
+      "luSurCode": "Lu sur le code",
+      "lotLu": "Lot {{lot}}",
+      "peremptionLue": "péremption {{date}}",
+      "existant": "Lier à un produit existant",
+      "creer": "Créer un produit",
+      "lier": "Lier"
+    },
+    "choix": {
+      "rechercher": "Rechercher le produit",
+      "rechercheAide": "Nom ou code produit",
+      "aucun": "Aucun produit actif ne correspond.",
+      "saisir": "Tapez au moins 2 caractères."
+    }
+  },
+  "etiquettes": {
+    "titre": "Imprimer les étiquettes",
+    "intro": "Collez une étiquette sur chaque boîte qui n'a pas de code-barres avec lot et péremption : elle sera scannée à chaque sortie.",
+    "aucuneRequise": "Tous les articles reçus portent un code-barres avec lot et péremption : aucune étiquette n'est nécessaire. Vous pouvez quand même en imprimer.",
+    "imprimerLigne": "Imprimer des étiquettes pour {{nom}}, lot {{lot}}",
+    "nombre": "Étiquettes",
+    "nombreLigne": "Nombre d'étiquettes pour {{nom}}, lot {{lot}}",
+    "requise": "Nécessaire",
+    "format": "Format",
+    "THERMIQUE": "Étiqueteuse thermique, 50 × 30 mm",
+    "A4": "Planche A4, 24 étiquettes (3 × 8)",
+    "imprimer": "Imprimer {{n}} étiquette(s)",
+    "terminer": "Terminer"
+  },
   "erreurs": {
     "INCONNUE": "Une erreur inattendue s'est produite. Réessayez ; si elle persiste, prévenez l'administrateur.",
     "RESEAU": "Le serveur ne répond pas. Vérifiez la connexion au réseau de la clinique puis réessayez.",

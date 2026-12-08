@@ -44,6 +44,10 @@ describe('ScanInput', () => {
     expect(onScan).toHaveBeenCalledWith('4006381333931')
   })
 
+  it('avec garderFocus, prend le focus dès l’affichage pour le premier scan', () => {
+    expect(afficher(true).champ).toHaveFocus()
+  })
+
   it('garde le focus après un clic hors des champs', async () => {
     const { champ } = afficher(true)
     const user = userEvent.setup()

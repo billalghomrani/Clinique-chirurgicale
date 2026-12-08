@@ -12,13 +12,10 @@ import Pagination from '../../components/Pagination'
 import { useErrorMessage } from '../../components/useErrorMessage'
 import { formatMontant, formatNombre } from '../../format'
 import { useCategories } from '../parametres/api'
-import { useProduits, type ProduitDto } from './api'
+import { ROLES_ECRITURE_PRODUIT, useProduits, type ProduitDto } from './api'
 import './produits.css'
 
 const TAILLE = 20
-
-/** Écrans qui créent ou modifient des produits. */
-export const ROLES_ECRITURE_PRODUIT = ['PHARMACIEN', 'PREPARATEUR'] as const
 
 export default function ProduitsPage() {
   const { t } = useTranslation()
@@ -109,7 +106,7 @@ export default function ProduitsPage() {
               />
             }
             colonnes={[
-              { cle: 'code', titre: t('produits.code'), largeur: '8rem', rendu: (p) => <span className="code-produit">{p.code}</span> },
+              { cle: 'code', titre: t('produits.code'), largeur: '8rem', rendu: (p) => <span className="code">{p.code}</span> },
               {
                 cle: 'nom',
                 titre: t('produits.nom'),
