@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthContext'
 import LoginPage from './auth/LoginPage'
 import RequireAuth from './auth/RequireAuth'
 import './components/components.css'
+import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
 import PageEnConstruction from './pages/PageEnConstruction'
 
@@ -16,6 +17,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ToastProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/connexion" element={<LoginPage />} />
@@ -40,6 +42,7 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
   )

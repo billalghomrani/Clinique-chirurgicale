@@ -6,7 +6,23 @@
   "commun": {
     "chargement": "Chargement…",
     "enConstruction": "Cet écran sera disponible dans une prochaine étape.",
-    "pageIntrouvable": "Page introuvable"
+    "pageIntrouvable": "Page introuvable",
+    "fermer": "Fermer",
+    "annuler": "Annuler",
+    "enregistrer": "Enregistrer",
+    "modifier": "Modifier",
+    "supprimer": "Supprimer",
+    "ajouter": "Ajouter",
+    "rechercher": "Rechercher",
+    "actif": "Actif",
+    "inactif": "Inactif",
+    "activer": "Activer",
+    "desactiver": "Désactiver",
+    "tous": "Tous",
+    "oui": "Oui",
+    "non": "Non",
+    "enregistre": "Enregistré.",
+    "erreurChargement": "Impossible de charger les données."
   },
   "auth": {
     "titre": "Connexion",
@@ -33,6 +49,16 @@
     "services": "Services et blocs",
     "categories": "Catégories",
     "utilisateurs": "Utilisateurs"
+  },
+  "scan": {
+    "label": "Lecture de code-barres",
+    "placeholder": "Scannez un code-barres ou saisissez-le puis Entrée"
+  },
+  "pagination": {
+    "label": "Pages",
+    "resume": "{{debut}}–{{fin}} sur {{total}}",
+    "precedente": "Précédente",
+    "suivante": "Suivante"
   },
   "erreurs": {
     "INCONNUE": "Une erreur inattendue s'est produite. Réessayez ; si elle persiste, prévenez l'administrateur.",
