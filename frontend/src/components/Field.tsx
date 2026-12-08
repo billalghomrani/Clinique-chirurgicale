@@ -6,11 +6,13 @@ type Props = {
   hint?: ReactNode
   requis?: boolean
   className?: string
+  /** Élément affiché à côté du champ (ex. bouton « Proposer »). */
+  suffixe?: ReactNode
   children: ReactElement<Record<string, unknown>>
 }
 
 /** Libellé + champ + aide + erreur, reliés pour les lecteurs d'écran. */
-export default function Field({ label, error, hint, requis, className, children }: Props) {
+export default function Field({ label, error, hint, requis, className, suffixe, children }: Props) {
   const id = useId()
   const idAide = hint ? `${id}-aide` : undefined
   const idErreur = error ? `${id}-erreur` : undefined
@@ -30,7 +32,14 @@ export default function Field({ label, error, hint, requis, className, children 
         {label}
         {requis && <span aria-hidden="true"> *</span>}
       </label>
-      {champ}
+      {suffixe ? (
+        <div className="champ-ligne">
+          {champ}
+          {suffixe}
+        </div>
+      ) : (
+        champ
+      )}
       {hint && (
         <p id={idAide} className="champ-aide">
           {hint}

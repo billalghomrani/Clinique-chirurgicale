@@ -10,6 +10,9 @@ import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
 import FournisseursPage from './features/fournisseurs/FournisseursPage'
 import CategoriesPage from './features/parametres/CategoriesPage'
+import ProduitDetailPage from './features/produits/ProduitDetailPage'
+import ProduitNouveauPage from './features/produits/ProduitNouveauPage'
+import ProduitsPage from './features/produits/ProduitsPage'
 import ServicesPage from './features/parametres/ServicesPage'
 import UtilisateursPage from './features/parametres/UtilisateursPage'
 import PageEnConstruction from './pages/PageEnConstruction'
@@ -34,9 +37,9 @@ export default function App() {
                 <Route path="receptions" element={bientot('menu.receptions')} />
                 <Route path="receptions/nouvelle" element={bientot('menu.receptions')} />
                 <Route path="receptions/:id" element={bientot('menu.receptions')} />
-                <Route path="produits" element={bientot('menu.produits')} />
-                <Route path="produits/nouveau" element={bientot('menu.produits')} />
-                <Route path="produits/:id" element={bientot('menu.produits')} />
+                <Route path="produits" element={<ProduitsPage />} />
+                <Route path="produits/nouveau" element={<ProduitNouveauPage />} />
+                <Route path="produits/:id" element={<ProduitDetailPage />} />
                 <Route path="fournisseurs" element={<FournisseursPage />} />
                 <Route path="parametres/services" element={<ServicesPage />} />
                 <Route path="parametres/categories" element={<CategoriesPage />} />

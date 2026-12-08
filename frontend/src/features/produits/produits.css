@@ -1,0 +1,70 @@
+.panneau-formulaire {
+  max-inline-size: 64rem;
+}
+
+/* Fiche à saisir : identité, classement, conditionnement, prix */
+.grille-produit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.grille-produit .etendu {
+  grid-column: span 2;
+}
+
+@media (max-width: 48rem) {
+  .grille-produit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grille-produit .etendu {
+    grid-column: auto;
+  }
+}
+
+.cellule-produit {
+  display: flex;
+  flex-direction: column;
+}
+
+.cellule-produit span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.codes-fabricant {
+  margin-block: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.codes-fabricant li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+}
+
+.codes-fabricant li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.codes-fabricant .code-produit {
+  flex: 1;
+}
+
+.scan-code-fabricant {
+  max-inline-size: 36rem;
+  margin-block-start: var(--space-4);
+}
+
+.page-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}

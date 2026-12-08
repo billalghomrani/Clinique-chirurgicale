@@ -35,6 +35,7 @@
 
 .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  color: var(--color-on-primary);
 }
 
 .btn-secondary {
@@ -45,6 +46,7 @@
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 .btn-danger {
@@ -54,6 +56,7 @@
 
 .btn-danger:hover:not(:disabled) {
   filter: brightness(0.92);
+  color: var(--color-on-primary);
 }
 
 .btn-ghost {
@@ -63,6 +66,7 @@
 
 .btn-ghost:hover:not(:disabled) {
   background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .btn svg {
@@ -87,6 +91,16 @@
 .champ-aide {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
+}
+
+.champ-ligne {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.champ-ligne > :first-child {
+  flex: 1;
+  min-inline-size: 0;
 }
 
 .champ-erreur {
@@ -460,4 +474,44 @@
 .fin-actions {
   justify-content: flex-end;
   flex-wrap: nowrap;
+}
+
+/* Lien présenté comme un bouton (les règles :hover ci-dessus fixent aussi la couleur du texte) */
+a.btn {
+  text-decoration: none;
+}
+
+/* Code produit ou code-barres : chiffres alignés, lisibles d'un coup d'œil */
+.code-produit {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.texte-secondaire {
+  color: var(--color-text-muted);
+}
+
+/* Fil d'Ariane au-dessus du titre d'une fiche */
+.fil {
+  margin-block-end: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+/* Fiche : paires libellé / valeur en grille */
+.fiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+}
+
+.fiche dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.fiche dd {
+  margin: 0;
+  font-weight: 600;
 }
