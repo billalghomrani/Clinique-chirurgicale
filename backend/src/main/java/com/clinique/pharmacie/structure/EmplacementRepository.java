@@ -1,0 +1,21 @@
+package com.clinique.pharmacie.structure;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface EmplacementRepository extends JpaRepository<Emplacement, Long> {
+
+    Optional<Emplacement> findFirstByType(EmplacementType type);
+
+    Optional<Emplacement> findByUniteId(Long uniteId);
+
+    List<Emplacement> findByUniteServiceId(Long serviceId);
+
+    /** La pharmacie centrale (créée par la migration V1, toujours présente). */
+    default Emplacement central() {
+        return findFirstByType(EmplacementType.CENTRAL)
+                .orElseThrow(() -> new IllegalStateException("Emplacement central absent"));
+    }
+}
