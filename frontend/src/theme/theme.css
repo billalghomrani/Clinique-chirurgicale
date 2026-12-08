@@ -1,0 +1,63 @@
+/*
+ * Couleurs de l'application : c'est le SEUL fichier à modifier pour changer les couleurs.
+ * Identité « bloc opératoire » : bleu pétrole des champs et tenues de bloc, fond blanc stérile.
+ * Les paires texte / fond respectent le contraste WCAG AA (4,5:1 minimum).
+ */
+:root {
+  /* Couleur principale : boutons principaux, liens, case cochée, champ de scan actif */
+  --color-primary: #0b5d6b;
+  /* Couleur principale au survol ou à l'appui d'un bouton */
+  --color-primary-hover: #084a55;
+  /* Fond léger de la couleur principale : ligne sélectionnée, zone de scan, élément mis en avant */
+  --color-primary-soft: #e2f0f1;
+  /* Texte et icônes posés sur la couleur principale */
+  --color-on-primary: #ffffff;
+
+  /* Fond général de l'écran, derrière les panneaux */
+  --color-bg: #f2f5f5;
+  /* Fond des panneaux, tableaux, fenêtres et champs de saisie */
+  --color-surface: #ffffff;
+  /* Fond discret : en-têtes de tableau, lignes alternées, zones désactivées */
+  --color-surface-muted: #eaf0f0;
+  /* Bordures et séparateurs */
+  --color-border: #d2dcdc;
+
+  /* Texte principal */
+  --color-text: #17292b;
+  /* Texte secondaire : libellés, aides, dates de création */
+  --color-text-muted: #556a6c;
+
+  /* Succès : réception enregistrée, stock suffisant, péremption lointaine */
+  --color-success: #1f7a3a;
+  /* Fond des messages et badges de succès */
+  --color-success-soft: #e3f2e7;
+  /* Alerte : péremption proche, stock sous le seuil */
+  --color-warning: #8a5a00;
+  /* Fond des messages et badges d'alerte */
+  --color-warning-soft: #fbf0d9;
+  /* Danger : produit périmé, erreur, suppression */
+  --color-danger: #b42318;
+  /* Fond des messages et badges de danger */
+  --color-danger-soft: #fdecea;
+  /* Information : aides, codes reconnus, messages neutres */
+  --color-info: #1d5fa8;
+  /* Fond des messages et badges d'information */
+  --color-info-soft: #e6eff9;
+
+  /* Fond du menu latéral */
+  --color-sidebar-bg: #0c353d;
+  /* Texte du menu latéral */
+  --color-sidebar-text: #c9dfe1;
+  /* Fond de l'entrée de menu de la page ouverte */
+  --color-sidebar-active-bg: #14535e;
+  /* Texte de l'entrée de menu de la page ouverte */
+  --color-sidebar-active-text: #ffffff;
+
+  /* Contour visible autour de l'élément actif au clavier (touche Tab) */
+  --color-focus-ring: #1a8fa8;
+
+  /* Voile sombre derrière les fenêtres (Modal) */
+  --color-overlay: rgba(12, 32, 36, 0.45);
+  /* Ombre des fenêtres et notifications flottantes */
+  --color-shadow: rgba(12, 32, 36, 0.18);
+}
