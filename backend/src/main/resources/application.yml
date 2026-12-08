@@ -16,3 +16,12 @@ server:
   servlet:
     session:
       timeout: 10h
+
+app:
+  etiquettes:
+    thermique:
+      largeur-mm: 50
+      hauteur-mm: 30
+    a4:
+      colonnes: 3
+      lignes: 8
