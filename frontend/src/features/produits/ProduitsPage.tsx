@@ -91,6 +91,7 @@ export default function ProduitsPage() {
           {t('produits.inclureInactifs')}
         </label>
       </div>
+      {produits.isPending && <p role="status">{t('commun.chargement')}</p>}
       {produits.isError && <p className="message-erreur">{message(produits.error)}</p>}
       {produits.data && (
         <>

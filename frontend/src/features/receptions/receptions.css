@@ -66,13 +66,6 @@
   text-align: end;
 }
 
-.sous-texte {
-  display: block;
-  margin-block-start: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
 /* Chaque ligne est un tbody (ligne + erreurs) : garder le trait entre deux lignes */
 .table-reception tbody tr:last-child td {
   border-block-end: 1px solid var(--color-border);
@@ -101,12 +94,6 @@
   background: var(--color-danger-soft);
   color: var(--color-danger);
   font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.table-reception tfoot td {
-  border-block-end: 0;
-  background: var(--color-surface-muted);
   font-weight: 600;
 }
 

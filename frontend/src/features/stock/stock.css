@@ -1,0 +1,57 @@
+/*
+ * Étiquette de lot : le repère de l'application. Le numéro de lot dans un cadre, bordé du côté
+ * du début de la couleur de sa péremption (correcte, proche, dépassée).
+ */
+.etiquette-lot {
+  display: inline-block;
+  padding-block: 0.125rem;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.etiquette-lot-ok {
+  border-inline-start-color: var(--color-success);
+}
+
+.etiquette-lot-proche {
+  border-inline-start-color: var(--color-warning);
+}
+
+.etiquette-lot-perime {
+  border-inline-start-color: var(--color-danger);
+}
+
+.date-peremption,
+.quantite-alerte {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quantite-alerte {
+  justify-content: flex-end;
+}
+
+.quantite {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trajet {
+  white-space: nowrap;
+}
+
+/* Chiffres clés au-dessus des lots */
+.resume-stock {
+  margin-block-end: var(--space-5);
+  padding-block-end: var(--space-5);
+  border-block-end: 1px solid var(--color-border);
+}

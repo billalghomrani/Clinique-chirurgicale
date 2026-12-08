@@ -1,4 +1,6 @@
-import { apiFetch } from '../../api/client'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { apiFetch, type PageResponse } from '../../api/client'
+import type { LigneEtiquette } from '../etiquettes/api'
 import type { ProduitResume } from '../produits/api'
 
 export type BarcodeType = 'INTERNE' | 'GS1' | 'HIBC' | 'HIBC_SECONDAIRE' | 'SIMPLE' | 'INVALIDE'
@@ -62,7 +64,39 @@ export type ReceptionDto = {
   lignes: LigneReceptionDto[]
 }
 
+export type ReceptionResumeDto = {
+  id: number
+  numero: string
+  dateReception: string
+  fournisseurNom: string
+  numeroBl: string | null
+  nombreLignes: number
+  valeurTotale: number
+}
+
+export const useReceptions = (page: number, size = 20) =>
+  useQuery({
+    queryKey: ['receptions', 'liste', page, size],
+    queryFn: () => apiFetch<PageResponse<ReceptionResumeDto>>(`/api/receptions?page=${page}&size=${size}`),
+    placeholderData: keepPreviousData,
+  })
+
+export const useReception = (id: number) =>
+  useQuery({ queryKey: ['receptions', 'detail', id], queryFn: () => apiFetch<ReceptionDto>(`/api/receptions/${id}`) })
+
 export const decoder = (valeur: string) => apiFetch<Decodage>(`/api/codes/decoder?valeur=${encodeURIComponent(valeur)}`)
 
 export const creerReception = (req: CreerReceptionReq) =>
   apiFetch<ReceptionDto>('/api/receptions', { method: 'POST', json: req })
+
+/** Lignes d'une réception à proposer à l'impression : une étiquette par boîte reçue. */
+export const lignesEtiquettesReception = (r: ReceptionDto): LigneEtiquette[] =>
+  r.lignes.map((l) => ({
+    cle: String(l.id),
+    lotId: l.lotId,
+    produitNom: l.produitNom,
+    numeroLot: l.numeroLot,
+    datePeremption: l.datePeremption,
+    nombre: l.nombreBoites,
+    requise: l.etiquettesRequises,
+  }))

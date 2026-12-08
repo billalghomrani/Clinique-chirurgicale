@@ -4,8 +4,7 @@ import Button from '../../components/Button'
 import Modal from '../../components/Modal'
 import { useErrorMessage } from '../../components/useErrorMessage'
 import { formatDate, formatNombre } from '../../format'
-import { imprimerEtiquettes, type FormatEtiquette } from '../etiquettes/api'
-import type { ReceptionDto } from './api'
+import { imprimerEtiquettes, type FormatEtiquette, type LigneEtiquette } from '../etiquettes/api'
 
 const CLE_FORMAT = 'pharma.etiquettes.format'
 const FORMATS: FormatEtiquette[] = ['THERMIQUE', 'A4']
@@ -20,28 +19,28 @@ function formatMemorise(): FormatEtiquette {
 }
 
 type Choix = { coche: boolean; nombre: string }
-type Props = { reception: ReceptionDto; onFermer: () => void }
+type Props = { lignes: LigneEtiquette[]; onFermer: () => void }
 
-/** Après une réception : étiquettes des boîtes sans code-barres lot/péremption, et autres à la demande. */
-export default function EtiquettesDialog({ reception, onFermer }: Props) {
+/** Étiquettes de lots : celles qui sont nécessaires sont cochées, les autres s'ajoutent à la demande. */
+export default function EtiquettesDialog({ lignes: initiales, onFermer }: Props) {
   const { t } = useTranslation()
   const message = useErrorMessage()
   // Lignes qui exigent une étiquette d'abord, puis les autres.
-  const lignes = [...reception.lignes].sort((a, b) => Number(b.etiquettesRequises) - Number(a.etiquettesRequises))
-  const [choix, setChoix] = useState<Record<number, Choix>>(() =>
-    Object.fromEntries(reception.lignes.map((l) => [l.id, { coche: l.etiquettesRequises, nombre: String(l.nombreBoites) }])),
+  const [lignes] = useState(() => [...initiales].sort((a, b) => Number(b.requise) - Number(a.requise)))
+  const [choix, setChoix] = useState<Record<string, Choix>>(() =>
+    Object.fromEntries(initiales.map((l) => [l.cle, { coche: l.requise, nombre: String(l.nombre) }])),
   )
   const [format, setFormat] = useState<FormatEtiquette>(formatMemorise)
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState<unknown>(null)
-  const aucuneRequise = reception.lignes.every((l) => !l.etiquettesRequises)
+  const aucuneRequise = lignes.every((l) => !l.requise)
 
   const items = lignes
-    .filter((l) => choix[l.id].coche && /^\d+$/.test(choix[l.id].nombre) && Number(choix[l.id].nombre) > 0)
-    .map((l) => ({ lotId: l.lotId, nombre: Number(choix[l.id].nombre) }))
+    .filter((l) => choix[l.cle].coche && /^\d+$/.test(choix[l.cle].nombre) && Number(choix[l.cle].nombre) > 0)
+    .map((l) => ({ lotId: l.lotId, nombre: Number(choix[l.cle].nombre) }))
   const total = items.reduce((s, i) => s + i.nombre, 0)
 
-  const changer = (id: number, c: Partial<Choix>) => setChoix((ancien) => ({ ...ancien, [id]: { ...ancien[id], ...c } }))
+  const changer = (cle: string, c: Partial<Choix>) => setChoix((ancien) => ({ ...ancien, [cle]: { ...ancien[cle], ...c } }))
 
   function choisirFormat(f: FormatEtiquette) {
     setFormat(f)
@@ -96,19 +95,19 @@ export default function EtiquettesDialog({ reception, onFermer }: Props) {
             </thead>
             <tbody>
               {lignes.map((l) => {
-                const c = choix[l.id]
+                const c = choix[l.cle]
                 return (
-                  <tr key={l.id}>
+                  <tr key={l.cle}>
                     <td>
                       <input
                         type="checkbox"
                         checked={c.coche}
-                        onChange={(e) => changer(l.id, { coche: e.target.checked })}
+                        onChange={(e) => changer(l.cle, { coche: e.target.checked })}
                         aria-label={t('etiquettes.imprimerLigne', { nom: l.produitNom, lot: l.numeroLot })}
                       />
                     </td>
                     <td>
-                      <strong>{l.produitNom}</strong> {l.etiquettesRequises && <span className="muet">({t('etiquettes.requise')})</span>}
+                      <strong>{l.produitNom}</strong> {l.requise && <span className="muet">({t('etiquettes.requise')})</span>}
                     </td>
                     <td className="code">{l.numeroLot}</td>
                     <td>{formatDate(l.datePeremption)}</td>
@@ -116,7 +115,7 @@ export default function EtiquettesDialog({ reception, onFermer }: Props) {
                       <input
                         className="champ-nombre"
                         value={c.nombre}
-                        onChange={(e) => changer(l.id, { nombre: e.target.value, coche: true })}
+                        onChange={(e) => changer(l.cle, { nombre: e.target.value, coche: true })}
                         inputMode="numeric"
                         aria-label={t('etiquettes.nombreLigne', { nom: l.produitNom, lot: l.numeroLot })}
                       />

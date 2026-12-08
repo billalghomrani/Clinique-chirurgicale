@@ -541,3 +541,49 @@ a.btn {
   padding-inline: var(--space-3);
   font-size: var(--text-sm);
 }
+
+/* Cellule produit : nom puis code et détails en plus discret */
+.cellule-produit {
+  display: flex;
+  flex-direction: column;
+}
+
+.cellule-produit > span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Précision sous une valeur de tableau */
+.sous-texte {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Ligne de total en pied de tableau */
+.table tfoot td {
+  border-block-end: 0;
+  background: var(--color-surface-muted);
+  font-weight: 600;
+}
+
+/* Titre de section suivi d'un lien à son extrémité */
+.entete-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.filtre-actif {
+  margin-block-end: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}

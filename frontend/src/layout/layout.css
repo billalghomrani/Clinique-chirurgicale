@@ -174,19 +174,19 @@
   gap: var(--space-2);
 }
 
-.en-construction {
+.page-introuvable {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   max-inline-size: 36rem;
   padding: var(--space-6);
-  border: 1px dashed var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
-.en-construction h1 {
-  margin-block-end: var(--space-2);
-}
-
-.en-construction p {
+.page-introuvable p {
   color: var(--color-text-muted);
 }
 

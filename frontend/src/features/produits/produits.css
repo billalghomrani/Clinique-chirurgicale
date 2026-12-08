@@ -23,16 +23,6 @@
   }
 }
 
-.cellule-produit {
-  display: flex;
-  flex-direction: column;
-}
-
-.cellule-produit span {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .codes-fabricant {
   margin-block: var(--space-4) 0;
   padding: 0;

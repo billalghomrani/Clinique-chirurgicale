@@ -3,6 +3,17 @@ import { apiBlob } from '../../api/client'
 export type FormatEtiquette = 'THERMIQUE' | 'A4'
 export type EtiquetteItem = { lotId: number; nombre: number }
 
+/** Lot proposé à l'impression : nombre d'étiquettes par défaut, cochée si l'étiquette est nécessaire. */
+export type LigneEtiquette = {
+  cle: string
+  lotId: number
+  produitNom: string
+  numeroLot: string
+  datePeremption: string
+  nombre: number
+  requise: boolean
+}
+
 /**
  * Génère le PDF des étiquettes et l'ouvre dans un nouvel onglet, d'où il s'imprime.
  * L'onglet est ouvert avant l'appel réseau, tant que le clic de l'utilisateur l'autorise ;

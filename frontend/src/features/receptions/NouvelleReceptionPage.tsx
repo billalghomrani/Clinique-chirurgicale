@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -14,7 +15,7 @@ import { useErrorMessage } from '../../components/useErrorMessage'
 import { aujourdhuiIso, formatMontant, formatNombre } from '../../format'
 import { useFournisseurs } from '../fournisseurs/api'
 import ProduitForm from '../produits/ProduitForm'
-import { creerReception, decoder, type ModeQuantite, type ReceptionDto } from './api'
+import { creerReception, decoder, lignesEtiquettesReception, type ModeQuantite, type ReceptionDto } from './api'
 import ChoixProduit from './ChoixProduit'
 import { afficherCode } from './codeAffiche'
 import EtiquettesDialog from './EtiquettesDialog'
@@ -43,6 +44,7 @@ export default function NouvelleReceptionPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const toast = useToast()
+  const client = useQueryClient()
   const message = useErrorMessage()
   const fournisseurs = useFournisseurs()
   const [entete, setEntete] = useState({ fournisseurId: '', numeroBl: '', dateReception: aujourdhuiIso() })
@@ -101,6 +103,7 @@ export default function NouvelleReceptionPage() {
           codeSource: l.codeSource,
         })),
       })
+      for (const cle of ['stock', 'mouvements', 'receptions']) void client.invalidateQueries({ queryKey: [cle] })
       toast.succes(t('reception.enregistree', { numero: reception.numero }))
       setEnregistree(reception)
     } catch (e) {
@@ -273,7 +276,7 @@ export default function NouvelleReceptionPage() {
           )}
         </Modal>
       )}
-      {enregistree && <EtiquettesDialog reception={enregistree} onFermer={() => navigate(`/receptions/${enregistree.id}`)} />}
+      {enregistree && <EtiquettesDialog lignes={lignesEtiquettesReception(enregistree)} onFermer={() => navigate(`/receptions/${enregistree.id}`)} />}
     </>
   )
 }

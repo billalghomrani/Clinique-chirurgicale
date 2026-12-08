@@ -1,5 +1,4 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { queryClient } from './api/queryClient'
 import { AuthProvider } from './auth/AuthContext'
@@ -14,14 +13,16 @@ import ProduitDetailPage from './features/produits/ProduitDetailPage'
 import ProduitNouveauPage from './features/produits/ProduitNouveauPage'
 import ProduitsPage from './features/produits/ProduitsPage'
 import NouvelleReceptionPage from './features/receptions/NouvelleReceptionPage'
+import ReceptionDetailPage from './features/receptions/ReceptionDetailPage'
+import ReceptionsPage from './features/receptions/ReceptionsPage'
+import MouvementsPage from './features/stock/MouvementsPage'
+import StockPage from './features/stock/StockPage'
+import StockProduitPage from './features/stock/StockProduitPage'
 import ServicesPage from './features/parametres/ServicesPage'
 import UtilisateursPage from './features/parametres/UtilisateursPage'
-import PageEnConstruction from './pages/PageEnConstruction'
+import PageIntrouvable from './pages/PageIntrouvable'
 
 export default function App() {
-  const { t } = useTranslation()
-  const bientot = (cle: string) => <PageEnConstruction titre={t(cle)} />
-
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -32,12 +33,12 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
                 <Route index element={<Navigate to="/stock" replace />} />
-                <Route path="stock" element={bientot('menu.stock')} />
-                <Route path="stock/produits/:id" element={bientot('menu.stock')} />
-                <Route path="mouvements" element={bientot('menu.mouvements')} />
-                <Route path="receptions" element={bientot('menu.receptions')} />
+                <Route path="stock" element={<StockPage />} />
+                <Route path="stock/produits/:id" element={<StockProduitPage />} />
+                <Route path="mouvements" element={<MouvementsPage />} />
+                <Route path="receptions" element={<ReceptionsPage />} />
                 <Route path="receptions/nouvelle" element={<NouvelleReceptionPage />} />
-                <Route path="receptions/:id" element={bientot('menu.receptions')} />
+                <Route path="receptions/:id" element={<ReceptionDetailPage />} />
                 <Route path="produits" element={<ProduitsPage />} />
                 <Route path="produits/nouveau" element={<ProduitNouveauPage />} />
                 <Route path="produits/:id" element={<ProduitDetailPage />} />
@@ -45,7 +46,7 @@ export default function App() {
                 <Route path="parametres/services" element={<ServicesPage />} />
                 <Route path="parametres/categories" element={<CategoriesPage />} />
                 <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
-                <Route path="*" element={bientot('commun.pageIntrouvable')} />
+                <Route path="*" element={<PageIntrouvable />} />
               </Route>
             </Route>
           </Routes>
