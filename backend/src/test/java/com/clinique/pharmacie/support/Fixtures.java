@@ -10,6 +10,7 @@ import com.clinique.pharmacie.produit.ProduitService;
 import com.clinique.pharmacie.structure.EmplacementRepository;
 import com.clinique.pharmacie.structure.StructureService;
 import com.clinique.pharmacie.utilisateur.Role;
+import jakarta.persistence.EntityManager;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -23,9 +24,11 @@ public class Fixtures {
     private final EmplacementRepository emplacements;
     private final JdbcClient jdbc;
     private final TestUsers users;
+    private final EntityManager entityManager;
 
     public Fixtures(ProduitService produits, StructureService structure, FournisseurService fournisseurs,
-            EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users) {
+            EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users, EntityManager entityManager) {
+        this.entityManager = entityManager;
         this.produits = produits;
         this.structure = structure;
         this.fournisseurs = fournisseurs;
@@ -50,7 +53,18 @@ public class Fixtures {
     }
 
     public void desactiverProduit(long produitId) {
-        jdbc.sql("update produit set actif = false where id = ?").param(produitId).update();
+        sql("update produit set actif = false where id = ?", produitId);
+    }
+
+    public void desactiverFournisseur(long fournisseurId) {
+        sql("update fournisseur set actif = false where id = ?", fournisseurId);
+    }
+
+    /** SQL direct, en vidant le cache JPA de la transaction de test pour que les services relisent la base. */
+    private void sql(String requete, Object... params) {
+        entityManager.flush();
+        jdbc.sql(requete).params(params).update();
+        entityManager.clear();
     }
 
     public long lot(long produitId, String numero, LocalDate peremption, String prixUnitaire) {
