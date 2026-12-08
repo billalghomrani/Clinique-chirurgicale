@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: pharmacie
+  datasource:
+    url: ${PHARMA_DB_URL:jdbc:postgresql://localhost:5432/pharmacie}
+    username: ${PHARMA_DB_USER:pharmacie}
+    password: ${PHARMA_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  servlet:
+    session:
+      timeout: 10h
