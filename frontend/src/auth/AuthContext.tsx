@@ -12,6 +12,8 @@ export type AuthValeur = {
   connecter(username: string, password: string): Promise<void>
   deconnecter(): Promise<void>
   aRole(...roles: Role[]): boolean
+  /** Vrai après un clic sur « Se déconnecter » (et non une session expirée). */
+  deconnexionVolontaire?: boolean
 }
 
 export const AuthContext = createContext<AuthValeur | null>(null)
@@ -19,6 +21,7 @@ export const AuthContext = createContext<AuthValeur | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null)
   const [chargement, setChargement] = useState(true)
+  const [deconnexionVolontaire, setDeconnexionVolontaire] = useState(false)
 
   useEffect(() => {
     let actif = true
@@ -39,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const connecter = useCallback(async (username: string, password: string) => {
     await ensureCsrf()
+    setDeconnexionVolontaire(false)
     setMe(await apiFetch<Me>('/api/auth/login', { method: 'POST', json: { username, password } }))
   }, [])
 
@@ -46,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await apiFetch<void>('/api/auth/logout', { method: 'POST' })
     } finally {
+      setDeconnexionVolontaire(true)
       setMe(null)
       queryClient.clear()
     }
@@ -54,8 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const aRole = useCallback((...roles: Role[]) => me !== null && roles.includes(me.role), [me])
 
   const valeur = useMemo(
-    () => ({ me, chargement, connecter, deconnecter, aRole }),
-    [me, chargement, connecter, deconnecter, aRole],
+    () => ({ me, chargement, connecter, deconnecter, aRole, deconnexionVolontaire }),
+    [me, chargement, connecter, deconnecter, aRole, deconnexionVolontaire],
   )
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>
 }

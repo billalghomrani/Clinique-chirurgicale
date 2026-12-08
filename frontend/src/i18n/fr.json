@@ -22,7 +22,9 @@
     "oui": "Oui",
     "non": "Non",
     "enregistre": "Enregistré.",
-    "erreurChargement": "Impossible de charger les données."
+    "erreurChargement": "Impossible de charger les données.",
+    "statut": "Statut",
+    "actions": "Actions"
   },
   "auth": {
     "titre": "Connexion",
@@ -59,6 +61,77 @@
     "resume": "{{debut}}–{{fin}} sur {{total}}",
     "precedente": "Précédente",
     "suivante": "Suivante"
+  },
+  "services": {
+    "titre": "Services et blocs",
+    "intro": "Chaque bloc ou unité dispose de sa propre pharmacie satellite, approvisionnée par la pharmacie centrale.",
+    "ajouterService": "Ajouter un service",
+    "nouveauService": "Nouveau service",
+    "modifierService": "Modifier le service",
+    "nomService": "Nom du service",
+    "serviceAjoute": "Service « {{nom}} » ajouté.",
+    "ajouterBloc": "Ajouter un bloc",
+    "ajouterLeBloc": "Ajouter le bloc",
+    "nouveauBloc": "Nouveau bloc dans {{service}}",
+    "modifierBloc": "Modifier le bloc ou l'unité",
+    "nomBloc": "Nom du bloc ou de l'unité",
+    "blocAjoute": "« {{nom}} » ajouté, avec sa pharmacie satellite.",
+    "aucunBloc": "Aucun bloc pour l'instant.",
+    "pharmacieSatellite": "Pharmacie satellite",
+    "vide": "Aucun service enregistré",
+    "videTexte": "Ajoutez les services de la clinique (Chirurgie, Maternité, Urgences…), puis leurs blocs ou unités."
+  },
+  "categories": {
+    "titre": "Catégories",
+    "intro": "Familles de produits utilisées pour filtrer le stock et les statistiques.",
+    "ajouter": "Ajouter une catégorie",
+    "nouvelle": "Nouvelle catégorie",
+    "modifier": "Modifier la catégorie",
+    "nom": "Nom de la catégorie",
+    "ajoutee": "Catégorie « {{nom}} » ajoutée.",
+    "vide": "Aucune catégorie"
+  },
+  "utilisateurs": {
+    "titre": "Utilisateurs",
+    "intro": "Chaque personne a son propre compte : toutes les opérations sont enregistrées à son nom.",
+    "ajouter": "Créer le compte",
+    "nouveau": "Nouveau compte",
+    "modifier": "Modifier le compte",
+    "identifiant": "Nom d'utilisateur",
+    "identifiantAide": "3 à 50 caractères : lettres minuscules, chiffres, point, tiret.",
+    "nomComplet": "Nom complet",
+    "role": "Rôle",
+    "roleAide": {
+      "ADMIN": "Gère les comptes, les services, les blocs et les catégories.",
+      "PHARMACIEN": "Gère les produits, les fournisseurs, les réceptions et le stock.",
+      "PREPARATEUR": "Réceptionne, crée des produits et imprime les étiquettes.",
+      "CONSULTATION": "Consulte le stock et l'historique, sans rien modifier."
+    },
+    "motDePasse": "Mot de passe",
+    "motDePasseAide": "8 caractères minimum.",
+    "compteActif": "Compte actif (peut se connecter)",
+    "changerMotDePasse": "Changer le mot de passe",
+    "nouveauMotDePasse": "Nouveau mot de passe pour {{nom}}",
+    "motDePasseChange": "Mot de passe de {{nom}} changé.",
+    "cree": "Compte de {{nom}} créé."
+  },
+  "fournisseurs": {
+    "titre": "Fournisseurs",
+    "intro": "Fournisseurs auprès desquels la pharmacie achète.",
+    "nouveau": "Nouveau fournisseur",
+    "modifier": "Modifier le fournisseur",
+    "nom": "Nom",
+    "telephone": "Téléphone",
+    "adresse": "Adresse",
+    "registreCommerce": "Registre du commerce",
+    "notes": "Notes",
+    "notesAide": "Jours de livraison, interlocuteur, conditions…",
+    "actif": "Fournisseur actif (proposé lors des réceptions)",
+    "rechercheAide": "Nom du fournisseur",
+    "cree": "Fournisseur « {{nom}} » créé.",
+    "vide": "Aucun fournisseur enregistré",
+    "videTexte": "Ajoutez vos fournisseurs pour pouvoir enregistrer leurs livraisons.",
+    "aucunResultat": "Aucun fournisseur ne correspond à « {{q}} »."
   },
   "erreurs": {
     "INCONNUE": "Une erreur inattendue s'est produite. Réessayez ; si elle persiste, prévenez l'administrateur.",

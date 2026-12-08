@@ -449,3 +449,15 @@
   min-block-size: var(--control-height);
   font-weight: 500;
 }
+
+/* Formulaire en colonne */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fin-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}

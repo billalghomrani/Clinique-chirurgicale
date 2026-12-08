@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext'
 
 /** Laisse passer les utilisateurs connectés ; les autres vont à la page de connexion. */
 export default function RequireAuth() {
-  const { me, chargement } = useAuth()
+  const { me, chargement, deconnexionVolontaire } = useAuth()
   const location = useLocation()
   const { t } = useTranslation()
   if (chargement) {
@@ -15,7 +15,9 @@ export default function RequireAuth() {
     )
   }
   if (!me) {
-    return <Navigate to="/connexion" replace state={{ from: location.pathname + location.search }} />
+    // Session expirée : on revient ensuite à la même page. Déconnexion volontaire : la personne suivante part de l'accueil.
+    const from = deconnexionVolontaire ? undefined : location.pathname + location.search
+    return <Navigate to="/connexion" replace state={from ? { from } : null} />
   }
   return <Outlet />
 }

@@ -8,6 +8,10 @@ import RequireAuth from './auth/RequireAuth'
 import './components/components.css'
 import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
+import FournisseursPage from './features/fournisseurs/FournisseursPage'
+import CategoriesPage from './features/parametres/CategoriesPage'
+import ServicesPage from './features/parametres/ServicesPage'
+import UtilisateursPage from './features/parametres/UtilisateursPage'
 import PageEnConstruction from './pages/PageEnConstruction'
 
 export default function App() {
@@ -33,10 +37,10 @@ export default function App() {
                 <Route path="produits" element={bientot('menu.produits')} />
                 <Route path="produits/nouveau" element={bientot('menu.produits')} />
                 <Route path="produits/:id" element={bientot('menu.produits')} />
-                <Route path="fournisseurs" element={bientot('menu.fournisseurs')} />
-                <Route path="parametres/services" element={bientot('menu.services')} />
-                <Route path="parametres/categories" element={bientot('menu.categories')} />
-                <Route path="parametres/utilisateurs" element={bientot('menu.utilisateurs')} />
+                <Route path="fournisseurs" element={<FournisseursPage />} />
+                <Route path="parametres/services" element={<ServicesPage />} />
+                <Route path="parametres/categories" element={<CategoriesPage />} />
+                <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
                 <Route path="*" element={bientot('commun.pageIntrouvable')} />
               </Route>
             </Route>
