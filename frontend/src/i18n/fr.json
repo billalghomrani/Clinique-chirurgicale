@@ -3,6 +3,37 @@
     "nom": "Pharmacie Centrale",
     "clinique": "Clinique chirurgicale"
   },
+  "commun": {
+    "chargement": "Chargement…",
+    "enConstruction": "Cet écran sera disponible dans une prochaine étape.",
+    "pageIntrouvable": "Page introuvable"
+  },
+  "auth": {
+    "titre": "Connexion",
+    "utilisateur": "Nom d'utilisateur",
+    "motDePasse": "Mot de passe",
+    "seConnecter": "Se connecter",
+    "connexionEnCours": "Connexion…",
+    "seDeconnecter": "Se déconnecter"
+  },
+  "roles": {
+    "ADMIN": "Administrateur",
+    "PHARMACIEN": "Pharmacien",
+    "PREPARATEUR": "Préparateur",
+    "CONSULTATION": "Consultation"
+  },
+  "menu": {
+    "titre": "Menu principal",
+    "stock": "Stock",
+    "receptions": "Réceptions",
+    "produits": "Produits",
+    "fournisseurs": "Fournisseurs",
+    "mouvements": "Mouvements",
+    "parametres": "Paramètres",
+    "services": "Services et blocs",
+    "categories": "Catégories",
+    "utilisateurs": "Utilisateurs"
+  },
   "erreurs": {
     "INCONNUE": "Une erreur inattendue s'est produite. Réessayez ; si elle persiste, prévenez l'administrateur.",
     "RESEAU": "Le serveur ne répond pas. Vérifiez la connexion au réseau de la clinique puis réessayez.",

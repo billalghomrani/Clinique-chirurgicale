@@ -1,0 +1,67 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { apiFetch, ensureCsrf, EVENEMENT_NON_AUTHENTIFIE } from '../api/client'
+import { queryClient } from '../api/queryClient'
+
+export type Role = 'ADMIN' | 'PHARMACIEN' | 'PREPARATEUR' | 'CONSULTATION'
+
+export type Me = { id: number; username: string; nomComplet: string; role: Role }
+
+export type AuthValeur = {
+  me: Me | null
+  chargement: boolean
+  connecter(username: string, password: string): Promise<void>
+  deconnecter(): Promise<void>
+  aRole(...roles: Role[]): boolean
+}
+
+export const AuthContext = createContext<AuthValeur | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [me, setMe] = useState<Me | null>(null)
+  const [chargement, setChargement] = useState(true)
+
+  useEffect(() => {
+    let actif = true
+    apiFetch<Me>('/api/auth/me')
+      .then((m) => actif && setMe(m))
+      .catch(() => actif && setMe(null))
+      .finally(() => actif && setChargement(false))
+    const sessionPerdue = () => {
+      setMe(null)
+      queryClient.clear()
+    }
+    window.addEventListener(EVENEMENT_NON_AUTHENTIFIE, sessionPerdue)
+    return () => {
+      actif = false
+      window.removeEventListener(EVENEMENT_NON_AUTHENTIFIE, sessionPerdue)
+    }
+  }, [])
+
+  const connecter = useCallback(async (username: string, password: string) => {
+    await ensureCsrf()
+    setMe(await apiFetch<Me>('/api/auth/login', { method: 'POST', json: { username, password } }))
+  }, [])
+
+  const deconnecter = useCallback(async () => {
+    try {
+      await apiFetch<void>('/api/auth/logout', { method: 'POST' })
+    } finally {
+      setMe(null)
+      queryClient.clear()
+    }
+  }, [])
+
+  const aRole = useCallback((...roles: Role[]) => me !== null && roles.includes(me.role), [me])
+
+  const valeur = useMemo(
+    () => ({ me, chargement, connecter, deconnecter, aRole }),
+    [me, chargement, connecter, deconnecter, aRole],
+  )
+  return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>
+}
+
+export function useAuth(): AuthValeur {
+  const valeur = useContext(AuthContext)
+  if (!valeur) throw new Error('useAuth doit être utilisé dans <AuthProvider>')
+  return valeur
+}

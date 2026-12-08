@@ -1,0 +1,83 @@
+.connexion {
+  display: grid;
+  grid-template-columns: minmax(16rem, 2fr) 3fr;
+  min-block-size: 100vh;
+}
+
+.connexion-marque {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-10);
+  background: var(--color-sidebar-bg);
+  color: var(--color-sidebar-text);
+}
+
+.connexion-logo {
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-block-end: var(--space-4);
+  color: var(--color-sidebar-active-text);
+}
+
+.connexion-nom {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-sidebar-active-text);
+}
+
+.connexion-clinique {
+  font-size: var(--text-md);
+}
+
+.connexion-panneau {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8);
+}
+
+.connexion-formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: min(100%, 22rem);
+}
+
+.connexion-formulaire h1 {
+  margin-block-end: var(--space-2);
+}
+
+.connexion-champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.connexion-champ input {
+  min-block-size: 2.5rem;
+  font-weight: 400;
+}
+
+.connexion-formulaire .btn {
+  min-block-size: 2.5rem;
+}
+
+.connexion-erreur {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 48rem) {
+  .connexion {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .connexion-marque {
+    padding: var(--space-6);
+  }
+}
