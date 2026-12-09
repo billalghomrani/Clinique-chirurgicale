@@ -74,6 +74,10 @@ public class Fixtures {
         sql("update fournisseur set actif = false where id = ?", fournisseurId);
     }
 
+    public void delaiHabituel(long fournisseurId, int jours) {
+        sql("update fournisseur set delai_habituel_jours = ? where id = ?", jours, fournisseurId);
+    }
+
     /** SQL direct, en vidant le cache JPA de la transaction de test pour que les services relisent la base. */
     private void sql(String requete, Object... params) {
         entityManager.flush();

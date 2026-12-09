@@ -4,6 +4,7 @@ import com.clinique.pharmacie.achat.BonDemandeDtos.BonRequest;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonResponse;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonResumeResponse;
 import com.clinique.pharmacie.achat.BonDemandeDtos.ChoixFournisseurRequest;
+import com.clinique.pharmacie.achat.SuggestionDtos.SuggestionResponse;
 import com.clinique.pharmacie.auth.CurrentUser;
 import com.clinique.pharmacie.common.PageResponse;
 import jakarta.validation.Valid;
@@ -28,9 +29,11 @@ class BonDemandeController {
     private static final String PHARMACIEN = "hasRole('PHARMACIEN')";
 
     private final BonDemandeService service;
+    private final SuggestionService suggestions;
 
-    BonDemandeController(BonDemandeService service) {
+    BonDemandeController(BonDemandeService service, SuggestionService suggestions) {
         this.service = service;
+        this.suggestions = suggestions;
     }
 
     @PostMapping
@@ -73,6 +76,12 @@ class BonDemandeController {
     @GetMapping("/{id}")
     BonResponse detail(@PathVariable long id) {
         return service.detail(id);
+    }
+
+    /** Lecture seule, quel que soit le statut du bon. */
+    @GetMapping("/{id}/suggestion")
+    SuggestionResponse suggestion(@PathVariable long id) {
+        return suggestions.suggerer(id);
     }
 
     @GetMapping
