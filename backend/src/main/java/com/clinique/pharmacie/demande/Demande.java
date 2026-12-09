@@ -144,6 +144,11 @@ public class Demande {
         this.recueLe = maintenant;
     }
 
+    void cloturer(Instant maintenant) {
+        this.statut = StatutDemande.CLOTUREE;
+        this.clotureeLe = maintenant;
+    }
+
     void refuser(String motif) {
         this.statut = StatutDemande.REFUSEE;
         this.motifRefus = motif;

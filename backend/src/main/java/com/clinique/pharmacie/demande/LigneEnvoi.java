@@ -84,6 +84,18 @@ public class LigneEnvoi {
         this.motifTexte = motifTexte;
     }
 
+    /** Écart non encore traité : reçu en quantité inférieure à l'envoyé. */
+    boolean ecartATraiter() {
+        return quantiteRecue != null && quantiteRecue < quantiteEnvoyee && traitement == null;
+    }
+
+    void traiter(TraitementEcart traitement, String motif, AppUser pharmacien, Instant maintenant) {
+        this.traitement = traitement;
+        this.traitementMotif = motif;
+        this.traitePar = pharmacien;
+        this.traiteLe = maintenant;
+    }
+
     public Long getId() {
         return id;
     }

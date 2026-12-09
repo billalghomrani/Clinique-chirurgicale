@@ -2,10 +2,15 @@ package com.clinique.pharmacie.demande;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 
+import com.clinique.pharmacie.config.ClockConfig;
 import com.clinique.pharmacie.demande.DemandeDtos.CompteursResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.EcartResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.EnvoiEnTransitResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.LotCentralResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
 import com.clinique.pharmacie.utilisateur.AppUserDetails;
@@ -67,6 +72,54 @@ class DemandeLectures {
                 .query((rs, i) -> new ProduitDemandableResponse(rs.getLong("id"), rs.getString("code"),
                         rs.getString("nom"), rs.getString("forme_dosage"), rs.getString("unite_base"),
                         rs.getInt("unites_par_boite"), rs.getLong("qc")))
+                .list();
+    }
+
+    /** Écarts de réception pas encore traités, les plus anciens d'abord. */
+    List<EcartResponse> ecarts() {
+        return jdbc.sql("""
+                        select le.id, d.id as demande_id, d.numero, e.nom as pharmacie, p.nom as produit, p.unite_base,
+                               p.unites_par_boite, l.numero as lot, l.date_peremption, le.quantite_envoyee,
+                               le.quantite_recue, le.motif, le.motif_texte, d.recue_le
+                        from ligne_envoi le
+                        join demande d on d.id = le.demande_id
+                        join emplacement e on e.id = d.emplacement_id
+                        join lot l on l.id = le.lot_id
+                        join produit p on p.id = l.produit_id
+                        where le.quantite_recue is not null and le.quantite_recue < le.quantite_envoyee
+                          and le.traitement is null
+                        order by d.recue_le, le.id""")
+                .query((rs, i) -> {
+                    int envoye = rs.getInt("quantite_envoyee");
+                    int recu = rs.getInt("quantite_recue");
+                    String motif = rs.getString("motif");
+                    return new EcartResponse(rs.getLong("id"), rs.getLong("demande_id"), rs.getString("numero"),
+                            rs.getString("pharmacie"), rs.getString("produit"), rs.getString("unite_base"),
+                            rs.getInt("unites_par_boite"), rs.getString("lot"),
+                            rs.getObject("date_peremption", LocalDate.class), envoye, recu, envoye - recu,
+                            motif == null ? null : MotifReception.valueOf(motif), rs.getString("motif_texte"),
+                            DemandeService.heure(rs.getObject("recue_le", OffsetDateTime.class)));
+                })
+                .list();
+    }
+
+    /** Demandes expédiées pas encore réceptionnées, la plus ancienne d'abord, avec le nombre de jours écoulés. */
+    List<EnvoiEnTransitResponse> envoisEnTransit() {
+        LocalDate aujourdhui = LocalDate.now(clock);
+        return jdbc.sql("""
+                        select d.id, d.numero, e.nom as pharmacie, d.expediee_le,
+                               (select count(distinct le.ligne_demande_id) from ligne_envoi le
+                                where le.demande_id = d.id) as nombre
+                        from demande d join emplacement e on e.id = d.emplacement_id
+                        where d.statut = 'EXPEDIEE'
+                        order by d.expediee_le, d.id""")
+                .query((rs, i) -> {
+                    OffsetDateTime expediee = DemandeService.heure(rs.getObject("expediee_le", OffsetDateTime.class));
+                    long jours = ChronoUnit.DAYS.between(expediee.atZoneSameInstant(ClockConfig.ZONE).toLocalDate(),
+                            aujourdhui);
+                    return new EnvoiEnTransitResponse(rs.getLong("id"), rs.getString("numero"),
+                            rs.getString("pharmacie"), expediee, jours, rs.getInt("nombre"));
+                })
                 .list();
     }
 

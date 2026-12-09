@@ -14,6 +14,8 @@ import java.util.stream.Collectors;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.EcartTraiteResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.TraiterEcartRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.ExpedierRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneExpeditionRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneReceptionEnvoiRequest;
@@ -192,6 +194,45 @@ public class ExpeditionService {
         d.recevoir(utilisateurs.getReferenceById(u.id()), Instant.now(clock), ecart);
         repository.flush();
         return demandes.detail(id, u);
+    }
+
+    /**
+     * Règlement d'un écart par le pharmacien (conception §7.7) : la quantité manquante quitte « En transit »,
+     * vers la pharmacie centrale ou en perte. La demande est clôturée quand plus aucun écart n'attend.
+     */
+    @Transactional
+    public EcartTraiteResponse traiterEcart(long ligneEnvoiId, TraiterEcartRequest req, AppUserDetails u) {
+        Long demandeId = jdbc.sql("select demande_id from ligne_envoi where id = ?").param(ligneEnvoiId)
+                .query(Long.class).optional()
+                .orElseThrow(() -> new NotFoundException("ECART_INEXISTANT", "Écart introuvable"));
+        // La demande est verrouillée avant de lire la ligne : deux traitements simultanés passent l'un après l'autre.
+        Demande d = demandes.verrouillerVisible(demandeId, u);
+        LigneEnvoi e = envois.findById(ligneEnvoiId).orElseThrow();
+        if (e.getQuantiteRecue() == null || e.getQuantiteRecue() >= e.getQuantiteEnvoyee()) {
+            throw new BusinessException(HttpStatus.CONFLICT, "ECART_INEXISTANT", "Ce lot a été reçu sans écart");
+        }
+        if (e.getTraitement() != null) {
+            throw new BusinessException(HttpStatus.CONFLICT, "ECART_DEJA_TRAITE", "Cet écart a déjà été traité");
+        }
+        String motif = texte(req.motif());
+        if (req.traitement() == TraitementEcart.PERTE && motif == null) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "MOTIF_REQUIS", "Indiquez la raison de la perte");
+        }
+        int ecart = e.getQuantiteEnvoyee() - e.getQuantiteRecue();
+        long transit = emplacements.transit().getId();
+        MouvementCommand mouvement = req.traitement() == TraitementEcart.RETOUR_CENTRAL
+                ? new MouvementCommand(MouvementType.RETOUR_TRANSIT, e.getLot().getId(), ecart, transit,
+                        emplacements.central().getId(), "DEMANDE", d.getId())
+                : new MouvementCommand(MouvementType.PERTE_TRANSIT, e.getLot().getId(), ecart, transit, null,
+                        "DEMANDE", d.getId());
+        stock.enregistrer(mouvement, u.id());
+        Instant maintenant = Instant.now(clock);
+        e.traiter(req.traitement(), motif, utilisateurs.getReferenceById(u.id()), maintenant);
+        if (envois.findDetailByDemandeId(d.getId()).stream().noneMatch(LigneEnvoi::ecartATraiter)) {
+            d.cloturer(maintenant);
+        }
+        repository.flush();
+        return new EcartTraiteResponse(d.getId(), d.getStatut());
     }
 
     private static String texte(String s) {

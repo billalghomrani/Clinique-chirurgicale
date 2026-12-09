@@ -56,6 +56,25 @@ public final class DemandeDtos {
             MotifReception motif, @Size(max = 300) String motifTexte) {
     }
 
+    /** Règlement d'un écart : {@code motif} requis pour une perte. */
+    public record TraiterEcartRequest(@NotNull TraitementEcart traitement, @Size(max = 300) String motif) {
+    }
+
+    public record EcartTraiteResponse(long demandeId, StatutDemande statut) {
+    }
+
+    /** Un lot reçu en quantité inférieure à l'envoyé, pas encore traité ; {@code ecart} = envoyé − reçu. */
+    public record EcartResponse(long ligneEnvoiId, long demandeId, String demandeNumero, String emplacementNom,
+            String produitNom, String uniteBase, int unitesParBoite, String numeroLot, LocalDate datePeremption,
+            int quantiteEnvoyee, int quantiteRecue, int ecart, MotifReception motif, String motifTexte,
+            OffsetDateTime recueLe) {
+    }
+
+    /** Une demande expédiée que la pharmacie satellite n'a pas encore réceptionnée. */
+    public record EnvoiEnTransitResponse(long demandeId, String numero, String emplacementNom,
+            OffsetDateTime expedieeLe, long joursDepuisEnvoi, int nombreLignes) {
+    }
+
     /** Un lot disponible à la pharmacie centrale pour un produit de la demande (ordre FEFO). */
     public record LotCentralResponse(long produitId, long lotId, String numeroLot, LocalDate datePeremption,
             int quantite) {
