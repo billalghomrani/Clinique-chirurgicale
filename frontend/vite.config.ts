@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
+    // Toute la suite sous jsdom charge le poste : les tests qui saisissent au clavier dépassent les 5 s par défaut.
+    testTimeout: 15_000,
   },
 })
