@@ -13,6 +13,10 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.clinique.pharmacie.achat.BonDemande;
+import com.clinique.pharmacie.achat.BonDemandeRepository;
+import com.clinique.pharmacie.achat.BonDemandeService;
+import com.clinique.pharmacie.achat.StatutBon;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.common.PageResponse;
@@ -52,12 +56,16 @@ public class ReceptionService {
     private final EmplacementRepository emplacements;
     private final LotService lots;
     private final StockService stock;
+    private final BonDemandeRepository bonsRepository;
+    private final BonDemandeService bons;
     private final JdbcClient jdbc;
     private final Clock clock;
 
     ReceptionService(ReceptionRepository receptions, FournisseurRepository fournisseurs, ProduitRepository produits,
             AppUserRepository utilisateurs, EmplacementRepository emplacements, LotService lots, StockService stock,
-            JdbcClient jdbc, Clock clock) {
+            BonDemandeRepository bonsRepository, BonDemandeService bons, JdbcClient jdbc, Clock clock) {
+        this.bonsRepository = bonsRepository;
+        this.bons = bons;
         this.receptions = receptions;
         this.fournisseurs = fournisseurs;
         this.produits = produits;
@@ -87,13 +95,14 @@ public class ReceptionService {
             throw new BusinessException(HttpStatus.CONFLICT, "FOURNISSEUR_INACTIF",
                     "Le fournisseur " + fournisseur.getNom() + " est désactivé");
         }
+        BonDemande bon = req.bonDemandeId() == null ? null : bonReceptionnable(req.bonDemandeId(), fournisseur);
         List<LignePreparee> lignes = preparer(req.lignes(), aujourdhui);
 
         long sequence = jdbc.sql("select nextval('reception_numero_seq')").query(Long.class).single();
         String numero = "REC-%d-%05d".formatted(req.dateReception().getYear(), sequence);
         String bl = req.numeroBl() == null || req.numeroBl().isBlank() ? null : req.numeroBl().strip();
         Reception reception = receptions.save(new Reception(numero, fournisseur, bl, req.dateReception(),
-                utilisateurs.getReferenceById(utilisateurId)));
+                utilisateurs.getReferenceById(utilisateurId), bon));
 
         long central = emplacements.central().getId();
         for (LignePreparee l : lignes) {
@@ -104,7 +113,25 @@ public class ReceptionService {
                     l.codeSource()));
         }
         receptions.flush();
+        if (bon != null) {
+            bons.recalculerStatut(bon.getId());
+        }
         return ReceptionResponse.of(reception);
+    }
+
+    /** Verrouille le bon : deux réceptions simultanées sur le même bon recalculent son statut l'une après l'autre. */
+    private BonDemande bonReceptionnable(long bonId, Fournisseur fournisseur) {
+        BonDemande bon = bonsRepository.findVerrouilleById(bonId)
+                .orElseThrow(() -> new NotFoundException("BON_INTROUVABLE", "Bon de demande introuvable"));
+        if (bon.getFournisseur() == null || !bon.getFournisseur().getId().equals(fournisseur.getId())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "BON_AUTRE_FOURNISSEUR",
+                    "Le bon " + bon.getNumero() + " n'est pas adressé à " + fournisseur.getNom());
+        }
+        if (bon.getStatut() != StatutBon.ENVOYE && bon.getStatut() != StatutBon.RECU_PARTIEL) {
+            throw new BusinessException(HttpStatus.CONFLICT, "BON_NON_RECEPTIONNABLE",
+                    "Le bon " + bon.getNumero() + " n'attend plus de livraison");
+        }
+        return bon;
     }
 
     private List<LignePreparee> preparer(List<LigneRequest> demandes, LocalDate aujourdhui) {
@@ -162,12 +189,14 @@ public class ReceptionService {
         Pageable pageable = PageResponse.pageable(page, size, Sort.unsorted());
         List<ReceptionResumeResponse> contenu = jdbc.sql("""
                         select r.id, r.numero, r.date_reception, f.nom, r.numero_bl, count(l.id) as nombre,
-                               coalesce(sum(l.quantite_unites * l.prix_achat_unitaire), 0) as valeur
+                               coalesce(sum(l.quantite_unites * l.prix_achat_unitaire), 0) as valeur,
+                               b.numero as bon_numero
                         from reception r
                         join fournisseur f on f.id = r.fournisseur_id
+                        left join bon_demande b on b.id = r.bon_demande_id
                         left join ligne_reception l on l.reception_id = r.id
                         """ + where + """
-                         group by r.id, f.nom
+                         group by r.id, f.nom, b.numero
                         order by r.date_reception desc, r.id desc
                         limit :limite offset :decalage""")
                 .params(params)
@@ -176,7 +205,7 @@ public class ReceptionService {
                 .query((rs, i) -> new ReceptionResumeResponse(rs.getLong("id"), rs.getString("numero"),
                         rs.getObject("date_reception", LocalDate.class), rs.getString("nom"),
                         rs.getString("numero_bl"), rs.getInt("nombre"),
-                        rs.getBigDecimal("valeur").setScale(2, RoundingMode.HALF_UP)))
+                        rs.getBigDecimal("valeur").setScale(2, RoundingMode.HALF_UP), rs.getString("bon_numero")))
                 .list();
         return new PageResponse<>(contenu, total, pageable.getPageNumber(), pageable.getPageSize());
     }

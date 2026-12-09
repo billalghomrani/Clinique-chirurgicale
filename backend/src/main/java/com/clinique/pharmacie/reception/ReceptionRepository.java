@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface ReceptionRepository extends JpaRepository<Reception, Long> {
 
-    @EntityGraph(attributePaths = {"fournisseur", "utilisateur", "lignes", "lignes.produit", "lignes.lot"})
+    @EntityGraph(attributePaths = {"fournisseur", "utilisateur", "bonDemande", "lignes", "lignes.produit", "lignes.lot"})
     Optional<Reception> findDetailById(Long id);
 }

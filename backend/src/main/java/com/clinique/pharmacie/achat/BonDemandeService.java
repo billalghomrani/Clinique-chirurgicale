@@ -174,6 +174,22 @@ public class BonDemandeService {
                 bon.getCreePar().getNomComplet(), lignes, receptions);
     }
 
+    /**
+     * Statut d'un bon après une réception : reçu quand chaque ligne est couverte, reçu partiellement dès qu'une
+     * ligne du bon a commencé à arriver, envoyé sinon (seuls des produits hors bon ont été livrés).
+     */
+    @Transactional
+    public void recalculerStatut(long bonId) {
+        BonDemande bon = charger(bonId);
+        Map<Long, Integer> recus = recuParProduit(bonId);
+        boolean tout = bon.getLignes().stream()
+                .allMatch(l -> recus.getOrDefault(l.getProduit().getId(), 0) >= l.getQuantiteUnites());
+        boolean commence = bon.getLignes().stream()
+                .anyMatch(l -> recus.getOrDefault(l.getProduit().getId(), 0) > 0);
+        bon.changerStatut(tout ? StatutBon.RECU : commence ? StatutBon.RECU_PARTIEL : StatutBon.ENVOYE);
+        bons.flush();
+    }
+
     /** Unités de base reçues pour chaque produit, sur toutes les réceptions rattachées au bon. */
     @Transactional(readOnly = true)
     public Map<Long, Integer> recuParProduit(long bonId) {

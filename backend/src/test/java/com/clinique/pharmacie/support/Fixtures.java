@@ -6,7 +6,11 @@ import java.util.List;
 import com.clinique.pharmacie.achat.BonDemandeService;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonRequest;
 import com.clinique.pharmacie.achat.BonDemandeDtos.LigneBonRequest;
+import com.clinique.pharmacie.reception.CodeSource;
 import com.clinique.pharmacie.reception.ModeQuantite;
+import com.clinique.pharmacie.reception.ReceptionDtos.CreerReceptionRequest;
+import com.clinique.pharmacie.reception.ReceptionDtos.LigneRequest;
+import com.clinique.pharmacie.reception.ReceptionService;
 
 import com.clinique.pharmacie.fournisseur.FournisseurService;
 import com.clinique.pharmacie.fournisseur.FournisseurService.FournisseurRequest;
@@ -31,12 +35,14 @@ public class Fixtures {
     private final TestUsers users;
     private final EntityManager entityManager;
     private final BonDemandeService bons;
+    private final ReceptionService receptions;
 
     public Fixtures(ProduitService produits, StructureService structure, FournisseurService fournisseurs,
             EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users, EntityManager entityManager,
-            BonDemandeService bons) {
+            BonDemandeService bons, ReceptionService receptions) {
         this.entityManager = entityManager;
         this.bons = bons;
+        this.receptions = receptions;
         this.produits = produits;
         this.structure = structure;
         this.fournisseurs = fournisseurs;
@@ -120,5 +126,13 @@ public class Fixtures {
         bons.envoyer(id);
         sql("update bon_demande set date_envoi = ?, date_bon = ? where id = ?", dateEnvoi, dateEnvoi, id);
         return id;
+    }
+
+    /** Livraison d'une ligne rattachée au bon, lot {@code L-<date>} ; renvoie l'id de la réception. */
+    public long receptionSurBon(long bonId, long fournisseurId, long produitId, LocalDate date, int boites,
+            String prixBoite) {
+        return receptions.creer(new CreerReceptionRequest(fournisseurId, null, date,
+                List.of(new LigneRequest(produitId, "L-" + date, LocalDate.of(2028, 1, 31), ModeQuantite.BOITE, boites,
+                        new BigDecimal(prixBoite), CodeSource.GS1_AVEC_LOT)), bonId), utilisateur()).id();
     }
 }

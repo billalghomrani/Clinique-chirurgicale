@@ -1,5 +1,6 @@
 package com.clinique.pharmacie.reception;
 
+import com.clinique.pharmacie.achat.BonDemande;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +46,11 @@ public class Reception {
     @JoinColumn(name = "utilisateur_id")
     private AppUser utilisateur;
 
+    /** Bon de demande que cette livraison honore ; nul pour un achat urgent sans bon. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bon_demande_id")
+    private BonDemande bonDemande;
+
     @OneToMany(mappedBy = "reception", cascade = CascadeType.ALL)
     @OrderBy("id")
     private List<LigneReception> lignes = new ArrayList<>();
@@ -52,8 +58,10 @@ public class Reception {
     protected Reception() {
     }
 
-    Reception(String numero, Fournisseur fournisseur, String numeroBl, LocalDate dateReception, AppUser utilisateur) {
+    Reception(String numero, Fournisseur fournisseur, String numeroBl, LocalDate dateReception, AppUser utilisateur,
+            BonDemande bonDemande) {
         this.numero = numero;
+        this.bonDemande = bonDemande;
         this.fournisseur = fournisseur;
         this.numeroBl = numeroBl;
         this.dateReception = dateReception;
@@ -86,6 +94,10 @@ public class Reception {
 
     public AppUser getUtilisateur() {
         return utilisateur;
+    }
+
+    public BonDemande getBonDemande() {
+        return bonDemande;
     }
 
     public List<LigneReception> getLignes() {

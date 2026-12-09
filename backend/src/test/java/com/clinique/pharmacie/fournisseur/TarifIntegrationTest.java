@@ -50,7 +50,7 @@ class TarifIntegrationTest {
 
     private void recevoir(LocalDate date, String lot, String prixBoite) {
         receptions.creer(new CreerReceptionRequest(fournisseur, null, date, List.of(new LigneRequest(produit, lot,
-                LocalDate.of(2028, 1, 31), ModeQuantite.BOITE, 1, new BigDecimal(prixBoite), CodeSource.GS1_AVEC_LOT))),
+                LocalDate.of(2028, 1, 31), ModeQuantite.BOITE, 1, new BigDecimal(prixBoite), CodeSource.GS1_AVEC_LOT)), null),
                 f.utilisateur());
     }
 
