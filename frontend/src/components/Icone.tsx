@@ -1,6 +1,7 @@
 /** Pictogrammes au trait (couleur du texte courant). */
 const TRACES = {
   stock: 'M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z M3 7.5v9L12 21l9-4.5v-9 M12 12v9',
+  achat: 'M8 4H5v17h14V4h-3 M8 3h8v3H8Z M8.5 11h7 M8.5 15h7 M8.5 19h4',
   reception: 'M12 3v11 M7.5 9.5 12 14l4.5-4.5 M4 15v5h16v-5',
   produit: 'M10.6 4.6a4.9 4.9 0 0 1 6.9 6.9l-6 6a4.9 4.9 0 0 1-6.9-6.9Z M7.6 7.6l6.9 6.9',
   fournisseur:

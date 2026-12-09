@@ -10,6 +10,7 @@ export const MENU: MenuGroupe[] = [
   {
     items: [
       { cle: 'stock', chemin: '/stock', icone: 'stock' },
+      { cle: 'achats', chemin: '/achats', icone: 'achat' },
       { cle: 'receptions', chemin: '/receptions', icone: 'reception' },
       { cle: 'produits', chemin: '/produits', icone: 'produit' },
       { cle: 'fournisseurs', chemin: '/fournisseurs', icone: 'fournisseur' },

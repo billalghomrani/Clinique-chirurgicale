@@ -1,0 +1,103 @@
+/* Bons de demande : saisie et détail */
+.bon-entete {
+  grid-template-columns: minmax(14rem, 1fr) minmax(10rem, 13rem) minmax(16rem, 1.2fr);
+}
+
+.bon-produits-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.bon-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.bon-scan > :first-child {
+  flex: 1 1 22rem;
+}
+
+.table-bon td {
+  vertical-align: middle;
+}
+
+.table-bon .ligne-active td {
+  background: var(--color-primary-soft);
+}
+
+.table-bon .ligne-active td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.champ-quantite {
+  inline-size: 6rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-bon select {
+  min-inline-size: 10rem;
+}
+
+.sous-texte {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.sous-texte.erreur {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.bon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.bon-actions-fin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.bon-note-lecture {
+  grid-template-columns: 1fr;
+  margin-block-start: var(--space-4);
+  white-space: pre-line;
+}
+
+.bon-receptions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bon-receptions li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+@media (max-width: 64rem) {
+  .bon-entete {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bon-note {
+    grid-column: 1 / -1;
+  }
+}
