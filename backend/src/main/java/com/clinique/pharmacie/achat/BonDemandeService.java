@@ -190,6 +190,20 @@ public class BonDemandeService {
         bons.flush();
     }
 
+    /** Bon à imprimer : jamais annulé, toujours avec un fournisseur (un brouillon sort en aperçu). */
+    @Transactional(readOnly = true)
+    public BonResponse pourImpression(long id) {
+        BonResponse bon = detail(id);
+        if (bon.statut() == StatutBon.ANNULE) {
+            throw new BusinessException(HttpStatus.CONFLICT, "BON_ANNULE", "Un bon annulé ne s'imprime pas");
+        }
+        if (bon.fournisseurId() == null) {
+            throw new BusinessException(HttpStatus.CONFLICT, "BON_SANS_FOURNISSEUR",
+                    "Choisissez le fournisseur avant d'imprimer le bon");
+        }
+        return bon;
+    }
+
     /** Unités de base reçues pour chaque produit, sur toutes les réceptions rattachées au bon. */
     @Transactional(readOnly = true)
     public Map<Long, Integer> recuParProduit(long bonId) {

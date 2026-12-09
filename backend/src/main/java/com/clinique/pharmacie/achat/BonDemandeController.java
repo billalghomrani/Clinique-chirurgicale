@@ -7,9 +7,13 @@ import com.clinique.pharmacie.achat.BonDemandeDtos.ChoixFournisseurRequest;
 import com.clinique.pharmacie.achat.SuggestionDtos.SuggestionResponse;
 import com.clinique.pharmacie.auth.CurrentUser;
 import com.clinique.pharmacie.common.PageResponse;
+import com.clinique.pharmacie.etablissement.EtablissementService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,10 +34,13 @@ class BonDemandeController {
 
     private final BonDemandeService service;
     private final SuggestionService suggestions;
+    private final EtablissementService etablissement;
 
-    BonDemandeController(BonDemandeService service, SuggestionService suggestions) {
+    BonDemandeController(BonDemandeService service, SuggestionService suggestions,
+            EtablissementService etablissement) {
         this.service = service;
         this.suggestions = suggestions;
+        this.etablissement = etablissement;
     }
 
     @PostMapping
@@ -82,6 +89,18 @@ class BonDemandeController {
     @GetMapping("/{id}/suggestion")
     SuggestionResponse suggestion(@PathVariable long id) {
         return suggestions.suggerer(id);
+    }
+
+    /** Un brouillon s'imprime en aperçu, avec un filigrane « non validé ». */
+    @GetMapping("/{id}/pdf")
+    ResponseEntity<byte[]> pdf(@PathVariable long id) {
+        BonResponse bon = service.pourImpression(id);
+        byte[] pdf = BonDemandePdf.generer(bon, etablissement.identite(), bon.statut() == StatutBon.BROUILLON);
+        String fichier = bon.numero().replaceAll("[^A-Za-z0-9._-]", "_") + ".pdf";
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fichier).build().toString())
+                .body(pdf);
     }
 
     @GetMapping
