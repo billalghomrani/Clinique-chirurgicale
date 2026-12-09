@@ -1,0 +1,61 @@
+/* Fiche fournisseur et tarifs indicatifs */
+.champ-court {
+  max-inline-size: 20rem;
+}
+
+.fiche-notes {
+  grid-template-columns: 1fr;
+  margin-block-start: var(--space-4);
+  white-space: pre-line;
+}
+
+.section-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.section-entete > div {
+  flex: 1 1 28rem;
+}
+
+.section-intro {
+  max-inline-size: 48rem;
+  margin-block-start: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.nombre {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prix-reel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.prix-reel .muet {
+  font-size: var(--text-xs);
+}
+
+.actions-ligne {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.tarif-produit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}

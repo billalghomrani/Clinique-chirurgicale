@@ -5,9 +5,12 @@ import Button from '../../components/Button'
 import Field from '../../components/Field'
 import { champsErreur, texteOuNull } from '../../components/formulaire'
 import Modal from '../../components/Modal'
+import './fournisseurs.css'
 import { useToast } from '../../components/Toast'
 import { useErrorMessage } from '../../components/useErrorMessage'
 import { creerFournisseur, modifierFournisseur, type FournisseurDto } from './api'
+
+const DELAI_MAX = 365
 
 type Props = { fournisseur?: FournisseurDto; onClose: () => void; onEnregistre?: (f: FournisseurDto) => void }
 
@@ -24,16 +27,18 @@ export default function FournisseurForm({ fournisseur, onClose, onEnregistre }: 
     adresse: fournisseur?.adresse ?? '',
     registreCommerce: fournisseur?.registreCommerce ?? '',
     notes: fournisseur?.notes ?? '',
+    delai: fournisseur?.delaiHabituelJours?.toString() ?? '',
     actif: fournisseur?.actif ?? true,
   })
   const [erreur, setErreur] = useState<unknown>(null)
   const [envoi, setEnvoi] = useState(false)
   const champs = champsErreur(erreur)
+  const delaiValide = v.delai.trim() === '' || (/^\d{1,3}$/.test(v.delai.trim()) && Number(v.delai) <= DELAI_MAX)
   const changer = (cle: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [cle]: e.target.value })
 
   async function soumettre(e: FormEvent) {
     e.preventDefault()
-    if (!v.nom.trim()) return
+    if (!v.nom.trim() || !delaiValide) return
     setEnvoi(true)
     setErreur(null)
     const req = {
@@ -42,6 +47,7 @@ export default function FournisseurForm({ fournisseur, onClose, onEnregistre }: 
       adresse: texteOuNull(v.adresse),
       registreCommerce: texteOuNull(v.registreCommerce),
       notes: texteOuNull(v.notes),
+      delaiHabituelJours: v.delai.trim() === '' ? null : Number(v.delai.trim()),
       actif: v.actif,
     }
     try {
@@ -65,7 +71,7 @@ export default function FournisseurForm({ fournisseur, onClose, onEnregistre }: 
       pied={
         <>
           <Button onClick={onClose}>{t('commun.annuler')}</Button>
-          <Button type="submit" form={formulaire} variant="primary" disabled={envoi || !v.nom.trim()}>
+          <Button type="submit" form={formulaire} variant="primary" disabled={envoi || !v.nom.trim() || !delaiValide}>
             {t('commun.enregistrer')}
           </Button>
         </>
@@ -85,6 +91,22 @@ export default function FournisseurForm({ fournisseur, onClose, onEnregistre }: 
         </div>
         <Field label={t('fournisseurs.adresse')} error={champs.adresse}>
           <input value={v.adresse} onChange={changer('adresse')} maxLength={300} />
+        </Field>
+        <Field
+          label={t('fournisseurs.delai')}
+          hint={t('fournisseurs.delaiAide')}
+          error={delaiValide ? champs.delaiHabituelJours : t('fournisseurs.delaiInvalide')}
+          className="champ-court"
+        >
+          <input
+            type="number"
+            min={0}
+            max={DELAI_MAX}
+            step={1}
+            inputMode="numeric"
+            value={v.delai}
+            onChange={changer('delai')}
+          />
         </Field>
         <Field label={t('fournisseurs.notes')} hint={t('fournisseurs.notesAide')} error={champs.notes}>
           <textarea value={v.notes} onChange={changer('notes')} maxLength={2000} />

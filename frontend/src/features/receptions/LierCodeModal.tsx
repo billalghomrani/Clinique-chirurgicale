@@ -8,7 +8,7 @@ import { formatDate } from '../../format'
 import { ajouterCodeFabricant, CLES_PRODUITS } from '../produits/api'
 import ProduitForm from '../produits/ProduitForm'
 import type { Decodage } from './api'
-import ChoixProduit from './ChoixProduit'
+import ChoixProduit from '../produits/ChoixProduit'
 import { afficherCode } from './codeAffiche'
 
 type Props = {

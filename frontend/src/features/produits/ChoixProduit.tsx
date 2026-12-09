@@ -4,11 +4,12 @@ import Button from '../../components/Button'
 import Field from '../../components/Field'
 import { useDebounce } from '../../components/formulaire'
 import { useErrorMessage } from '../../components/useErrorMessage'
-import { useProduits, type ProduitDto } from '../produits/api'
+import { useProduits, type ProduitDto } from './api'
+import './produits.css'
 
 type Props = { libelleAction: string; enCours?: boolean; onChoisir: (p: ProduitDto) => void }
 
-/** Recherche d'un produit actif, pour l'ajouter à la réception ou lui rattacher un code. */
+/** Recherche d'un produit actif : ligne de réception, code à rattacher, tarif d'un fournisseur. */
 export default function ChoixProduit({ libelleAction, enCours, onChoisir }: Props) {
   const { t } = useTranslation()
   const message = useErrorMessage()

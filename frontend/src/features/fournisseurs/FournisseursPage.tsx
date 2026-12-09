@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { useAuth } from '../../auth/AuthContext'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
@@ -16,10 +17,11 @@ export default function FournisseursPage() {
   const { t } = useTranslation()
   const { aRole } = useAuth()
   const message = useErrorMessage()
+  const navigate = useNavigate()
   const [recherche, setRecherche] = useState('')
   const q = useDebounce(recherche.trim())
   const fournisseurs = useFournisseurs(q)
-  const [fenetre, setFenetre] = useState<{ fournisseur?: FournisseurDto } | null>(null)
+  const [creation, setCreation] = useState(false)
   const peutModifier = aRole('PHARMACIEN')
 
   return (
@@ -30,7 +32,7 @@ export default function FournisseursPage() {
           <p>{t('fournisseurs.intro')}</p>
         </div>
         {peutModifier && (
-          <Button variant="primary" onClick={() => setFenetre({})}>
+          <Button variant="primary" onClick={() => setCreation(true)}>
             <Icone nom="plus" />
             {t('fournisseurs.nouveau')}
           </Button>
@@ -47,7 +49,7 @@ export default function FournisseursPage() {
           legende={t('fournisseurs.titre')}
           lignes={fournisseurs.data}
           cleLigne={(f) => f.id}
-          onLigne={peutModifier ? (f) => setFenetre({ fournisseur: f }) : undefined}
+          onLigne={(f) => navigate(`/fournisseurs/${f.id}`)}
           vide={
             <EmptyState
               titre={q ? t('fournisseurs.aucunResultat', { q }) : t('fournisseurs.vide')}
@@ -58,7 +60,11 @@ export default function FournisseursPage() {
             { cle: 'nom', titre: t('fournisseurs.nom'), rendu: (f) => <strong>{f.nom}</strong> },
             { cle: 'telephone', titre: t('fournisseurs.telephone'), rendu: (f) => f.telephone ?? '' },
             { cle: 'adresse', titre: t('fournisseurs.adresse'), rendu: (f) => f.adresse ?? '' },
-            { cle: 'registreCommerce', titre: t('fournisseurs.registreCommerce'), rendu: (f) => f.registreCommerce ?? '' },
+            {
+              cle: 'delai',
+              titre: t('fournisseurs.delaiCourt'),
+              rendu: (f) => (f.delaiHabituelJours === null ? '' : t('fournisseurs.jours', { count: f.delaiHabituelJours })),
+            },
             {
               cle: 'actif',
               titre: t('commun.statut'),
@@ -67,7 +73,9 @@ export default function FournisseursPage() {
           ]}
         />
       )}
-      {fenetre && <FournisseurForm fournisseur={fenetre.fournisseur} onClose={() => setFenetre(null)} />}
+      {creation && (
+        <FournisseurForm onClose={() => setCreation(false)} onEnregistre={(f) => navigate(`/fournisseurs/${f.id}`)} />
+      )}
     </>
   )
 }

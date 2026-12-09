@@ -7,6 +7,7 @@ import RequireAuth from './auth/RequireAuth'
 import './components/components.css'
 import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
+import FournisseurDetailPage from './features/fournisseurs/FournisseurDetailPage'
 import FournisseursPage from './features/fournisseurs/FournisseursPage'
 import CategoriesPage from './features/parametres/CategoriesPage'
 import EtablissementPage from './features/parametres/EtablissementPage'
@@ -44,6 +45,7 @@ export default function App() {
                 <Route path="produits/nouveau" element={<ProduitNouveauPage />} />
                 <Route path="produits/:id" element={<ProduitDetailPage />} />
                 <Route path="fournisseurs" element={<FournisseursPage />} />
+                <Route path="fournisseurs/:id" element={<FournisseurDetailPage />} />
                 <Route path="parametres/etablissement" element={<EtablissementPage />} />
                 <Route path="parametres/services" element={<ServicesPage />} />
                 <Route path="parametres/categories" element={<CategoriesPage />} />

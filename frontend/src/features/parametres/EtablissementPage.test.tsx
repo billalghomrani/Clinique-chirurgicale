@@ -34,7 +34,7 @@ describe('EtablissementPage', () => {
     const adresse = await screen.findByLabelText('Adresse')
     expect(screen.getByLabelText(/^Nom en arabe/)).toHaveAttribute('dir', 'rtl')
     await user.clear(adresse)
-    await user.type(adresse, 'Route de Ghardaïa, Laghouat')
+    await user.paste('Route de Ghardaïa, Laghouat')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(appels(fetchMock, 'PUT', '/api/etablissement')).toHaveLength(1))
