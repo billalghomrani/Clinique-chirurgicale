@@ -33,6 +33,11 @@ class FournisseurController {
         return service.rechercher(q, actif);
     }
 
+    @GetMapping("/{id}")
+    FournisseurResponse detail(@PathVariable long id) {
+        return service.detail(id);
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('PHARMACIEN')")
     ResponseEntity<FournisseurResponse> creer(@Valid @RequestBody FournisseurRequest req) {

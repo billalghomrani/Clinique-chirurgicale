@@ -33,6 +33,10 @@ public class Fournisseur {
     @Column(nullable = false)
     private boolean actif = true;
 
+    /** Délai déclaré, en jours ; sert seulement quand aucun bon de ce fournisseur n'a encore été reçu. */
+    @Column(name = "delai_habituel_jours")
+    private Integer delaiHabituelJours;
+
     protected Fournisseur() {
     }
 
@@ -78,5 +82,13 @@ public class Fournisseur {
 
     public void setActif(boolean actif) {
         this.actif = actif;
+    }
+
+    public Integer getDelaiHabituelJours() {
+        return delaiHabituelJours;
+    }
+
+    void setDelaiHabituelJours(Integer delaiHabituelJours) {
+        this.delaiHabituelJours = delaiHabituelJours;
     }
 }

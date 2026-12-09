@@ -76,4 +76,25 @@ class FournisseurIntegrationTest {
     void preparateurNePeutPasCreer() throws Exception {
         creer(users.preparateur(), MEDIPLUS).andExpect(status().isForbidden());
     }
+    @Test
+    void delaiHabituelEnregistre() throws Exception {
+        creer(users.pharmacien(), "{\"nom\":\"MediPlus\",\"delaiHabituelJours\":5}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.delaiHabituelJours").value(5));
+        creer(users.pharmacien(), "{\"nom\":\"Lent\",\"delaiHabituelJours\":400}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION"));
+    }
+
+    @Test
+    void detailFournisseur() throws Exception {
+        String body = creer(users.pharmacien(), MEDIPLUS).andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+        mvc.perform(get("/api/fournisseurs/" + id).with(users.consultation()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nom").value("MediPlus"));
+        mvc.perform(get("/api/fournisseurs/999999").with(users.consultation()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("FOURNISSEUR_INTROUVABLE"));
+    }
 }

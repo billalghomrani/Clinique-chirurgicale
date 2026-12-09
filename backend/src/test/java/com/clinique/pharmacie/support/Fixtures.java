@@ -84,7 +84,7 @@ public class Fixtures {
     }
 
     public long fournisseur(String nom) {
-        return fournisseurs.creer(new FournisseurRequest(nom, null, null, null, null, null)).id();
+        return fournisseurs.creer(new FournisseurRequest(nom, null, null, null, null, null, null)).id();
     }
 
     public long utilisateur() {
