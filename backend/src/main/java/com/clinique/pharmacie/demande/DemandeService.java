@@ -214,6 +214,18 @@ public class DemandeService {
                 lignes, envois);
     }
 
+    /** La demande à imprimer en bon de transfert : seulement une fois les lots partis de la pharmacie centrale. */
+    @Transactional(readOnly = true)
+    public DemandeResponse pourBonTransfert(long id, AppUserDetails u) {
+        DemandeResponse d = detail(id, u);
+        if (!Set.of(StatutDemande.EXPEDIEE, StatutDemande.RECUE, StatutDemande.RECUE_ECART, StatutDemande.CLOTUREE)
+                .contains(d.statut())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "BON_TRANSFERT_INDISPONIBLE",
+                    "Le bon de transfert existe une fois l'envoi confirmé");
+        }
+        return d;
+    }
+
     /**
      * Liste des demandes. Pharmacie satellite : les siennes, les plus récentes d'abord. Centrale « à traiter » :
      * envoyées ou validées, urgentes d'abord puis par ancienneté d'envoi. Centrale sinon : toutes celles envoyées.

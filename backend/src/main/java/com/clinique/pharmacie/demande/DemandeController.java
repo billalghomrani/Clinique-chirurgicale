@@ -15,7 +15,11 @@ import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ReceptionEnvoiRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.RefuserRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
+import com.clinique.pharmacie.etablissement.EtablissementService;
 import jakarta.validation.Valid;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,11 +46,14 @@ class DemandeController {
     private final DemandeService service;
     private final DemandeLectures lectures;
     private final ExpeditionService expedition;
+    private final EtablissementService etablissement;
 
-    DemandeController(DemandeService service, DemandeLectures lectures, ExpeditionService expedition) {
+    DemandeController(DemandeService service, DemandeLectures lectures, ExpeditionService expedition,
+            EtablissementService etablissement) {
         this.service = service;
         this.lectures = lectures;
         this.expedition = expedition;
+        this.etablissement = etablissement;
     }
 
     @PostMapping
@@ -103,6 +110,17 @@ class DemandeController {
     List<LotCentralResponse> lotsCentraux(@PathVariable long id) {
         service.trouverVisible(id, CurrentUser.details());
         return lectures.lotsCentraux(id);
+    }
+
+    @GetMapping("/{id}/bon-transfert")
+    ResponseEntity<byte[]> bonTransfert(@PathVariable long id) {
+        DemandeResponse demande = service.pourBonTransfert(id, CurrentUser.details());
+        byte[] pdf = BonTransfertPdf.generer(etablissement.identite(), demande);
+        String fichier = "bon-transfert-" + demande.numero().replaceAll("[^A-Za-z0-9._-]", "_") + ".pdf";
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(fichier).build().toString())
+                .body(pdf);
     }
 
     @GetMapping("/{id}")

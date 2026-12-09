@@ -13,10 +13,10 @@ import java.util.stream.Collectors;
 
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
+import com.clinique.pharmacie.document.CodeBarres;
 import com.clinique.pharmacie.document.PdfText;
 import com.clinique.pharmacie.stock.Lot;
 import com.clinique.pharmacie.stock.LotRepository;
-import com.google.zxing.oned.Code128Writer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -37,7 +37,6 @@ public class EtiquetteService {
     static final int MAX_ETIQUETTES = 2000;
     static final float MM = 72f / 25.4f;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final int ZONE_CALME_MODULES = 10;
 
     private final LotRepository lots;
     private final EtiquettesProperties proprietes;
@@ -167,7 +166,7 @@ public class EtiquetteService {
         float basTexteCode = y + marge;
         float basBarres = basTexteCode + tailleTexte + 1.5f;
         float hautBarres = ligne - 3;
-        barres(cs, c.code(), x + marge, basBarres, utile, hautBarres - basBarres);
+        CodeBarres.dessiner(cs, c.code(), x + marge, basBarres, utile, hautBarres - basBarres);
         float largeurCode = PdfText.largeur(c.code(), p.normale, tailleTexte);
         texte(cs, p.normale, tailleTexte, x + (largeur - largeurCode) / 2, basTexteCode, c.code());
     }
@@ -179,28 +178,5 @@ public class EtiquetteService {
         cs.newLineAtOffset(x, y);
         cs.showText(s);
         cs.endText();
-    }
-
-    /** Code 128 en rectangles vectoriels, centré, avec une zone calme de 10 modules de chaque côté. */
-    private static void barres(PDPageContentStream cs, String code, float x, float y, float largeur, float hauteur)
-            throws IOException {
-        boolean[] modules = new Code128Writer().encode(code);
-        int totalModules = modules.length + 2 * ZONE_CALME_MODULES;
-        float module = Math.min(largeur / totalModules, 2.5f);
-        float debut = x + (largeur - modules.length * module) / 2;
-        int i = 0;
-        while (i < modules.length) {
-            if (!modules[i]) {
-                i++;
-                continue;
-            }
-            int fin = i;
-            while (fin < modules.length && modules[fin]) {
-                fin++;
-            }
-            cs.addRect(debut + i * module, y, (fin - i) * module, hauteur);
-            i = fin;
-        }
-        cs.fill();
     }
 }
