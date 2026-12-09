@@ -2,9 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { apiFetch, ensureCsrf, EVENEMENT_NON_AUTHENTIFIE } from '../api/client'
 import { queryClient } from '../api/queryClient'
 
-export type Role = 'ADMIN' | 'PHARMACIEN' | 'PREPARATEUR' | 'CONSULTATION'
+export type Role = 'ADMIN' | 'PHARMACIEN' | 'PREPARATEUR' | 'CONSULTATION' | 'SATELLITE'
 
-export type Me = { id: number; username: string; nomComplet: string; role: Role }
+/** Rôles de l'équipe de la pharmacie centrale (tout sauf les pharmacies satellites). */
+export const ROLES_CENTRAUX: Role[] = ['ADMIN', 'PHARMACIEN', 'PREPARATEUR', 'CONSULTATION']
+
+export type Me = {
+  id: number
+  username: string
+  nomComplet: string
+  role: Role
+  /** Pharmacie satellite du compte (null pour l'équipe centrale). */
+  emplacementId: number | null
+  emplacementNom: string | null
+}
 
 export type AuthValeur = {
   me: Me | null

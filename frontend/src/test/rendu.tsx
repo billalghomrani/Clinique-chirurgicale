@@ -11,7 +11,14 @@ type Options = { role?: Role; route?: string; chemin?: string; id?: number }
 export function rendre(ui: ReactElement, { role = 'PHARMACIEN', route = '/', chemin = '*', id = 1 }: Options = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   const auth: AuthValeur = {
-    me: { id, username: 'test', nomComplet: 'Test', role },
+    me: {
+      id,
+      username: 'test',
+      nomComplet: 'Test',
+      role,
+      emplacementId: role === 'SATELLITE' ? 5 : null,
+      emplacementNom: role === 'SATELLITE' ? 'Chirurgie – Bloc 1' : null,
+    },
     chargement: false,
     connecter: async () => {},
     deconnecter: async () => {},

@@ -16,6 +16,10 @@ const TRACES = {
   scan: 'M3 7V3h4 M17 3h4v4 M21 17v4h-4 M7 21H3v-4 M7 8v8 M10 8v8 M13 8v8 M17 8v8',
   plus: 'M12 5v14 M5 12h14',
   recherche: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M20 20l-4-4',
+  demande: 'M9 4H6v17h12V4h-3 M9 3h6v3H9Z M12 10v6 M9 13h6',
+  ecart: 'M12 3 2.5 20h19Z M12 9.5v4.5 M12 17h.01',
+  pharmacie: 'M4 21V7h16v14 M2.5 21h19 M3 7l2-4h14l2 4 M12 10v7 M8.5 13.5h7',
+  transfert: 'M2.5 6h11v10h-11Z M13.5 9.5h4l3 3V16h-7 M5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M15.5 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M5.5 11h5 M8.5 9l2 2-2 2',
 } as const
 
 export type IconeNom = keyof typeof TRACES

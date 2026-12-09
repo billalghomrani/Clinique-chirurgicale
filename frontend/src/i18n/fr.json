@@ -39,7 +39,8 @@
     "ADMIN": "Administrateur",
     "PHARMACIEN": "Pharmacien",
     "PREPARATEUR": "Préparateur",
-    "CONSULTATION": "Consultation"
+    "CONSULTATION": "Consultation",
+    "SATELLITE": "Pharmacie satellite"
   },
   "menu": {
     "titre": "Menu principal",
@@ -49,11 +50,18 @@
     "produits": "Produits",
     "fournisseurs": "Fournisseurs",
     "mouvements": "Mouvements",
+    "demandesPharmacies": "Demandes des pharmacies",
+    "ecarts": "Écarts",
+    "maPharmacie": "Ma pharmacie",
+    "demandes": "Demandes",
+    "aReceptionner": "À réceptionner",
+    "mesMouvements": "Mouvements",
     "parametres": "Paramètres",
     "etablissement": "Établissement",
     "services": "Services et blocs",
     "categories": "Catégories",
-    "utilisateurs": "Utilisateurs"
+    "utilisateurs": "Utilisateurs",
+    "compteurAria": "{{n}} en attente"
   },
   "scan": {
     "label": "Lecture de code-barres",
@@ -136,8 +144,12 @@
       "ADMIN": "Gère les comptes, les services, les blocs et les catégories.",
       "PHARMACIEN": "Gère les produits, les fournisseurs, les réceptions et le stock.",
       "PREPARATEUR": "Réceptionne, crée des produits et imprime les étiquettes.",
-      "CONSULTATION": "Consulte le stock et l'historique, sans rien modifier."
+      "CONSULTATION": "Consulte le stock et l'historique, sans rien modifier.",
+      "SATELLITE": "Voit et gère uniquement la pharmacie choisie : son stock, ses demandes et ses réceptions."
     },
+    "pharmacie": "Pharmacie",
+    "choisirPharmacie": "Choisir la pharmacie…",
+    "aucunePharmacie": "Aucun bloc actif : créez d'abord le bloc dans Services et blocs.",
     "motDePasse": "Mot de passe",
     "motDePasseAide": "8 caractères minimum.",
     "compteActif": "Compte actif (peut se connecter)",
@@ -631,6 +643,9 @@
     "BON_ANNULE": "Ce bon est annulé : il ne s’imprime plus.",
     "PRODUIT_INCONNU_BON": "Produit inconnu : créez-le d’abord dans Produits.",
     "BON_AUTRE_FOURNISSEUR": "Ce bon de demande a été envoyé à un autre fournisseur. Choisissez le bon de ce fournisseur, ou « Sans bon ».",
-    "BON_NON_RECEPTIONNABLE": "Ce bon de demande n'attend plus de livraison (reçu, clôturé ou annulé entre-temps). La liste des bons a été mise à jour."
+    "BON_NON_RECEPTIONNABLE": "Ce bon de demande n'attend plus de livraison (reçu, clôturé ou annulé entre-temps). La liste des bons a été mise à jour.",
+    "EMPLACEMENT_REQUIS": "Choisissez la pharmacie de ce compte.",
+    "EMPLACEMENT_INVALIDE": "Cette pharmacie n'est pas une pharmacie satellite active.",
+    "EMPLACEMENT_INTROUVABLE": "Pharmacie introuvable : elle a peut-être été supprimée."
   }
 }

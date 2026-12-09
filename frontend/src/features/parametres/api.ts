@@ -4,13 +4,28 @@ import type { Role } from '../../auth/AuthContext'
 
 export type UniteDto = { id: number; nom: string; actif: boolean; emplacementId: number }
 export type ServiceDto = { id: number; nom: string; actif: boolean; unites: UniteDto[] }
-export type EmplacementDto = { id: number; type: 'CENTRAL' | 'SATELLITE'; nom: string; actif: boolean }
+export type EmplacementDto = { id: number; type: 'CENTRAL' | 'TRANSIT' | 'SATELLITE'; nom: string; actif: boolean }
 export type CategorieDto = { id: number; nom: string; actif: boolean }
-export type UtilisateurDto = { id: number; username: string; nomComplet: string; role: Role; actif: boolean }
+export type UtilisateurDto = {
+  id: number
+  username: string
+  nomComplet: string
+  role: Role
+  actif: boolean
+  /** Pharmacie satellite rattachée (rôle SATELLITE uniquement). */
+  emplacementId: number | null
+  emplacementNom: string | null
+}
 
 export type NomActif = { nom: string; actif: boolean }
-export type CreerUtilisateurReq = { username: string; nomComplet: string; role: Role; motDePasse: string }
-export type ModifierUtilisateurReq = { nomComplet: string; role: Role; actif: boolean }
+export type CreerUtilisateurReq = {
+  username: string
+  nomComplet: string
+  role: Role
+  motDePasse: string
+  emplacementId: number | null
+}
+export type ModifierUtilisateurReq = { nomComplet: string; role: Role; actif: boolean; emplacementId: number | null }
 
 export const CLES = {
   services: ['services'] as const,

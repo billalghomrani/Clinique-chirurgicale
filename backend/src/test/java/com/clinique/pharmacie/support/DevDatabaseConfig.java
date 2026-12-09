@@ -10,7 +10,8 @@ import org.springframework.context.annotation.Bean;
 
 /**
  * Base de développement : PostgreSQL embarqué dont les données sont conservées
- * dans backend/.data/pg (port 54329). Utilisé par {@link TestPharmacieApplication}.
+ * dans backend/.data/pg (port 54329, ou celui de -Ddev.pg.port pour lancer une seconde copie à côté).
+ * Utilisé par {@link TestPharmacieApplication}.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class DevDatabaseConfig {
@@ -20,7 +21,7 @@ public class DevDatabaseConfig {
         return EmbeddedPostgres.builder()
                 .setDataDirectory(Path.of(".data/pg"))
                 .setCleanDataDirectory(false)
-                .setPort(54329)
+                .setPort(Integer.getInteger("dev.pg.port", 54329))
                 .start();
     }
 

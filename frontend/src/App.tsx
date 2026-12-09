@@ -1,9 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { queryClient } from './api/queryClient'
-import { AuthProvider } from './auth/AuthContext'
+import { AuthProvider, ROLES_CENTRAUX } from './auth/AuthContext'
 import LoginPage from './auth/LoginPage'
 import RequireAuth from './auth/RequireAuth'
+import RequireRole, { Accueil } from './auth/RequireRole'
 import './components/components.css'
 import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
@@ -38,26 +39,29 @@ export default function App() {
             <Route path="/connexion" element={<LoginPage />} />
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
-                <Route index element={<Navigate to="/stock" replace />} />
-                <Route path="stock" element={<StockPage />} />
-                <Route path="stock/produits/:id" element={<StockProduitPage />} />
-                <Route path="mouvements" element={<MouvementsPage />} />
-                <Route path="achats" element={<BonsPage />} />
-                <Route path="achats/nouveau" element={<BonEditeur />} />
-                <Route path="achats/:id" element={<BonPage />} />
-                <Route path="achats/:id/fournisseur" element={<ChoixFournisseurPage />} />
-                <Route path="receptions" element={<ReceptionsPage />} />
-                <Route path="receptions/nouvelle" element={<NouvelleReceptionPage />} />
-                <Route path="receptions/:id" element={<ReceptionDetailPage />} />
-                <Route path="produits" element={<ProduitsPage />} />
-                <Route path="produits/nouveau" element={<ProduitNouveauPage />} />
-                <Route path="produits/:id" element={<ProduitDetailPage />} />
-                <Route path="fournisseurs" element={<FournisseursPage />} />
-                <Route path="fournisseurs/:id" element={<FournisseurDetailPage />} />
-                <Route path="parametres/etablissement" element={<EtablissementPage />} />
-                <Route path="parametres/services" element={<ServicesPage />} />
-                <Route path="parametres/categories" element={<CategoriesPage />} />
-                <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
+                <Route index element={<Accueil />} />
+                <Route element={<RequireRole roles={ROLES_CENTRAUX} redirection="/ma-pharmacie" />}>
+                  <Route path="stock" element={<StockPage />} />
+                  <Route path="stock/produits/:id" element={<StockProduitPage />} />
+                  <Route path="mouvements" element={<MouvementsPage />} />
+                  <Route path="achats" element={<BonsPage />} />
+                  <Route path="achats/nouveau" element={<BonEditeur />} />
+                  <Route path="achats/:id" element={<BonPage />} />
+                  <Route path="achats/:id/fournisseur" element={<ChoixFournisseurPage />} />
+                  <Route path="receptions" element={<ReceptionsPage />} />
+                  <Route path="receptions/nouvelle" element={<NouvelleReceptionPage />} />
+                  <Route path="receptions/:id" element={<ReceptionDetailPage />} />
+                  <Route path="produits" element={<ProduitsPage />} />
+                  <Route path="produits/nouveau" element={<ProduitNouveauPage />} />
+                  <Route path="produits/:id" element={<ProduitDetailPage />} />
+                  <Route path="fournisseurs" element={<FournisseursPage />} />
+                  <Route path="fournisseurs/:id" element={<FournisseurDetailPage />} />
+                  <Route path="parametres/etablissement" element={<EtablissementPage />} />
+                  <Route path="parametres/services" element={<ServicesPage />} />
+                  <Route path="parametres/categories" element={<CategoriesPage />} />
+                  <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
+                </Route>
+                <Route element={<RequireRole roles={['SATELLITE']} redirection="/" />} />
                 <Route path="*" element={<PageIntrouvable />} />
               </Route>
             </Route>

@@ -21,7 +21,11 @@ export default function AppLayout() {
           {me && (
             <div className="topbar-utilisateur">
               <span className="topbar-nom">{me.nomComplet}</span>
-              <span className="topbar-role">{t(`roles.${me.role}`)}</span>
+              {me.role === 'SATELLITE' ? (
+                <span className="topbar-pharmacie">{me.emplacementNom}</span>
+              ) : (
+                <span className="topbar-role">{t(`roles.${me.role}`)}</span>
+              )}
               <Button variant="ghost" taille="petite" onClick={() => void deconnecter()}>
                 <Icone nom="deconnexion" />
                 {t('auth.seDeconnecter')}

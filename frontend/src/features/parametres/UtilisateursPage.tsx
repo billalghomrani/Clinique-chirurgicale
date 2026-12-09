@@ -16,12 +16,13 @@ import {
   CLES,
   creerUtilisateur,
   modifierUtilisateur,
+  useEmplacements,
   useUtilisateurs,
   type UtilisateurDto,
 } from './api'
 import './parametres.css'
 
-const ROLES: Role[] = ['ADMIN', 'PHARMACIEN', 'PREPARATEUR', 'CONSULTATION']
+const ROLES: Role[] = ['ADMIN', 'PHARMACIEN', 'PREPARATEUR', 'CONSULTATION', 'SATELLITE']
 
 type Fenetre = { type: 'creer' } | { type: 'modifier'; u: UtilisateurDto } | { type: 'motDePasse'; u: UtilisateurDto }
 
@@ -54,6 +55,11 @@ export default function UtilisateursPage() {
             { cle: 'username', titre: t('utilisateurs.identifiant'), rendu: (u) => <span className="code">{u.username}</span> },
             { cle: 'nomComplet', titre: t('utilisateurs.nomComplet') },
             { cle: 'role', titre: t('utilisateurs.role'), rendu: (u) => t(`roles.${u.role}`) },
+            {
+              cle: 'pharmacie',
+              titre: t('utilisateurs.pharmacie'),
+              rendu: (u) => u.emplacementNom ?? <span className="muet">—</span>,
+            },
             {
               cle: 'actif',
               titre: t('commun.statut'),
@@ -94,6 +100,13 @@ function UtilisateurModal({ utilisateur, onClose }: { utilisateur?: UtilisateurD
   const [nomComplet, setNomComplet] = useState(utilisateur?.nomComplet ?? '')
   const [role, setRole] = useState<Role>(utilisateur?.role ?? 'PREPARATEUR')
   const [actif, setActif] = useState(utilisateur?.actif ?? true)
+  const [emplacementId, setEmplacementId] = useState<number | null>(utilisateur?.emplacementId ?? null)
+  const emplacements = useEmplacements()
+  // Pharmacies proposées : les blocs actifs, plus celle déjà rattachée au compte même si elle a été désactivée.
+  const pharmacies = (emplacements.data ?? []).filter(
+    (e) => e.type === 'SATELLITE' && (e.actif || e.id === utilisateur?.emplacementId),
+  )
+  const satellite = role === 'SATELLITE'
   const [motDePasse, setMotDePasse] = useState('')
   const [erreur, setErreur] = useState<unknown>(null)
   const [envoi, setEnvoi] = useState(false)
@@ -103,11 +116,18 @@ function UtilisateurModal({ utilisateur, onClose }: { utilisateur?: UtilisateurD
     e.preventDefault()
     setEnvoi(true)
     setErreur(null)
+    const pharmacie = satellite ? emplacementId : null
     try {
       if (utilisateur) {
-        await modifierUtilisateur(utilisateur.id, { nomComplet: nomComplet.trim(), role, actif })
+        await modifierUtilisateur(utilisateur.id, { nomComplet: nomComplet.trim(), role, actif, emplacementId: pharmacie })
       } else {
-        await creerUtilisateur({ username: username.trim(), nomComplet: nomComplet.trim(), role, motDePasse })
+        await creerUtilisateur({
+          username: username.trim(),
+          nomComplet: nomComplet.trim(),
+          role,
+          motDePasse,
+          emplacementId: pharmacie,
+        })
       }
       await client.invalidateQueries({ queryKey: CLES.utilisateurs })
       toast.succes(utilisateur ? t('commun.enregistre') : t('utilisateurs.cree', { nom: nomComplet.trim() }))
@@ -150,6 +170,27 @@ function UtilisateurModal({ utilisateur, onClose }: { utilisateur?: UtilisateurD
             ))}
           </select>
         </Field>
+        {satellite && (
+          <Field
+            label={t('utilisateurs.pharmacie')}
+            requis
+            hint={pharmacies.length === 0 && emplacements.isSuccess ? t('utilisateurs.aucunePharmacie') : undefined}
+            error={champs.emplacementId}
+          >
+            <select
+              value={emplacementId ?? ''}
+              onChange={(e) => setEmplacementId(e.target.value ? Number(e.target.value) : null)}
+              required
+            >
+              <option value="">{t('utilisateurs.choisirPharmacie')}</option>
+              {pharmacies.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nom}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         {!utilisateur && (
           <Field label={t('utilisateurs.motDePasse')} requis hint={t('utilisateurs.motDePasseAide')} error={champs.motDePasse}>
             <input type="password" autoComplete="new-password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />

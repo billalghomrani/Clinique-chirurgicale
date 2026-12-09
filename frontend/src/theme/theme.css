@@ -54,6 +54,10 @@
   --color-sidebar-active-bg: #155A8A;
   /* Texte de l'entrée de menu de la page ouverte */
   --color-sidebar-active-text: #ffffff;
+  /* Pastille du nombre d'éléments en attente dans le menu */
+  --color-sidebar-badge-bg: #F5B841;
+  /* Chiffre de la pastille (8,3:1 sur la pastille) */
+  --color-sidebar-badge-text: #14283B;
 
   /* Contour visible autour de l'élément actif au clavier (touche Tab) */
   --color-focus-ring: #0098DA;
