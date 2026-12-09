@@ -337,6 +337,22 @@
       "confirmerTitre": "Recommencer la réception ?",
       "confirmerTexte": "Les {{n}} ligne(s) et l'en-tête déjà saisis seront effacés.",
       "confirmer": "Effacer et recommencer"
+    },
+    "bonDemande": "Bon de demande",
+    "sansBon": "Sans bon (achat urgent)",
+    "bonOption": "{{numero}} — {{date}}",
+    "bonAide": "Les bons envoyés à ce fournisseur et pas encore entièrement livrés.",
+    "horsBon": "Hors bon",
+    "bon": {
+      "titre": "Bon de demande {{numero}}",
+      "voir": "Ouvrir le bon",
+      "produit": "Produit",
+      "commande": "Commandé",
+      "dejaRecu": "Déjà reçu",
+      "maintenant": "Reçu maintenant",
+      "reste": "Reste",
+      "depasse": "Au-delà du reste",
+      "complet": "Complet"
     }
   },
   "etiquettes": {
@@ -428,7 +444,10 @@
     "prixUnitaire": "Prix par unité de base",
     "imprimer": "Imprimer les étiquettes",
     "introuvable": "Cette réception n'existe pas.",
-    "retourListe": "Retour aux réceptions"
+    "retourListe": "Retour aux réceptions",
+    "bon": "Bon",
+    "bonDemande": "Bon de demande",
+    "sansBon": "Sans bon"
   },
   "quantite": {
     "boite_one": "{{n}} boîte",
@@ -610,6 +629,8 @@
     "BON_NON_CLOTURABLE": "Seul un bon reçu en partie peut être clôturé.",
     "BON_INTROUVABLE": "Ce bon de demande n’existe pas.",
     "BON_ANNULE": "Ce bon est annulé : il ne s’imprime plus.",
-    "PRODUIT_INCONNU_BON": "Produit inconnu : créez-le d’abord dans Produits."
+    "PRODUIT_INCONNU_BON": "Produit inconnu : créez-le d’abord dans Produits.",
+    "BON_AUTRE_FOURNISSEUR": "Ce bon de demande a été envoyé à un autre fournisseur. Choisissez le bon de ce fournisseur, ou « Sans bon ».",
+    "BON_NON_RECEPTIONNABLE": "Ce bon de demande n'attend plus de livraison (reçu, clôturé ou annulé entre-temps). La liste des bons a été mise à jour."
   }
 }

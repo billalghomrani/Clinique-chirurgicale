@@ -77,15 +77,16 @@ function requete({ statuts, fournisseurId, q, page, size }: BonsParams): string 
   return p.toString()
 }
 
-export const useBons = (params: BonsParams) =>
+export const useBons = (params: BonsParams, actif = true) =>
   useQuery({
     queryKey: CLES_BONS.liste(params),
     queryFn: () => apiFetch<PageResponse<BonResumeDto>>(`/api/bons-demande?${requete(params)}`),
     placeholderData: keepPreviousData,
+    enabled: actif,
   })
 
-export const useBon = (id: number) =>
-  useQuery({ queryKey: CLES_BONS.detail(id), queryFn: () => apiFetch<BonDto>(`/api/bons-demande/${id}`) })
+export const useBon = (id: number, actif = true) =>
+  useQuery({ queryKey: CLES_BONS.detail(id), queryFn: () => apiFetch<BonDto>(`/api/bons-demande/${id}`), enabled: actif })
 
 export const creerBon = (req: BonReq) => apiFetch<BonDto>('/api/bons-demande', { method: 'POST', json: req })
 export const modifierBon = (id: number, req: BonReq) =>

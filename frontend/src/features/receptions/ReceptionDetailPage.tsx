@@ -72,6 +72,18 @@ function Detail({ reception: r }: { reception: ReceptionDto }) {
             <dd>{formatDate(r.dateReception)}</dd>
           </div>
           <div>
+            <dt>{t('receptions.bonDemande')}</dt>
+            <dd>
+              {r.bonDemandeId !== null ? (
+                <Link to={`/achats/${r.bonDemandeId}`} className="code">
+                  {r.bonDemandeNumero}
+                </Link>
+              ) : (
+                <span className="muet">{t('reception.sansBon')}</span>
+              )}
+            </dd>
+          </div>
+          <div>
             <dt>{t('reception.numeroBl')}</dt>
             <dd>{r.numeroBl ?? '—'}</dd>
           </div>
@@ -112,6 +124,12 @@ function Detail({ reception: r }: { reception: ReceptionDto }) {
                     <span>
                       <span className="code">{l.produitCode}</span>{' '}
                       <Badge>{t(`reception.sources.${l.codeSource}`)}</Badge>
+                      {l.horsBon && (
+                        <>
+                          {' '}
+                          <Badge ton="alerte">{t('reception.horsBon')}</Badge>
+                        </>
+                      )}
                     </span>
                   </div>
                 </td>

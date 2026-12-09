@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
@@ -14,16 +15,19 @@ import Modal from '../../components/Modal'
 import ScanInput from '../../components/ScanInput'
 import { useToast } from '../../components/Toast'
 import { useErrorMessage } from '../../components/useErrorMessage'
-import { aujourdhuiIso, formatMontant, formatNombre } from '../../format'
+import { aujourdhuiIso, formatDate, formatMontant, formatNombre } from '../../format'
+import { CLES_BONS, useBon, useBons } from '../achats/api'
 import { useFournisseurs } from '../fournisseurs/api'
 import ProduitForm from '../produits/ProduitForm'
 import { creerReception, decoder, lignesEtiquettesReception, type ModeQuantite, type ReceptionDto } from './api'
 import { effacerBrouillon, enregistrerBrouillon, lireBrouillon, type EnteteReception } from './brouillon'
 import ChoixProduit from '../produits/ChoixProduit'
 import { afficherCode } from './codeAffiche'
+import { comparerAuBon } from './comparaisonBon'
 import EtiquettesDialog from './EtiquettesDialog'
 import LierCodeModal from './LierCodeModal'
 import { ETAT_INITIAL, lignesReducer, prixNombre, reprendreLignes, validerLignes, type LigneBrouillon } from './lignesReception'
+import PanneauBon from './PanneauBon'
 import './receptions.css'
 
 /** Champ de la ligne concerné par chaque erreur, pour le signaler sur la bonne case. */
@@ -43,7 +47,10 @@ function convertirPrix(prix: string, unitesParBoite: number, vers: ModeQuantite)
   return vers === 'BOITE' ? (n * unitesParBoite).toFixed(2) : String(Number((n / unitesParBoite).toFixed(4)))
 }
 
-const enteteVide = (): EnteteReception => ({ fournisseurId: '', numeroBl: '', dateReception: aujourdhuiIso() })
+const enteteVide = (): EnteteReception => ({ fournisseurId: '', bonDemandeId: '', numeroBl: '', dateReception: aujourdhuiIso() })
+
+/** Bons qu'une livraison peut encore honorer. */
+const STATUTS_RECEPTIONNABLES = ['ENVOYE', 'RECU_PARTIEL'] as const
 
 export default function NouvelleReceptionPage() {
   const { t } = useTranslation()
@@ -70,6 +77,11 @@ export default function NouvelleReceptionPage() {
   const [sansCode, setSansCode] = useState<'chercher' | 'creer' | null>(null)
   // Les scans sont traités dans l'ordre de lecture, même si le serveur répond dans le désordre.
   const file = useRef<Promise<void>>(Promise.resolve())
+  const avecFournisseur = entete.fournisseurId !== ''
+  const bons = useBons({ fournisseurId: Number(entete.fournisseurId) || undefined, statuts: [...STATUTS_RECEPTIONNABLES], size: 50 }, avecFournisseur)
+  const bonChoisi = useBon(Number(entete.bonDemandeId), entete.bonDemandeId !== '')
+  const bon = entete.bonDemandeId !== '' ? bonChoisi.data : undefined
+  const comparaison = useMemo(() => (bon ? comparerAuBon(bon.lignes, etat.lignes) : null), [bon, etat.lignes])
 
   useEffect(() => {
     if (enregistree === null) enregistrerBrouillon(utilisateurId, { entete, lignes: etat.lignes })
@@ -124,6 +136,7 @@ export default function NouvelleReceptionPage() {
         fournisseurId: Number(entete.fournisseurId),
         numeroBl: texteOuNull(entete.numeroBl),
         dateReception: entete.dateReception,
+        bonDemandeId: entete.bonDemandeId ? Number(entete.bonDemandeId) : null,
         lignes: etat.lignes.map((l) => ({
           produitId: l.produit.id,
           numeroLot: l.numeroLot.trim(),
@@ -135,11 +148,16 @@ export default function NouvelleReceptionPage() {
         })),
       })
       effacerBrouillon(utilisateurId)
-      for (const cle of ['stock', 'mouvements', 'receptions']) void client.invalidateQueries({ queryKey: [cle] })
+      for (const cle of ['stock', 'mouvements', 'receptions', 'bons']) void client.invalidateQueries({ queryKey: [cle] })
       toast.succes(t('reception.enregistree', { numero: reception.numero }))
       setEnregistree(reception)
     } catch (e) {
       setErreur(e)
+      // Bon reçu, clôturé ou annulé entre-temps : on le retire et la liste se met à jour.
+      if (e instanceof ApiError && e.code === 'BON_NON_RECEPTIONNABLE') {
+        setEntete((avant) => ({ ...avant, bonDemandeId: '' }))
+        void client.invalidateQueries({ queryKey: CLES_BONS.tous })
+      }
     } finally {
       setEnvoi(false)
     }
@@ -172,7 +190,7 @@ export default function NouvelleReceptionPage() {
 
       <section className="panneau entete-reception" aria-label={t('reception.nouvelle')}>
         <Field label={t('reception.fournisseur')} requis error={fournisseurManquant ? t('reception.erreurs.fournisseurRequis') : null}>
-          <select value={entete.fournisseurId} onChange={(e) => setEntete({ ...entete, fournisseurId: e.target.value })}>
+          <select value={entete.fournisseurId} onChange={(e) => setEntete({ ...entete, fournisseurId: e.target.value, bonDemandeId: '' })}>
             <option value="">{t('reception.choisirFournisseur')}</option>
             {(fournisseurs.data ?? [])
               .filter((f) => f.actif)
@@ -181,6 +199,21 @@ export default function NouvelleReceptionPage() {
                   {f.nom}
                 </option>
               ))}
+          </select>
+        </Field>
+        <Field label={t('reception.bonDemande')} hint={avecFournisseur ? t('reception.bonAide') : undefined}>
+          <select
+            value={entete.bonDemandeId}
+            onChange={(e) => setEntete({ ...entete, bonDemandeId: e.target.value })}
+            disabled={!avecFournisseur}
+          >
+            <option value="">{t('reception.sansBon')}</option>
+            {/* Pendant le rechargement, les bons affichés seraient ceux du fournisseur précédent. */}
+            {(avecFournisseur && !bons.isPlaceholderData ? (bons.data?.content ?? []) : []).map((b) => (
+              <option key={b.id} value={b.id}>
+                {t('reception.bonOption', { numero: b.numero, date: formatDate(b.dateBon) })}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label={t('reception.numeroBl')}>
@@ -195,6 +228,8 @@ export default function NouvelleReceptionPage() {
           />
         </Field>
       </section>
+
+      {bon && comparaison && <PanneauBon bon={bon} lignes={comparaison.lignes} />}
 
       <div className="zone-scan">
         <ScanInput ref={champScan} onScan={scanner} garderFocus disabled={enregistree !== null} placeholder={t('reception.scanPlaceholder')} />
@@ -243,6 +278,7 @@ export default function NouvelleReceptionPage() {
                 key={l.cle}
                 ligne={l}
                 active={l.cle === etat.active}
+                horsBon={comparaison?.horsBon.has(l.produit.id) ?? false}
                 erreurs={erreursLignes[l.cle] ?? []}
                 aujourdhui={aujourdhui}
                 onModifier={(champs) => modifier(l.cle, champs)}
@@ -334,13 +370,14 @@ export default function NouvelleReceptionPage() {
 type LigneProps = {
   ligne: LigneBrouillon
   active: boolean
+  horsBon: boolean
   erreurs: string[]
   aujourdhui: string
   onModifier: (champs: Partial<LigneBrouillon>) => void
   onRetirer: () => void
 }
 
-function LigneReception({ ligne: l, active, erreurs, aujourdhui, onModifier, onRetirer }: LigneProps) {
+function LigneReception({ ligne: l, active, horsBon, erreurs, aujourdhui, onModifier, onRetirer }: LigneProps) {
   const { t } = useTranslation()
   const invalide = (champ: keyof LigneBrouillon) => erreurs.some((e) => CHAMP_ERREUR[e] === champ) || undefined
   const upb = l.produit.unitesParBoite
@@ -362,6 +399,7 @@ function LigneReception({ ligne: l, active, erreurs, aujourdhui, onModifier, onR
             </span>
             <span className="origine">
               <Badge>{t(`reception.sources.${l.codeSource}`)}</Badge>
+              {horsBon && <Badge ton="alerte">{t('reception.horsBon')}</Badge>}
             </span>
           </div>
         </td>

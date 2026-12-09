@@ -7,6 +7,7 @@ import NouvelleReceptionPage from './NouvelleReceptionPage'
 
 const COMPRESSE = { id: 1, code: 'P00001', nom: 'Compresse', uniteBase: 'pièce', unitesParBoite: 100, prixAchat: 12 }
 const MEDIPLUS = { id: 4, nom: 'MediPlus', telephone: null, adresse: null, registreCommerce: null, notes: null, actif: true }
+const PHARMEST = { ...MEDIPLUS, id: 5, nom: "Pharm'Est" }
 const GS1 = {
   type: 'GS1',
   valeurBrute: '0104006381333931172712311 0ABC123',
@@ -147,6 +148,111 @@ describe('NouvelleReceptionPage', () => {
 
       expect(await screen.findByText('Aucune boîte scannée')).toBeInTheDocument()
       expect(screen.queryByText(/Réception non terminée reprise/)).not.toBeInTheDocument()
+    })
+  })
+
+  describe('rattachée à un bon de demande', () => {
+    const ligneBon = (id: number, produitId: number, nom: string) => ({
+      id,
+      produitId,
+      produitCode: `P0000${produitId}`,
+      produitNom: nom,
+      formeDosage: null,
+      uniteBase: 'pièce',
+      unitesParBoite: 100,
+      mode: 'BOITE',
+      quantite: 3,
+      quantiteUnites: 300,
+      recuUnites: 0,
+      resteUnites: 300,
+    })
+    const bon = (lignes: ReturnType<typeof ligneBon>[]) => ({
+      id: 9,
+      numero: 'BC-046-2026',
+      dateBon: '2026-12-08',
+      dateEnvoi: '2026-12-08',
+      statut: 'ENVOYE',
+      fournisseurId: 4,
+      fournisseurNom: 'MediPlus',
+      note: null,
+      creePar: 'Pharmacienne',
+      lignes,
+      receptions: [],
+    })
+    const serveur = (lignes = [ligneBon(31, 1, 'Compresse')]) =>
+      mockFetch({
+        'GET /api/fournisseurs': () => json(200, [MEDIPLUS, PHARMEST]),
+        'GET /api/codes/decoder': () => json(200, GS1),
+        'GET /api/bons-demande': (_init, url) =>
+          json(200, {
+            content:
+              url.searchParams.get('fournisseurId') === '4'
+                ? [{ id: 9, numero: 'BC-046-2026', dateBon: '2026-12-08', dateEnvoi: '2026-12-08', statut: 'ENVOYE', fournisseurNom: 'MediPlus', nombreLignes: lignes.length }]
+                : [],
+            total: 1,
+            page: 0,
+            size: 50,
+          }),
+        'GET /api/bons-demande/9': () => json(200, bon(lignes)),
+        'POST /api/receptions': () => json(201, { ...RECEPTION, bonDemandeId: 9, bonDemandeNumero: 'BC-046-2026' }),
+      })
+
+    async function choisirBon(user: ReturnType<typeof userEvent.setup>) {
+      await screen.findByRole('option', { name: 'MediPlus' })
+      await user.selectOptions(screen.getByLabelText(/^Fournisseur/), 'MediPlus')
+      const champBon = screen.getByLabelText('Bon de demande')
+      await within(champBon).findByRole('option', { name: 'BC-046-2026 — 08/12/2026' })
+      await user.selectOptions(champBon, 'BC-046-2026 — 08/12/2026')
+      return champBon
+    }
+
+    it('lie la réception au bon et suit le reçu maintenant', async () => {
+      const fetchMock = serveur()
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+      const user = userEvent.setup()
+      expect(screen.getByLabelText('Bon de demande')).toBeDisabled()
+
+      await choisirBon(user)
+      const [[url]] = appels(fetchMock, 'GET', '/api/bons-demande')
+      expect(String(url)).toContain('fournisseurId=4')
+      expect(String(url)).toContain('statut=ENVOYE&statut=RECU_PARTIEL')
+      const panneau = await screen.findByRole('region', { name: /BC-046-2026/ })
+      expect(within(panneau).getByRole('columnheader', { name: 'Commandé' })).toBeInTheDocument()
+
+      await user.type(screen.getByLabelText('Lecture de code-barres'), '0104006381333931{Enter}')
+      const ligne = await within(panneau).findByRole('row', { name: /Compresse/ })
+      // Cellules après l'en-tête de ligne (produit) : commandé, déjà reçu, reçu maintenant, reste.
+      await waitFor(() => expect(within(ligne).getAllByRole('cell')[2]).toHaveTextContent('1 boîte'))
+      expect(within(ligne).getAllByRole('cell')[3]).toHaveTextContent('2 boîtes')
+      await user.click(screen.getByRole('button', { name: 'Valider la réception' }))
+
+      expect(await screen.findByRole('dialog', { name: 'Imprimer les étiquettes' })).toBeInTheDocument()
+      const [[, init]] = appels(fetchMock, 'POST', '/api/receptions')
+      expect(JSON.parse(String((init as RequestInit).body)).bonDemandeId).toBe(9)
+    })
+
+    it('retire le bon quand le fournisseur change', async () => {
+      serveur()
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+      const user = userEvent.setup()
+      const champBon = await choisirBon(user)
+      expect(await screen.findByRole('region', { name: /BC-046-2026/ })).toBeInTheDocument()
+
+      await user.selectOptions(screen.getByLabelText(/^Fournisseur/), "Pharm'Est")
+      expect(champBon).toHaveValue('')
+      expect(screen.queryByRole('region', { name: /BC-046-2026/ })).not.toBeInTheDocument()
+    })
+
+    it('signale un produit reçu hors bon', async () => {
+      serveur([ligneBon(32, 2, 'Bétadine')])
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+      const user = userEvent.setup()
+      await choisirBon(user)
+      await screen.findByRole('region', { name: /BC-046-2026/ })
+
+      await user.type(screen.getByLabelText('Lecture de code-barres'), '0104006381333931{Enter}')
+      const lot = await screen.findByLabelText('N° de lot, Compresse')
+      expect(within(lot.closest('tr') as HTMLElement).getByText('Hors bon')).toBeInTheDocument()
     })
   })
 })

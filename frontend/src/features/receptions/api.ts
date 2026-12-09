@@ -36,6 +36,8 @@ export type CreerReceptionReq = {
   numeroBl: string | null
   dateReception: string
   lignes: LigneReceptionReq[]
+  /** Bon de demande livré par cette réception, ou null (achat urgent sans bon). */
+  bonDemandeId: number | null
 }
 
 export type LigneReceptionDto = {
@@ -51,6 +53,8 @@ export type LigneReceptionDto = {
   prixAchatUnitaire: number
   codeSource: CodeSource
   etiquettesRequises: boolean
+  /** Produit reçu que le bon rattaché ne demandait pas. */
+  horsBon: boolean
 }
 
 export type ReceptionDto = {
@@ -60,6 +64,8 @@ export type ReceptionDto = {
   fournisseurId: number
   fournisseurNom: string
   numeroBl: string | null
+  bonDemandeId: number | null
+  bonDemandeNumero: string | null
   utilisateur: string
   lignes: LigneReceptionDto[]
 }
@@ -72,6 +78,7 @@ export type ReceptionResumeDto = {
   numeroBl: string | null
   nombreLignes: number
   valeurTotale: number
+  bonDemandeNumero: string | null
 }
 
 export const useReceptions = (page: number, size = 20) =>

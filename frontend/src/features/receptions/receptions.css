@@ -1,7 +1,7 @@
 /* En-tête : fournisseur, bon de livraison, date */
 .entete-reception {
   display: grid;
-  grid-template-columns: minmax(14rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr);
+  grid-template-columns: minmax(14rem, 2fr) minmax(14rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr);
   gap: var(--space-4);
   margin-block-end: var(--space-4);
 }
@@ -141,4 +141,46 @@
 
 .bandeau-reprise p {
   margin: 0;
+}
+
+/* Bon de demande rattaché : commandé, déjà reçu, reçu maintenant, reste */
+.panneau-bon {
+  margin-block-end: var(--space-4);
+}
+
+.panneau-bon-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.panneau-bon-entete h2 {
+  margin: 0;
+}
+
+/* Le nom du produit est l'en-tête de sa ligne, mais se lit comme le reste du tableau. */
+.table-bon-reception tbody th {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: inherit;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.table-bon-reception tbody tr:last-child th {
+  border-block-end: none;
+}
+
+.table-bon-reception .ligne-recue th,
+.table-bon-reception .ligne-recue td {
+  background: var(--color-primary-soft);
+}
+
+.table-reception .origine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }

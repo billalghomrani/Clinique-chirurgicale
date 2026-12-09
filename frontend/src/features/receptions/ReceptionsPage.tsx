@@ -51,6 +51,12 @@ export default function ReceptionsPage() {
               { cle: 'numero', titre: t('receptions.numero'), rendu: (r) => <span className="code">{r.numero}</span> },
               { cle: 'date', titre: t('receptions.date'), rendu: (r) => formatDate(r.dateReception) },
               { cle: 'fournisseur', titre: t('receptions.fournisseur'), rendu: (r) => <strong>{r.fournisseurNom}</strong> },
+              {
+                cle: 'bon',
+                titre: t('receptions.bon'),
+                rendu: (r) =>
+                  r.bonDemandeNumero ? <span className="code">{r.bonDemandeNumero}</span> : <span className="muet">{t('receptions.sansBon')}</span>,
+              },
               { cle: 'bl', titre: t('receptions.numeroBl'), rendu: (r) => r.numeroBl ?? '' },
               { cle: 'lignes', titre: t('receptions.lignes'), alignement: 'end', rendu: (r) => formatNombre(r.nombreLignes) },
               { cle: 'valeur', titre: t('receptions.valeur'), alignement: 'end', rendu: (r) => formatMontant(r.valeurTotale) },
