@@ -52,6 +52,13 @@ public class LigneDemande {
         this.quantiteDemandee = quantiteDemandee;
     }
 
+    /** Quantité accordée par le pharmacien ; le motif n'a de sens que si elle est inférieure à la demande. */
+    void accorder(int quantite, MotifAccord motif, String motifTexte) {
+        this.quantiteAccordee = quantite;
+        this.motif = motif;
+        this.motifTexte = motifTexte;
+    }
+
     public Long getId() {
         return id;
     }

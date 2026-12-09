@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -15,12 +16,15 @@ import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.common.PageResponse;
 import com.clinique.pharmacie.config.ClockConfig;
+import com.clinique.pharmacie.demande.DemandeDtos.AccordRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResumeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneDemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneDemandeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneEnvoiResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.RefuserRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
 import com.clinique.pharmacie.etiquette.EtiquetteService;
 import com.clinique.pharmacie.produit.Produit;
 import com.clinique.pharmacie.produit.ProduitRepository;
@@ -114,6 +118,66 @@ public class DemandeService {
                     "Seule une demande en brouillon ou envoyée, pas encore validée, peut être annulée");
         }
         d.annuler();
+        demandes.flush();
+        return detail(id, u);
+    }
+
+    /**
+     * Validation par le pharmacien (conception §7.3) : une quantité accordée par ligne, au plus la quantité
+     * demandée ; moins que demandé exige un motif. Le reste non accordé est simplement annulé.
+     */
+    @Transactional
+    public DemandeResponse valider(long id, ValiderRequest req, AppUserDetails u) {
+        Demande d = verrouillerVisible(id, u);
+        exigerStatut(d, StatutDemande.ENVOYEE);
+        Map<Long, AccordRequest> parLigne = new HashMap<>();
+        for (AccordRequest a : req.lignes()) {
+            if (parLigne.put(a.ligneId(), a) != null) {
+                throw lignesIncompletes();
+            }
+        }
+        Set<Long> lignes = d.getLignes().stream().map(LigneDemande::getId).collect(Collectors.toSet());
+        if (!parLigne.keySet().equals(lignes)) {
+            throw lignesIncompletes();
+        }
+        boolean accorde = false;
+        for (LigneDemande l : d.getLignes()) {
+            AccordRequest a = parLigne.get(l.getId());
+            int quantite = a.quantiteAccordee();
+            if (quantite > l.getQuantiteDemandee()) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "QUANTITE_ACCORDEE_INVALIDE",
+                        "La quantité accordée pour " + l.getProduit().getNom() + " dépasse la quantité demandée");
+            }
+            if (quantite == l.getQuantiteDemandee()) {
+                l.accorder(quantite, null, null);
+            } else {
+                String texte = a.motifTexte() == null || a.motifTexte().isBlank() ? null : a.motifTexte().strip();
+                if (a.motif() == null || (a.motif() == MotifAccord.AUTRE && texte == null)) {
+                    throw new BusinessException(HttpStatus.BAD_REQUEST, "MOTIF_REQUIS",
+                            "Indiquez pourquoi moins que demandé est accordé pour " + l.getProduit().getNom());
+                }
+                l.accorder(quantite, a.motif(), texte);
+            }
+            accorde |= quantite > 0;
+        }
+        if (!accorde) {
+            throw new BusinessException(HttpStatus.CONFLICT, "RIEN_ACCORDE",
+                    "Aucune quantité n'est accordée : refusez la demande à la place");
+        }
+        d.valider(utilisateurs.getReferenceById(u.id()), Instant.now(clock));
+        demandes.flush();
+        return detail(id, u);
+    }
+
+    /**
+     * Refus motivé, visible par la pharmacie satellite. Possible aussi après validation : une demande validée
+     * qu'on ne peut pas du tout préparer ne doit pas rester ouverte.
+     */
+    @Transactional
+    public DemandeResponse refuser(long id, RefuserRequest req, AppUserDetails u) {
+        Demande d = verrouillerVisible(id, u);
+        exigerStatut(d, StatutDemande.ENVOYEE, StatutDemande.VALIDEE);
+        d.refuser(req.motif().strip());
         demandes.flush();
         return detail(id, u);
     }
@@ -290,6 +354,22 @@ public class DemandeService {
             }
             d.ajouter(new LigneDemande(d, p, quantite.intValue()));
         });
+    }
+
+    /** Refuse l'opération si la demande n'est dans aucun des statuts attendus (409 DEMANDE_STATUT_INVALIDE). */
+    static void exigerStatut(Demande d, StatutDemande... attendus) {
+        for (StatutDemande s : attendus) {
+            if (d.getStatut() == s) {
+                return;
+            }
+        }
+        throw new BusinessException(HttpStatus.CONFLICT, "DEMANDE_STATUT_INVALIDE",
+                "La demande " + d.getNumero() + " a changé entre-temps : rechargez-la");
+    }
+
+    private static BusinessException lignesIncompletes() {
+        return new BusinessException(HttpStatus.BAD_REQUEST, "LIGNES_INCOMPLETES",
+                "Chaque ligne de la demande doit recevoir une quantité, une seule fois");
     }
 
     private static void exigerBrouillon(Demande d) {

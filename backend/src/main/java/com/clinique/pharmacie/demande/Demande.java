@@ -124,6 +124,17 @@ public class Demande {
         this.statut = StatutDemande.ANNULEE;
     }
 
+    void valider(AppUser pharmacien, Instant maintenant) {
+        this.statut = StatutDemande.VALIDEE;
+        this.valideePar = pharmacien;
+        this.valideeLe = maintenant;
+    }
+
+    void refuser(String motif) {
+        this.statut = StatutDemande.REFUSEE;
+        this.motifRefus = motif;
+    }
+
     public Long getId() {
         return id;
     }

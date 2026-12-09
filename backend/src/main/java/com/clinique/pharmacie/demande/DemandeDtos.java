@@ -6,6 +6,7 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -22,6 +23,18 @@ public final class DemandeDtos {
     }
 
     public record LigneDemandeRequest(@NotNull Long produitId, @NotNull @Min(1) Integer quantite) {
+    }
+
+    /** Décision du pharmacien : une quantité accordée pour chaque ligne de la demande. */
+    public record ValiderRequest(@NotNull @Size(min = 1, max = 500) List<@Valid @NotNull AccordRequest> lignes) {
+    }
+
+    /** {@code motif} requis si la quantité accordée est inférieure à la demande ; {@code AUTRE} exige un texte. */
+    public record AccordRequest(@NotNull Long ligneId, @NotNull @Min(0) Integer quantiteAccordee, MotifAccord motif,
+            @Size(max = 300) String motifTexte) {
+    }
+
+    public record RefuserRequest(@NotBlank @Size(max = 500) String motif) {
     }
 
     public record DemandeResponse(long id, String numero, long emplacementId, String emplacementNom,

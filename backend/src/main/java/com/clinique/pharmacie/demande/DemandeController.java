@@ -10,6 +10,8 @@ import com.clinique.pharmacie.demande.DemandeDtos.DemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResumeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.RefuserRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 class DemandeController {
 
     private static final String SATELLITE = "hasRole('SATELLITE')";
+    private static final String PHARMACIEN = "hasRole('PHARMACIEN')";
 
     private final DemandeService service;
     private final DemandeLectures lectures;
@@ -63,6 +66,18 @@ class DemandeController {
     @PreAuthorize(SATELLITE)
     DemandeResponse annuler(@PathVariable long id) {
         return service.annuler(id, CurrentUser.details());
+    }
+
+    @PostMapping("/{id}/valider")
+    @PreAuthorize(PHARMACIEN)
+    DemandeResponse valider(@PathVariable long id, @Valid @RequestBody ValiderRequest req) {
+        return service.valider(id, req, CurrentUser.details());
+    }
+
+    @PostMapping("/{id}/refuser")
+    @PreAuthorize(PHARMACIEN)
+    DemandeResponse refuser(@PathVariable long id, @Valid @RequestBody RefuserRequest req) {
+        return service.refuser(id, req, CurrentUser.details());
     }
 
     @GetMapping("/{id}")

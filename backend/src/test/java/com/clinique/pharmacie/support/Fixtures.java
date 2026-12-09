@@ -3,8 +3,10 @@ package com.clinique.pharmacie.support;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import com.clinique.pharmacie.demande.DemandeDtos.AccordRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneDemandeRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
 import com.clinique.pharmacie.demande.DemandeService;
 import com.clinique.pharmacie.stock.MouvementCommand;
 import com.clinique.pharmacie.stock.MouvementType;
@@ -163,6 +165,15 @@ public class Fixtures {
         long id = demandes.creer(new DemandeRequest(false, null, List.of(new LigneDemandeRequest(produitId, unites))),
                 u).id();
         demandes.envoyer(id, u);
+        return id;
+    }
+
+    /** Demande envoyée puis validée par le pharmacien telle que demandée ; renvoie son id. */
+    public long demandeValidee(long emplacementId, long produitId, int unites) {
+        long id = demandeEnvoyee(emplacementId, produitId, unites);
+        AppUserDetails pharmacien = users.details("pharmacien", Role.PHARMACIEN);
+        long ligne = demandes.detail(id, pharmacien).lignes().get(0).id();
+        demandes.valider(id, new ValiderRequest(List.of(new AccordRequest(ligne, unites, null, null))), pharmacien);
         return id;
     }
 }
