@@ -2,6 +2,11 @@ package com.clinique.pharmacie.support;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import com.clinique.pharmacie.achat.BonDemandeService;
+import com.clinique.pharmacie.achat.BonDemandeDtos.BonRequest;
+import com.clinique.pharmacie.achat.BonDemandeDtos.LigneBonRequest;
+import com.clinique.pharmacie.reception.ModeQuantite;
 
 import com.clinique.pharmacie.fournisseur.FournisseurService;
 import com.clinique.pharmacie.fournisseur.FournisseurService.FournisseurRequest;
@@ -25,10 +30,13 @@ public class Fixtures {
     private final JdbcClient jdbc;
     private final TestUsers users;
     private final EntityManager entityManager;
+    private final BonDemandeService bons;
 
     public Fixtures(ProduitService produits, StructureService structure, FournisseurService fournisseurs,
-            EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users, EntityManager entityManager) {
+            EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users, EntityManager entityManager,
+            BonDemandeService bons) {
         this.entityManager = entityManager;
+        this.bons = bons;
         this.produits = produits;
         this.structure = structure;
         this.fournisseurs = fournisseurs;
@@ -98,5 +106,19 @@ public class Fixtures {
 
     public long compter(String table) {
         return jdbc.sql("select count(*) from " + table).query(Long.class).single();
+    }
+
+    /** Brouillon d'une ligne en boîtes ; {@code fournisseurId} peut être nul. */
+    public long bon(String numero, Long fournisseurId, long produitId, int boites) {
+        return bons.creer(new BonRequest(numero, LocalDate.of(2026, 12, 1), fournisseurId, null,
+                List.of(new LigneBonRequest(produitId, ModeQuantite.BOITE, boites))), utilisateur()).id();
+    }
+
+    /** Bon envoyé au fournisseur, avec une date d'envoi passée choisie (pour l'historique des délais). */
+    public long bonEnvoye(String numero, long fournisseurId, LocalDate dateEnvoi, long produitId, int boites) {
+        long id = bon(numero, fournisseurId, produitId, boites);
+        bons.envoyer(id);
+        sql("update bon_demande set date_envoi = ?, date_bon = ? where id = ?", dateEnvoi, dateEnvoi, id);
+        return id;
     }
 }
