@@ -37,6 +37,6 @@ class StockController {
     PageResponse<MouvementResponse> mouvements(@RequestParam(required = false) Long produitId,
             @RequestParam(required = false) Long lotId, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return lectures.mouvements(produitId, lotId, page, size);
+        return lectures.mouvements(produitId, lotId, null, page, size);
     }
 }

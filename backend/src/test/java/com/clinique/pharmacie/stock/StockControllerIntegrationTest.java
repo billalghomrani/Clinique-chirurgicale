@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 
+import com.clinique.pharmacie.structure.EmplacementRepository;
 import com.clinique.pharmacie.support.Fixtures;
 import com.clinique.pharmacie.support.IntegrationTest;
 import com.clinique.pharmacie.support.TestUsers;
@@ -20,6 +21,7 @@ class StockControllerIntegrationTest {
     @Autowired TestUsers users;
     @Autowired Fixtures f;
     @Autowired StockService stock;
+    @Autowired EmplacementRepository emplacements;
 
     private void entrer(long lot, int q, long emplacement) {
         stock.enregistrer(new MouvementCommand(MouvementType.RECEPTION, lot, q, null, emplacement, "RECEPTION", 1L),
@@ -108,5 +110,19 @@ class StockControllerIntegrationTest {
                 .andExpect(jsonPath("$.content[0].numeroLot").value("A"))
                 .andExpect(jsonPath("$.content[0].destinationNom").value("Pharmacie Centrale"))
                 .andExpect(jsonPath("$.content[0].utilisateur").value("Test pharmacien"));
+    }
+
+    @Test
+    void colonneEnTransit() throws Exception {
+        long p = f.produit("P00001", "Seringue 5 ml", 100, 0, "1.00");
+        long lot = f.lot(p, "L1", LocalDate.of(2027, 6, 30), "1.0000");
+        entrer(lot, 100, f.central());
+        stock.enregistrer(new MouvementCommand(MouvementType.ENVOI, lot, 30, f.central(),
+                emplacements.transit().getId(), "DEMANDE", 1L), f.utilisateur());
+        mvc.perform(get("/api/stock").param("q", "Seringue").with(users.consultation()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].quantiteCentrale").value(70))
+                .andExpect(jsonPath("$.content[0].quantiteTransit").value(30))
+                .andExpect(jsonPath("$.content[0].quantiteTotale").value(100));
     }
 }

@@ -13,8 +13,13 @@ public final class StockDtos {
 
     /** Situation d'un produit : quantités en unités de base, valeur au prix d'achat des lots. */
     public record StockProduitResponse(long produitId, String code, String nom, String uniteBase,
-            long quantiteCentrale, long quantiteTotale, BigDecimal valeurCentrale, LocalDate prochainePeremption,
+            long quantiteCentrale, long quantiteTransit, long quantiteTotale, BigDecimal valeurCentrale, LocalDate prochainePeremption,
             int seuilMin, boolean sousSeuil) {
+    }
+
+    /** Un lot présent dans un emplacement donné (« Ma pharmacie »). */
+    public record LotEmplacementResponse(long produitId, String produitCode, String produitNom, String uniteBase,
+            int unitesParBoite, long lotId, String numeroLot, LocalDate datePeremption, int quantite) {
     }
 
     public record StockLotResponse(long lotId, String numeroLot, LocalDate datePeremption, long emplacementId,

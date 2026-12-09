@@ -14,6 +14,7 @@ import com.clinique.pharmacie.code.BarcodeDecoder;
 import com.clinique.pharmacie.code.BarcodeType;
 import com.clinique.pharmacie.common.PageResponse;
 import com.clinique.pharmacie.config.ClockConfig;
+import com.clinique.pharmacie.stock.StockDtos.LotEmplacementResponse;
 import com.clinique.pharmacie.stock.StockDtos.MouvementResponse;
 import com.clinique.pharmacie.stock.StockDtos.StockLotResponse;
 import com.clinique.pharmacie.stock.StockDtos.StockProduitResponse;
@@ -33,6 +34,7 @@ class StockLectures {
             with s as (
                 select l.produit_id,
                        sum(st.quantite) filter (where e.type = 'CENTRAL') as qc,
+                       sum(st.quantite) filter (where e.type = 'TRANSIT') as qtr,
                        sum(st.quantite) as qt,
                        sum(st.quantite * l.prix_achat_unitaire) filter (where e.type = 'CENTRAL') as vc,
                        min(l.date_peremption) as pp
@@ -78,7 +80,7 @@ class StockLectures {
         Pageable pageable = PageResponse.pageable(page, size, Sort.unsorted());
         List<StockProduitResponse> contenu = jdbc.sql(SITUATION + """
                         select p.id, p.code, p.nom, p.unite_base, p.seuil_min,
-                               coalesce(s.qc, 0) as qc, coalesce(s.qt, 0) as qt, coalesce(s.vc, 0) as vc, s.pp
+                               coalesce(s.qc, 0) as qc, coalesce(s.qtr, 0) as qtr, coalesce(s.qt, 0) as qt, coalesce(s.vc, 0) as vc, s.pp
                         """ + from + " order by lower(p.nom), p.id limit :limite offset :decalage")
                 .params(params)
                 .param("limite", pageable.getPageSize())
@@ -87,7 +89,7 @@ class StockLectures {
                     long qc = rs.getLong("qc");
                     int seuil = rs.getInt("seuil_min");
                     return new StockProduitResponse(rs.getLong("id"), rs.getString("code"), rs.getString("nom"),
-                            rs.getString("unite_base"), qc, rs.getLong("qt"),
+                            rs.getString("unite_base"), qc, rs.getLong("qtr"), rs.getLong("qt"),
                             rs.getBigDecimal("vc").setScale(2, RoundingMode.HALF_UP),
                             rs.getObject("pp", LocalDate.class), seuil, qc < seuil);
                 })
@@ -113,7 +115,26 @@ class StockLectures {
                 .list();
     }
 
-    PageResponse<MouvementResponse> mouvements(Long produitId, Long lotId, int page, int size) {
+    /** Lots présents dans un emplacement (« Ma pharmacie »), par produit puis péremption. */
+    List<LotEmplacementResponse> stockEmplacement(long emplacementId) {
+        return jdbc.sql("""
+                        select p.id as produit_id, p.code, p.nom, p.unite_base, p.unites_par_boite,
+                               l.id as lot_id, l.numero, l.date_peremption, st.quantite
+                        from stock st
+                        join lot l on l.id = st.lot_id
+                        join produit p on p.id = l.produit_id
+                        where st.emplacement_id = :emplacement and st.quantite > 0
+                        order by lower(p.nom), l.date_peremption, l.id""")
+                .param("emplacement", emplacementId)
+                .query((rs, i) -> new LotEmplacementResponse(rs.getLong("produit_id"), rs.getString("code"),
+                        rs.getString("nom"), rs.getString("unite_base"), rs.getInt("unites_par_boite"),
+                        rs.getLong("lot_id"), rs.getString("numero"), rs.getObject("date_peremption", LocalDate.class),
+                        rs.getInt("quantite")))
+                .list();
+    }
+
+    /** Journal des mouvements ; {@code emplacementId} non nul : seulement ceux qui entrent ou sortent de ce lieu. */
+    PageResponse<MouvementResponse> mouvements(Long produitId, Long lotId, Long emplacementId, int page, int size) {
         Map<String, Object> params = new HashMap<>();
         StringBuilder where = new StringBuilder(" where true");
         if (produitId != null) {
@@ -123,6 +144,10 @@ class StockLectures {
         if (lotId != null) {
             where.append(" and m.lot_id = :lot");
             params.put("lot", lotId);
+        }
+        if (emplacementId != null) {
+            where.append(" and (m.source_id = :emplacement or m.destination_id = :emplacement)");
+            params.put("emplacement", emplacementId);
         }
         String from = " from mouvement m join lot l on l.id = m.lot_id" + where;
         long total = jdbc.sql("select count(*)" + from).params(params).query(Long.class).single();
