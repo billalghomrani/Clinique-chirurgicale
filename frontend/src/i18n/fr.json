@@ -265,6 +265,13 @@
       "rechercheAide": "Nom ou code produit",
       "aucun": "Aucun produit actif ne correspond.",
       "saisir": "Tapez au moins 2 caractères."
+    },
+    "brouillon": {
+      "repris": "Réception non terminée reprise là où vous l'aviez laissée : {{n}} ligne(s).",
+      "recommencer": "Recommencer à zéro",
+      "confirmerTitre": "Recommencer la réception ?",
+      "confirmerTexte": "Les {{n}} ligne(s) et l'en-tête déjà saisis seront effacés.",
+      "confirmer": "Effacer et recommencer"
     }
   },
   "etiquettes": {

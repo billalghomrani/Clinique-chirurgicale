@@ -5,13 +5,13 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { AuthContext, type AuthValeur, type Role } from '../auth/AuthContext'
 import { ToastProvider } from '../components/Toast'
 
-type Options = { role?: Role; route?: string; chemin?: string }
+type Options = { role?: Role; route?: string; chemin?: string; id?: number }
 
 /** Rend un écran avec ses fournisseurs (react-query neuf, utilisateur connecté, notifications, routeur). */
-export function rendre(ui: ReactElement, { role = 'PHARMACIEN', route = '/', chemin = '*' }: Options = {}) {
+export function rendre(ui: ReactElement, { role = 'PHARMACIEN', route = '/', chemin = '*', id = 1 }: Options = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   const auth: AuthValeur = {
-    me: { id: 1, username: 'test', nomComplet: 'Test', role },
+    me: { id, username: 'test', nomComplet: 'Test', role },
     chargement: false,
     connecter: async () => {},
     deconnecter: async () => {},

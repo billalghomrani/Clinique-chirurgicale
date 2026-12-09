@@ -5,4 +5,5 @@ import '../i18n'
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
 })

@@ -1,9 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useReducer, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { useAuth } from '../../auth/AuthContext'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import EmptyState from '../../components/EmptyState'
 import Field from '../../components/Field'
 import { texteOuNull } from '../../components/formulaire'
@@ -16,11 +18,12 @@ import { aujourdhuiIso, formatMontant, formatNombre } from '../../format'
 import { useFournisseurs } from '../fournisseurs/api'
 import ProduitForm from '../produits/ProduitForm'
 import { creerReception, decoder, lignesEtiquettesReception, type ModeQuantite, type ReceptionDto } from './api'
+import { effacerBrouillon, enregistrerBrouillon, lireBrouillon, type EnteteReception } from './brouillon'
 import ChoixProduit from './ChoixProduit'
 import { afficherCode } from './codeAffiche'
 import EtiquettesDialog from './EtiquettesDialog'
 import LierCodeModal from './LierCodeModal'
-import { ETAT_INITIAL, lignesReducer, prixNombre, validerLignes, type LigneBrouillon } from './lignesReception'
+import { ETAT_INITIAL, lignesReducer, prixNombre, reprendreLignes, validerLignes, type LigneBrouillon } from './lignesReception'
 import './receptions.css'
 
 /** Champ de la ligne concerné par chaque erreur, pour le signaler sur la bonne case. */
@@ -40,6 +43,8 @@ function convertirPrix(prix: string, unitesParBoite: number, vers: ModeQuantite)
   return vers === 'BOITE' ? (n * unitesParBoite).toFixed(2) : String(Number((n / unitesParBoite).toFixed(4)))
 }
 
+const enteteVide = (): EnteteReception => ({ fournisseurId: '', numeroBl: '', dateReception: aujourdhuiIso() })
+
 export default function NouvelleReceptionPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -47,8 +52,15 @@ export default function NouvelleReceptionPage() {
   const client = useQueryClient()
   const message = useErrorMessage()
   const fournisseurs = useFournisseurs()
-  const [entete, setEntete] = useState({ fournisseurId: '', numeroBl: '', dateReception: aujourdhuiIso() })
-  const [etat, dispatch] = useReducer(lignesReducer, ETAT_INITIAL)
+  const utilisateurId = useAuth().me?.id ?? 0
+  // Une réception laissée en cours (menu, rechargement, onglet fermé) est reprise au retour.
+  const [repris] = useState(() => lireBrouillon(utilisateurId))
+  const [lignesReprises, setLignesReprises] = useState(repris?.lignes.length ?? 0)
+  const [confirmerVider, setConfirmerVider] = useState(false)
+  const [remises, setRemises] = useState(0)
+  const champScan = useRef<HTMLInputElement>(null)
+  const [entete, setEntete] = useState<EnteteReception>(() => repris?.entete ?? enteteVide())
+  const [etat, dispatch] = useReducer(lignesReducer, repris, (b) => (b ? reprendreLignes(b.lignes) : ETAT_INITIAL))
   const [dernierCode, setDernierCode] = useState('')
   const [erreurScan, setErreurScan] = useState<unknown>(null)
   const [tentative, setTentative] = useState(false)
@@ -58,6 +70,25 @@ export default function NouvelleReceptionPage() {
   const [sansCode, setSansCode] = useState<'chercher' | 'creer' | null>(null)
   // Les scans sont traités dans l'ordre de lecture, même si le serveur répond dans le désordre.
   const file = useRef<Promise<void>>(Promise.resolve())
+
+  useEffect(() => {
+    if (enregistree === null) enregistrerBrouillon(utilisateurId, { entete, lignes: etat.lignes })
+  }, [utilisateurId, entete, etat.lignes, enregistree])
+
+  // Après « Recommencer », le bouton qui avait ouvert la confirmation a disparu : le curseur revient au lecteur.
+  useEffect(() => {
+    if (remises > 0) champScan.current?.focus()
+  }, [remises])
+
+  function recommencer() {
+    dispatch({ type: 'vider' })
+    setEntete(enteteVide())
+    setTentative(false)
+    setErreur(null)
+    setLignesReprises(0)
+    setConfirmerVider(false)
+    setRemises((n) => n + 1)
+  }
 
   const aujourdhui = aujourdhuiIso()
   const erreursLignes = tentative ? validerLignes(etat.lignes, aujourdhui) : {}
@@ -103,6 +134,7 @@ export default function NouvelleReceptionPage() {
           codeSource: l.codeSource,
         })),
       })
+      effacerBrouillon(utilisateurId)
       for (const cle of ['stock', 'mouvements', 'receptions']) void client.invalidateQueries({ queryKey: [cle] })
       toast.succes(t('reception.enregistree', { numero: reception.numero }))
       setEnregistree(reception)
@@ -128,6 +160,15 @@ export default function NouvelleReceptionPage() {
           <p>{t('reception.intro')}</p>
         </div>
       </div>
+
+      {lignesReprises > 0 && etat.lignes.length > 0 && (
+        <div className="bandeau-reprise" role="status">
+          <p>{t('reception.brouillon.repris', { n: formatNombre(lignesReprises) })}</p>
+          <Button taille="petite" onClick={() => setConfirmerVider(true)}>
+            {t('reception.brouillon.recommencer')}
+          </Button>
+        </div>
+      )}
 
       <section className="panneau entete-reception" aria-label={t('reception.nouvelle')}>
         <Field label={t('reception.fournisseur')} requis error={fournisseurManquant ? t('reception.erreurs.fournisseurRequis') : null}>
@@ -156,7 +197,7 @@ export default function NouvelleReceptionPage() {
       </section>
 
       <div className="zone-scan">
-        <ScanInput onScan={scanner} garderFocus disabled={enregistree !== null} placeholder={t('reception.scanPlaceholder')} />
+        <ScanInput ref={champScan} onScan={scanner} garderFocus disabled={enregistree !== null} placeholder={t('reception.scanPlaceholder')} />
         <Button onClick={() => setSansCode('chercher')} disabled={enregistree !== null}>
           <Icone nom="plus" />
           {t('reception.ajouterSansCode')}
@@ -276,6 +317,15 @@ export default function NouvelleReceptionPage() {
           )}
         </Modal>
       )}
+      <ConfirmDialog
+        open={confirmerVider}
+        titre={t('reception.brouillon.confirmerTitre')}
+        message={t('reception.brouillon.confirmerTexte', { n: formatNombre(etat.lignes.length) })}
+        libelleConfirmer={t('reception.brouillon.confirmer')}
+        danger
+        onConfirmer={recommencer}
+        onAnnuler={() => setConfirmerVider(false)}
+      />
       {enregistree && <EtiquettesDialog lignes={lignesEtiquettesReception(enregistree)} onFermer={() => navigate(`/receptions/${enregistree.id}`)} />}
     </>
   )

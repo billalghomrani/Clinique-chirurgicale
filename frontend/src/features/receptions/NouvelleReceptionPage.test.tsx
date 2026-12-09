@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json, mockFetch } from '../../test/fetchMock'
@@ -73,6 +73,80 @@ describe('NouvelleReceptionPage', () => {
       quantite: 1,
       prixUnitaire: 1200,
       codeSource: 'GS1_AVEC_LOT',
+    })
+  })
+  describe('réception en cours', () => {
+    const serveur = () =>
+      mockFetch({
+        'GET /api/fournisseurs': () => json(200, [MEDIPLUS]),
+        'GET /api/codes/decoder': () => json(200, GS1),
+        'POST /api/receptions': () => json(201, RECEPTION),
+      })
+
+    async function commencer(id = 1) {
+      const rendu = rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR', id })
+      const user = userEvent.setup()
+      await user.type(screen.getByLabelText('Lecture de code-barres'), '0104006381333931{Enter}')
+      expect(await screen.findByText('Compresse')).toBeInTheDocument()
+      await user.selectOptions(await screen.findByLabelText(/^Fournisseur/), 'MediPlus')
+      return { rendu, user }
+    }
+
+    it('est reprise au retour sur la page', async () => {
+      serveur()
+      const { rendu } = await commencer()
+      rendu.unmount()
+
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+
+      expect(await screen.findByText('Compresse')).toBeInTheDocument()
+      expect(screen.getByLabelText('N° de lot, Compresse')).toHaveValue('ABC123')
+      expect(screen.getByText(/Réception non terminée reprise/)).toBeInTheDocument()
+      await screen.findByRole('option', { name: 'MediPlus' })
+      expect(screen.getByLabelText(/^Fournisseur/)).toHaveValue('4')
+    })
+
+    it("n'apparaît pas pour un autre utilisateur", async () => {
+      serveur()
+      const { rendu } = await commencer(1)
+      rendu.unmount()
+
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR', id: 2 })
+
+      expect(await screen.findByText('Aucune boîte scannée')).toBeInTheDocument()
+      expect(screen.queryByText('Compresse')).not.toBeInTheDocument()
+    })
+
+    it("Recommencer à zéro l'efface, après confirmation", async () => {
+      serveur()
+      const { rendu } = await commencer()
+      rendu.unmount()
+      const deuxieme = rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+      const user = userEvent.setup()
+
+      await user.click(await screen.findByRole('button', { name: 'Recommencer à zéro' }))
+      const confirmation = screen.getByRole('dialog', { name: 'Recommencer la réception ?' })
+      await user.click(within(confirmation).getByRole('button', { name: 'Effacer et recommencer' }))
+
+      expect(await screen.findByText('Aucune boîte scannée')).toBeInTheDocument()
+      expect(screen.getByLabelText(/^Fournisseur/)).toHaveValue('')
+      await waitFor(() => expect(screen.getByLabelText('Lecture de code-barres')).toHaveFocus())
+      deuxieme.unmount()
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+      expect(await screen.findByText('Aucune boîte scannée')).toBeInTheDocument()
+    })
+
+    it('ne revient pas une fois validée', async () => {
+      serveur()
+      const { rendu, user } = await commencer()
+      await user.click(screen.getByRole('button', { name: 'Valider la réception' }))
+      expect(await screen.findByRole('dialog', { name: 'Imprimer les étiquettes' })).toBeInTheDocument()
+      rendu.unmount()
+
+      rendre(<NouvelleReceptionPage />, { role: 'PREPARATEUR' })
+
+      expect(await screen.findByText('Aucune boîte scannée')).toBeInTheDocument()
+      expect(screen.queryByText(/Réception non terminée reprise/)).not.toBeInTheDocument()
     })
   })
 })

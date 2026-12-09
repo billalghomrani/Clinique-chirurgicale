@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ProduitResume } from '../produits/api'
 import type { Decodage } from './api'
-import { ETAT_INITIAL, lignesReducer, validerLignes, type EtatLignes, type LigneBrouillon } from './lignesReception'
+import { ETAT_INITIAL, lignesReducer, reprendreLignes, validerLignes, type EtatLignes, type LigneBrouillon } from './lignesReception'
 
 const COMPRESSE: ProduitResume = { id: 1, code: 'P00001', nom: 'Compresse', uniteBase: 'pièce', unitesParBoite: 100, prixAchat: 12 }
 
@@ -104,6 +104,27 @@ describe('lignesReducer', () => {
     const etat = lignesReducer(ETAT_INITIAL, { type: 'ajouterProduit', produit: COMPRESSE })
 
     expect(etat.lignes[0]).toMatchObject({ produit: COMPRESSE, numeroLot: '', codeSource: 'SANS_CODE', quantite: 1 })
+  })
+})
+
+describe("reprise d'une réception en cours", () => {
+  it('donne de nouvelles clés aux lignes reprises, distinctes de celles créées ensuite', () => {
+    const avant = scanner(ETAT_INITIAL, decodage({ numeroLot: 'ABC123', datePeremption: '2027-12-31' }))
+    const { cle, ...contenu } = avant.lignes[0]
+
+    const repris = reprendreLignes(avant.lignes)
+    const suite = scanner(repris, decodage({ produit: { ...COMPRESSE, id: 2 }, numeroLot: 'X1', datePeremption: '2027-12-31' }))
+
+    expect(repris.lignes[0]).toMatchObject(contenu)
+    expect(repris.lignes[0].cle).not.toBe(cle)
+    expect(repris.active).toBeNull()
+    expect(new Set(suite.lignes.map((l) => l.cle)).size).toBe(2)
+  })
+
+  it("vider repart d'une réception sans ligne", () => {
+    const etat = scanner(ETAT_INITIAL, decodage({ numeroLot: 'ABC123', datePeremption: '2027-12-31' }))
+
+    expect(lignesReducer(etat, { type: 'vider' })).toEqual(ETAT_INITIAL)
   })
 })
 

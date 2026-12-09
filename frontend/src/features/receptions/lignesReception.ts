@@ -28,11 +28,20 @@ export type ActionLignes =
   | { type: 'modifier'; cle: string; champs: Partial<LigneBrouillon> }
   | { type: 'supprimer'; cle: string }
   | { type: 'resolu' }
+  | { type: 'vider' }
 
 export const ETAT_INITIAL: EtatLignes = { lignes: [], active: null, aResoudre: null, avertissement: null }
 
 let compteur = 0
 const nouvelleCle = () => `ligne-${++compteur}`
+
+/**
+ * État repris d'une réception laissée en cours. Les lignes reçoivent de nouvelles clés : après un
+ * rechargement de la page, le compteur repart de zéro et redonnerait les mêmes.
+ */
+export function reprendreLignes(lignes: LigneBrouillon[]): EtatLignes {
+  return { ...ETAT_INITIAL, lignes: lignes.map((l) => ({ ...l, cle: nouvelleCle() })) }
+}
 
 /** Même normalisation que le serveur : espaces retirés, majuscules. */
 export const normaliserLot = (lot: string) => lot.trim().toUpperCase()
@@ -122,6 +131,8 @@ export function lignesReducer(etat: EtatLignes, action: ActionLignes): EtatLigne
       return { ...e, active: e.active === action.cle ? null : e.active, lignes: e.lignes.filter((l) => l.cle !== action.cle) }
     case 'resolu':
       return { ...e, aResoudre: null }
+    case 'vider':
+      return ETAT_INITIAL
   }
 }
 

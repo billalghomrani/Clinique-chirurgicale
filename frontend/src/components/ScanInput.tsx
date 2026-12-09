@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useImperativeHandle, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import Icone from './Icone'
 
@@ -11,16 +11,19 @@ type Props = {
   garderFocus?: boolean
   disabled?: boolean
   label?: string
+  /** Accès au champ, par exemple pour y remettre le curseur. */
+  ref?: Ref<HTMLInputElement | null>
 }
 
 /**
  * Champ de lecture de codes-barres (le lecteur se comporte comme un clavier et termine par Entrée).
  * Garde le séparateur GS des codes GS1 à longueur variable.
  */
-export default function ScanInput({ onScan, placeholder, garderFocus = false, disabled = false, label }: Props) {
+export default function ScanInput({ onScan, placeholder, garderFocus = false, disabled = false, label, ref }: Props) {
   const { t } = useTranslation()
   const [valeur, setValeur] = useState('')
   const champ = useRef<HTMLInputElement>(null)
+  useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(ref, () => champ.current, [])
 
   function touche(e: KeyboardEvent<HTMLInputElement>) {
     const input = e.currentTarget
