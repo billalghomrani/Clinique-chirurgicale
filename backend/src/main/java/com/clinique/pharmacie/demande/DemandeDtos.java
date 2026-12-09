@@ -46,6 +46,16 @@ public final class DemandeDtos {
             @NotNull @Min(1) Integer quantite) {
     }
 
+    /** Ce que la pharmacie satellite a reçu pour chaque lot envoyé. */
+    public record ReceptionEnvoiRequest(
+            @NotNull @Size(min = 1, max = 500) List<@Valid @NotNull LigneReceptionEnvoiRequest> lignes) {
+    }
+
+    /** {@code motif} requis si moins que l'envoyé est reçu ; {@code AUTRE} exige un texte. */
+    public record LigneReceptionEnvoiRequest(@NotNull Long ligneEnvoiId, @NotNull @Min(0) Integer quantiteRecue,
+            MotifReception motif, @Size(max = 300) String motifTexte) {
+    }
+
     /** Un lot disponible à la pharmacie centrale pour un produit de la demande (ordre FEFO). */
     public record LotCentralResponse(long produitId, long lotId, String numeroLot, LocalDate datePeremption,
             int quantite) {

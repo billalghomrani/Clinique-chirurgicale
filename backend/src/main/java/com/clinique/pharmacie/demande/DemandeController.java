@@ -12,6 +12,7 @@ import com.clinique.pharmacie.demande.DemandeDtos.DemandeResumeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ExpedierRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LotCentralResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.ReceptionEnvoiRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.RefuserRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
 import jakarta.validation.Valid;
@@ -89,6 +90,12 @@ class DemandeController {
     @PreAuthorize(PREPARATION)
     DemandeResponse expedier(@PathVariable long id, @Valid @RequestBody ExpedierRequest req) {
         return expedition.expedier(id, req, CurrentUser.details());
+    }
+
+    @PostMapping("/{id}/receptionner")
+    @PreAuthorize(SATELLITE)
+    DemandeResponse receptionner(@PathVariable long id, @Valid @RequestBody ReceptionEnvoiRequest req) {
+        return expedition.receptionner(id, req, CurrentUser.details());
     }
 
     @GetMapping("/{id}/lots-centraux")

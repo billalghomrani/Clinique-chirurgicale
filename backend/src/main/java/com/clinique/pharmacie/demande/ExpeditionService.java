@@ -16,6 +16,8 @@ import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ExpedierRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneExpeditionRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.LigneReceptionEnvoiRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.ReceptionEnvoiRequest;
 import com.clinique.pharmacie.stock.Lot;
 import com.clinique.pharmacie.stock.LotRepository;
 import com.clinique.pharmacie.stock.MouvementCommand;
@@ -133,6 +135,72 @@ public class ExpeditionService {
         d.expedier(utilisateurs.getReferenceById(u.id()), Instant.now(clock));
         repository.flush();
         return demandes.detail(id, u);
+    }
+
+    /**
+     * Réception par la pharmacie satellite (conception §7.6) : chaque lot reçu passe de « En transit » à la
+     * pharmacie ; ce qui manque reste « En transit » jusqu'au traitement de l'écart par le pharmacien.
+     */
+    @Transactional
+    public DemandeResponse receptionner(long id, ReceptionEnvoiRequest req, AppUserDetails u) {
+        Demande d = demandes.verrouillerVisible(id, u);
+        DemandeService.exigerStatut(d, StatutDemande.EXPEDIEE);
+        List<LigneEnvoi> lignes = envois.findDetailByDemandeId(id);
+        Map<Long, LigneReceptionEnvoiRequest> parLigne = new HashMap<>();
+        for (LigneReceptionEnvoiRequest l : req.lignes()) {
+            if (parLigne.put(l.ligneEnvoiId(), l) != null) {
+                throw lignesIncompletes();
+            }
+        }
+        if (!parLigne.keySet().equals(lignes.stream().map(LigneEnvoi::getId).collect(Collectors.toSet()))) {
+            throw lignesIncompletes();
+        }
+
+        // 1. Vérifications, sans rien écrire.
+        for (LigneEnvoi e : lignes) {
+            LigneReceptionEnvoiRequest l = parLigne.get(e.getId());
+            String produit = e.getLigneDemande().getProduit().getNom();
+            if (l.quantiteRecue() > e.getQuantiteEnvoyee()) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "QUANTITE_RECUE_TROP_GRANDE",
+                        "Plus de " + produit + " (lot " + e.getLot().getNumero() + ") reçu que d'envoyé");
+            }
+            if (l.quantiteRecue() < e.getQuantiteEnvoyee()
+                    && (l.motif() == null || (l.motif() == MotifReception.AUTRE && texte(l.motifTexte()) == null))) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "MOTIF_REQUIS",
+                        "Indiquez pourquoi moins que l'envoyé est reçu pour " + produit);
+            }
+        }
+
+        // 2. Écritures.
+        long transit = emplacements.transit().getId();
+        long pharmacie = d.getEmplacement().getId();
+        boolean ecart = false;
+        for (LigneEnvoi e : lignes) {
+            LigneReceptionEnvoiRequest l = parLigne.get(e.getId());
+            int recu = l.quantiteRecue();
+            if (recu == e.getQuantiteEnvoyee()) {
+                e.recevoir(recu, null, null);
+            } else {
+                e.recevoir(recu, l.motif(), texte(l.motifTexte()));
+                ecart = true;
+            }
+            if (recu > 0) {
+                stock.enregistrer(new MouvementCommand(MouvementType.RECEPTION_ENVOI, e.getLot().getId(), recu,
+                        transit, pharmacie, "DEMANDE", d.getId()), u.id());
+            }
+        }
+        d.recevoir(utilisateurs.getReferenceById(u.id()), Instant.now(clock), ecart);
+        repository.flush();
+        return demandes.detail(id, u);
+    }
+
+    private static String texte(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
+    }
+
+    private static BusinessException lignesIncompletes() {
+        return new BusinessException(HttpStatus.BAD_REQUEST, "LIGNES_INCOMPLETES",
+                "Chaque lot envoyé doit recevoir une quantité reçue, une seule fois");
     }
 
     private Map<Long, Integer> stockCentral(Set<Long> lotIds, long central) {

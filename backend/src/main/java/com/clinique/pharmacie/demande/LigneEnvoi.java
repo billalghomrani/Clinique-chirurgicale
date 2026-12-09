@@ -77,6 +77,13 @@ public class LigneEnvoi {
         this.quantiteEnvoyee = quantiteEnvoyee;
     }
 
+    /** Quantité reçue par la pharmacie satellite ; le motif n'a de sens que si elle est inférieure à l'envoyé. */
+    void recevoir(int quantite, MotifReception motif, String motifTexte) {
+        this.quantiteRecue = quantite;
+        this.motif = motif;
+        this.motifTexte = motifTexte;
+    }
+
     public Long getId() {
         return id;
     }

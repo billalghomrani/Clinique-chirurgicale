@@ -137,6 +137,13 @@ public class Demande {
         this.expedieeLe = maintenant;
     }
 
+    /** {@code avecEcart} : au moins un lot reçu en quantité inférieure à l'envoyé. */
+    void recevoir(AppUser receptionnaire, Instant maintenant, boolean avecEcart) {
+        this.statut = avecEcart ? StatutDemande.RECUE_ECART : StatutDemande.RECUE;
+        this.recuePar = receptionnaire;
+        this.recueLe = maintenant;
+    }
+
     void refuser(String motif) {
         this.statut = StatutDemande.REFUSEE;
         this.motifRefus = motif;
