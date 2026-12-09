@@ -22,10 +22,18 @@ const routes = (creation: (init: RequestInit) => Response) => ({
   'POST /api/bons-demande': creation,
 })
 
-async function ajouterCompresse(user: ReturnType<typeof userEvent.setup>) {
+type Utilisateur = ReturnType<typeof userEvent.setup>
+
+/** Colle le texte d'un coup : la frappe lettre par lettre dépasse le délai quand toute la suite tourne. */
+async function saisir(user: Utilisateur, champ: HTMLElement, texte: string) {
+  await user.click(champ)
+  await user.paste(texte)
+}
+
+async function ajouterCompresse(user: Utilisateur) {
   await user.click(screen.getByRole('button', { name: 'Ajouter un produit' }))
   const fenetre = screen.getByRole('dialog')
-  await user.type(within(fenetre).getByLabelText('Rechercher le produit'), 'comp')
+  await saisir(user, within(fenetre).getByLabelText('Rechercher le produit'), 'comp')
   await user.click(await within(fenetre).findByRole('button', { name: 'Ajouter Compresse stérile' }))
 }
 
@@ -38,7 +46,7 @@ describe('BonEditeur', () => {
     const fetchMock = mockFetch(routes(() => json(201, { id: 12, numero: 'BC-046-2026' })))
     afficher()
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText(/^Numéro/), 'BC-046-2026')
+    await saisir(user, screen.getByLabelText(/^Numéro/), 'BC-046-2026')
     await ajouterCompresse(user)
     await ajouterCompresse(user)
     expect(screen.getAllByText('Compresse stérile')).toHaveLength(1)
@@ -53,7 +61,7 @@ describe('BonEditeur', () => {
     mockFetch(routes(() => json(409, { code: 'BON_NUMERO_EXISTE', detail: 'existe' })))
     afficher()
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText(/^Numéro/), 'BC-046-2026')
+    await saisir(user, screen.getByLabelText(/^Numéro/), 'BC-046-2026')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
     expect(await screen.findByText(fr.erreurs.BON_NUMERO_EXISTE)).toBeInTheDocument()
   })
