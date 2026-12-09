@@ -71,7 +71,8 @@ function Choisir({ bon, suggestion, erreurSuggestion }: ChoisirProps) {
       setChoix({
         fournisseurId,
         nom: modifie.fournisseurNom ?? suggere?.nom ?? '',
-        sansPrix: suggere ? suggere.lignesSansPrix : bon.lignes.length,
+        // Absent d'une comparaison chargée : aucun prix connu. Sans comparaison (erreur, chargement) : on ne sait pas.
+        sansPrix: suggere ? suggere.lignesSansPrix : suggestion ? bon.lignes.length : 0,
       })
     } catch (err) {
       toast.erreur(message(err))

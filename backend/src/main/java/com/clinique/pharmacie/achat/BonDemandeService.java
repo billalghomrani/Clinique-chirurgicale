@@ -77,7 +77,7 @@ public class BonDemandeService {
 
     @Transactional
     public BonResponse modifier(long id, BonRequest req) {
-        BonDemande bon = charger(id);
+        BonDemande bon = verrouiller(id);
         exigerBrouillon(bon);
         String numero = normaliserNumero(req.numero());
         if (bons.existsByNumeroAndIdNot(numero, id)) {
@@ -93,7 +93,7 @@ public class BonDemandeService {
 
     @Transactional
     public BonResponse choisirFournisseur(long id, long fournisseurId) {
-        BonDemande bon = charger(id);
+        BonDemande bon = verrouiller(id);
         exigerBrouillon(bon);
         bon.choisirFournisseur(fournisseurActif(fournisseurId));
         bons.flush();
@@ -102,7 +102,7 @@ public class BonDemandeService {
 
     @Transactional
     public BonResponse envoyer(long id) {
-        BonDemande bon = charger(id);
+        BonDemande bon = verrouiller(id);
         exigerBrouillon(bon);
         if (bon.getFournisseur() == null) {
             throw new BusinessException(HttpStatus.CONFLICT, "BON_SANS_FOURNISSEUR",
@@ -126,7 +126,7 @@ public class BonDemandeService {
 
     @Transactional
     public BonResponse annuler(long id) {
-        BonDemande bon = charger(id);
+        BonDemande bon = verrouiller(id);
         boolean annulable = bon.getStatut() == StatutBon.BROUILLON
                 || (bon.getStatut() == StatutBon.ENVOYE && nombreReceptions(id) == 0);
         if (!annulable) {
@@ -138,12 +138,18 @@ public class BonDemandeService {
         return detail(id);
     }
 
+    /**
+     * Clôture un bon dont le reste ne viendra pas : reçu partiellement, ou envoyé avec des livraisons qui n'ont
+     * apporté que des produits hors bon (sinon il resterait « Envoyé » sans issue).
+     */
     @Transactional
     public BonResponse cloturer(long id) {
-        BonDemande bon = charger(id);
-        if (bon.getStatut() != StatutBon.RECU_PARTIEL) {
+        BonDemande bon = verrouiller(id);
+        boolean cloturable = bon.getStatut() == StatutBon.RECU_PARTIEL
+                || (bon.getStatut() == StatutBon.ENVOYE && nombreReceptions(id) > 0);
+        if (!cloturable) {
             throw new BusinessException(HttpStatus.CONFLICT, "BON_NON_CLOTURABLE",
-                    "Seul un bon reçu partiellement peut être clôturé");
+                    "Seul un bon envoyé ayant déjà reçu une livraison, sans être complet, peut être clôturé");
         }
         bon.changerStatut(StatutBon.CLOTURE);
         bons.flush();
@@ -180,7 +186,7 @@ public class BonDemandeService {
      */
     @Transactional
     public void recalculerStatut(long bonId) {
-        BonDemande bon = charger(bonId);
+        BonDemande bon = verrouiller(bonId);
         Map<Long, Integer> recus = recuParProduit(bonId);
         boolean tout = bon.getLignes().stream()
                 .allMatch(l -> recus.getOrDefault(l.getProduit().getId(), 0) >= l.getQuantiteUnites());
@@ -261,7 +267,12 @@ public class BonDemandeService {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "DATE_BON_FUTURE",
                     "La date du bon ne peut pas être dans le futur");
         }
-        Fournisseur fournisseur = req.fournisseurId() == null ? null : fournisseurActif(req.fournisseurId());
+        // Le fournisseur déjà choisi reste accepté même s'il a été désactivé depuis : l'envoi le refusera, mais le
+        // brouillon reste modifiable (sinon il faudrait l'annuler et perdre son numéro de carnet).
+        Fournisseur actuel = bon.getFournisseur();
+        Fournisseur fournisseur = req.fournisseurId() == null ? null
+                : actuel != null && actuel.getId().equals(req.fournisseurId()) ? actuel
+                : fournisseurActif(req.fournisseurId());
         String note = req.note() == null || req.note().isBlank() ? null : req.note().strip();
         bon.modifierEntete(numero, req.dateBon(), fournisseur, note);
 
@@ -289,8 +300,12 @@ public class BonDemandeService {
         }
     }
 
-    private BonDemande charger(long id) {
-        return bons.findById(id).orElseThrow(BonDemandeService::bonIntrouvable);
+    /**
+     * Charge le bon verrouillé jusqu'à la fin de la transaction : une réception, une annulation ou une clôture
+     * simultanées sur le même bon passent l'une après l'autre et chacune décide sur le statut laissé par l'autre.
+     */
+    private BonDemande verrouiller(long id) {
+        return bons.findVerrouilleById(id).orElseThrow(BonDemandeService::bonIntrouvable);
     }
 
     private Fournisseur fournisseurActif(long fournisseurId) {

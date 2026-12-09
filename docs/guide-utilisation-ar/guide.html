@@ -321,12 +321,12 @@
   <tr><th style="width:26%">الحالة</th><th>المعنى</th></tr>
   <tr><td><span class="badge">Brouillon</span></td><td>مسودة لم تُرسل بعد، تُعدَّل بحرية.</td></tr>
   <tr><td><span class="badge">Envoyé</span></td><td>طُبع وأُرسل إلى المورد. لا تُعدَّل أسطره بعد ذلك، وتاريخ الإرسال يظهر في عمود <span class="fr">«Envoyé le»</span>.</td></tr>
-  <tr><td><span class="badge">Reçu en partie</span></td><td>وصل جزء من الكميات وما زال الباقي منتظراً.</td></tr>
+  <tr><td><span class="badge">Reçu partiellement</span></td><td>وصل جزء من الكميات وما زال الباقي منتظراً.</td></tr>
   <tr><td><span class="badge">Reçu</span></td><td>وصلت كل الكميات.</td></tr>
-  <tr><td><span class="badge">Clôturé</span></td><td>وصل جزء منه، وأغلقه الصيدلي لأن الباقي لن يأتي.</td></tr>
+  <tr><td><span class="badge">Clôturé</span></td><td>وصلت عليه سلعة، وأغلقه الصيدلي لأن الباقي لن يأتي.</td></tr>
   <tr><td><span class="badge">Annulé</span></td><td>أُلغي قبل وصول أي سلعة.</td></tr>
 </table>
-<p>حالتا <span class="fr">Reçu en partie</span> و<span class="fr">Reçu</span> تُحسبان تلقائياً من الاستلامات المربوطة بالسند.</p>
+<p>حالتا <span class="fr">Reçu partiellement</span> و<span class="fr">Reçu</span> تُحسبان تلقائياً من الاستلامات المربوطة بالسند.</p>
 
 <h3><span class="num">4.2</span>تحرير سند جديد</h3>
 <ol class="etapes">
@@ -379,9 +379,9 @@
   <li><span class="fr">«Réceptions liées»</span>: الاستلامات المربوطة بالسند. اضغط رقم أحدها لفتحه.</li>
   <li><span class="fr">«Réimprimer»</span>: يعيد طباعة السند في أي وقت، إلا إذا كان ملغى.</li>
   <li><span class="fr">«Annuler le bon»</span>: يظهر لسند <span class="fr">Envoyé</span> لم يصل منه شيء. أبلغ المورد بالإلغاء.</li>
-  <li><span class="fr">«Clôturer le reste»</span>: لسند <span class="fr">Reçu en partie</span> لن يأتي باقيه. بعد التأكيد يصبح <span class="fr">Clôturé</span> ولا يقبل استلاماً جديداً.</li>
+  <li><span class="fr">«Clôturer le reste»</span>: لسند وصلت عليه سلعة ولن يأتي باقيه، سواء كان <span class="fr">Reçu partiellement</span>، أو بقي <span class="fr">Envoyé</span> لأن ما وصل كان كله خارج السند. بعد التأكيد يصبح <span class="fr">Clôturé</span> ولا يقبل استلاماً جديداً.</li>
 </ul>
-<figure class="moyen"><img src="imgc/86-cloturer.png" alt=""><figcaption>تأكيد إغلاق الباقي</figcaption></figure>
+<figure class="petit"><img src="imgc/86-cloturer.png" alt=""><figcaption>تأكيد إغلاق الباقي</figcaption></figure>
 
 <!-- ============ 5 ============ -->
 <h2><span class="num">5</span>استلام سلعة من مورد<span class="marqueur">@@05@@</span></h2>
@@ -429,7 +429,7 @@
   <li>المقارنة بوحدة الأساس، فلا يهم إن عددت بالعلبة أو بالوحدة.</li>
   <li><span class="badge">Au-delà du reste</span>: الكمية أكبر مما بقي في السند. هذا تنبيه فقط والتسجيل ممكن، فتحقق من وصل التسليم.</li>
   <li><span class="badge">Hors bon</span> على سطر الاستلام: مادة ليست في السند. تُقبل وتدخل المخزون عادياً.</li>
-  <li>بعد التسجيل يصبح السند <span class="fr">Reçu</span> إن وصلت كل الكميات، وإلا <span class="fr">Reçu en partie</span>.</li>
+  <li>بعد التسجيل يصبح السند <span class="fr">Reçu</span> إن وصلت كل الكميات، وإلا <span class="fr">Reçu partiellement</span>. وإذا لم يحمل الاستلام إلا مواد خارج السند يبقى <span class="fr">Envoyé</span>.</li>
 </ul>
 <p>إذا غيّرت المورد يُلغى اختيار السند، لأن كل سند خاص بمورده. والشراء المستعجل دون سند يبقى ممكناً باختيار <span class="fr">«Sans bon (achat urgent)»</span>.</p>
 

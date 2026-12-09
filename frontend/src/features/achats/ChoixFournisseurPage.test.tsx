@@ -177,6 +177,19 @@ describe('ChoixFournisseurPage', () => {
     expect(screen.getByRole('button', { name: 'Valider et imprimer' })).toBeEnabled()
   })
 
+  it('ne prétend pas qu’un fournisseur n’a aucun prix quand la comparaison n’a pas pu être chargée', async () => {
+    mockFetch({ ...routes, 'GET /api/bons-demande/9/suggestion': () => json(500, { code: 'ERREUR_INTERNE' }) })
+    afficher()
+    const user = userEvent.setup()
+    const choix = await screen.findByLabelText('Choisir un autre fournisseur')
+    await within(choix).findByRole('option', { name: 'SoluMed' })
+    await user.selectOptions(choix, 'SoluMed')
+    await user.click(screen.getByRole('button', { name: 'Choisir' }))
+
+    expect(await screen.findByTitle('Aperçu du bon de demande')).toBeInTheDocument()
+    expect(screen.queryByText(/n'a pas de prix connu/)).not.toBeInTheDocument()
+  })
+
   it('renvoie vers le bon quand il n’est plus en brouillon', async () => {
     mockFetch({ ...routes, 'GET /api/bons-demande/9': () => json(200, { ...BON, statut: 'ENVOYE' }) })
     rendre(

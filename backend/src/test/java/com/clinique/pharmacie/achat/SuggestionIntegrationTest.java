@@ -90,6 +90,18 @@ class SuggestionIntegrationTest {
     }
 
     @Test
+    void unitesGratuitesNeSontPasUnPrix() throws Exception {
+        long a = f.fournisseur("A");
+        recu(a, p1, "120.00");
+        receptions.creer(new CreerReceptionRequest(a, null, LocalDate.of(2026, 12, 5),
+                List.of(new LigneRequest(p1, "UG-1", LocalDate.of(2028, 1, 31), ModeQuantite.BOITE, 1,
+                        BigDecimal.ZERO, CodeSource.GS1_AVEC_LOT)), null), f.utilisateur());
+        suggestion(bon(boites(p1, 2)))
+                .andExpect(jsonPath(chez("A") + ".lignes[0].prixUnitaire").value(120.0))
+                .andExpect(jsonPath(chez("A") + ".totalEstime").value(240.0));
+    }
+
+    @Test
     void tarifSiAucuneReception() throws Exception {
         long b = f.fournisseur("B");
         tarif(b, p1, "110.00");

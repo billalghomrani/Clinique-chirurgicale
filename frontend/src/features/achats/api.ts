@@ -133,11 +133,17 @@ export type SuggestionDto = { nombreLignes: number; fournisseurs: FournisseurSug
 export const CLE_SUGGESTION = (id: number) => ['bons', 'suggestion', id] as const
 
 /** Fournisseurs comparés pour ce bon : couverture, total estimé, délai, dernière livraison. */
+/**
+ * Comparaison des fournisseurs, recalculée à chaque ouverture et jamais gardée en cache : le bon a pu être
+ * modifié entre-temps, et un choix fait sur une ancienne comparaison serait fait sur de mauvais chiffres.
+ */
 export const useSuggestion = (id: number, actif = true) =>
   useQuery({
     queryKey: CLE_SUGGESTION(id),
     queryFn: () => apiFetch<SuggestionDto>(`/api/bons-demande/${id}/suggestion`),
     enabled: actif,
+    staleTime: 0,
+    gcTime: 0,
   })
 
 export const urlPdfBon = (id: number) => `/api/bons-demande/${id}/pdf`

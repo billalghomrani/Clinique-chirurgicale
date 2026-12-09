@@ -156,6 +156,15 @@ class ReceptionBonIntegrationTest {
     }
 
     @Test
+    void cloturerApresLivraisonHorsBonSeulement() throws Exception {
+        receptionner(mediplus, bon, ligne(autre, "B1", 2)).andExpect(status().isCreated());
+        detailBon().andExpect(jsonPath("$.statut").value("ENVOYE"));
+        action("cloturer").andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("CLOTURE"))
+                .andExpect(jsonPath("$.lignes[0].resteUnites").value(100));
+    }
+
+    @Test
     void cloturerLeReste() throws Exception {
         receptionner(mediplus, bon, ligne(produit, "A1", 4)).andExpect(status().isCreated());
         action("cloturer").andExpect(status().isOk())

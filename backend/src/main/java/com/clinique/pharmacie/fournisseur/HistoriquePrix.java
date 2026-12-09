@@ -25,7 +25,10 @@ public class HistoriquePrix {
         this.jdbc = jdbc;
     }
 
-    /** Pour chaque (fournisseur, produit) déjà reçu parmi {@code produitIds} : la ligne de réception la plus récente. */
+    /**
+     * Pour chaque (fournisseur, produit) déjà reçu parmi {@code produitIds} : la ligne de réception payante la plus
+     * récente. Les lignes à prix nul (unités gratuites, dons) ne sont pas un prix.
+     */
     public Map<FournisseurProduit, DernierPrix> derniersPrixUnitaires(Collection<Long> produitIds) {
         Map<FournisseurProduit, DernierPrix> resultat = new HashMap<>();
         if (produitIds.isEmpty()) {
@@ -36,7 +39,7 @@ public class HistoriquePrix {
                                r.fournisseur_id, l.produit_id, l.prix_achat_unitaire, r.date_reception
                         from ligne_reception l
                         join reception r on r.id = l.reception_id
-                        where l.produit_id in (:produits)
+                        where l.produit_id in (:produits) and l.prix_achat_unitaire > 0
                         order by r.fournisseur_id, l.produit_id, r.date_reception desc, r.id desc, l.id desc""")
                 .param("produits", produitIds)
                 .query(rs -> {

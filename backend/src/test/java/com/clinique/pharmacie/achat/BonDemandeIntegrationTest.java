@@ -189,6 +189,32 @@ class BonDemandeIntegrationTest {
                 .andExpect(jsonPath("$.code").value("BON_NON_CLOTURABLE"));
     }
 
+    private ResultActions modifier(long id, String json) throws Exception {
+        return mvc.perform(put("/api/bons-demande/" + id).with(users.pharmacien()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    @Test
+    void brouillonGardeSonFournisseurDesactive() throws Exception {
+        long id = creerBrouillon("BC-058-2026", ligne(compresse, "BOITE", 3));
+        choisir(id, mediplus).andExpect(status().isOk());
+        f.desactiverFournisseur(mediplus);
+        modifier(id, corps("BC-058-2026", "2026-12-08", mediplus, ligne(compresse, "BOITE", 4)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fournisseurId").value(mediplus))
+                .andExpect(jsonPath("$.lignes[0].quantite").value(4));
+    }
+
+    @Test
+    void brouillonRefuseUnNouveauFournisseurDesactive() throws Exception {
+        long id = creerBrouillon("BC-059-2026", ligne(compresse, "BOITE", 3));
+        long inactif = f.fournisseur("Ancien grossiste");
+        f.desactiverFournisseur(inactif);
+        modifier(id, corps("BC-059-2026", "2026-12-08", inactif, ligne(compresse, "BOITE", 3)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FOURNISSEUR_INACTIF"));
+    }
+
     @Test
     void bonInconnu() throws Exception {
         mvc.perform(get("/api/bons-demande/999999").with(users.consultation()))

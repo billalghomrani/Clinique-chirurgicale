@@ -29,6 +29,8 @@ export default function BonDetail({ bon }: { bon: BonDto }) {
   const [enCours, setEnCours] = useState(false)
   const peutAgir = aRole('PHARMACIEN')
   const annulable = bon.statut === 'ENVOYE' && bon.receptions.length === 0
+  // Envoyé avec des livraisons : elles n'ont apporté que des produits hors bon, le reste peut ne jamais venir.
+  const cloturable = bon.statut === 'RECU_PARTIEL' || (bon.statut === 'ENVOYE' && bon.receptions.length > 0)
   const vide = <span className="muet">—</span>
   const qte = (l: LigneBonDto, unites: number) => quantiteLisible(t, unites, l.unitesParBoite, l.uniteBase)
 
@@ -69,7 +71,7 @@ export default function BonDetail({ bon }: { bon: BonDto }) {
         </div>
         {peutAgir && (
           <div className="page-actions">
-            {bon.statut === 'RECU_PARTIEL' && (
+            {cloturable && (
               <Button onClick={() => setConfirmation('cloturer')}>{t('achats.detail.cloturer')}</Button>
             )}
             {annulable && (

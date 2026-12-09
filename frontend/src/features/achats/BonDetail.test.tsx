@@ -47,6 +47,27 @@ describe('BonDetail', () => {
     await waitFor(() => expect(appels(fetchMock, 'POST', '/api/bons-demande/9/cloturer')).toHaveLength(1))
   })
 
+  it('affiche le statut « Reçu partiellement »', () => {
+    mockFetch({})
+    rendre(<BonDetail bon={BON} />, { role: 'PHARMACIEN' })
+    expect(screen.getByText('Reçu partiellement')).toBeInTheDocument()
+  })
+
+  it('permet de clôturer un bon envoyé dont les livraisons n’ont apporté que des produits hors bon', () => {
+    mockFetch({})
+    const envoye: BonDto = { ...BON, statut: 'ENVOYE', lignes: [{ ...BON.lignes[0], recuUnites: 0, resteUnites: 100 }] }
+    rendre(<BonDetail bon={envoye} />, { role: 'PHARMACIEN' })
+    expect(screen.getByRole('button', { name: 'Clôturer le reste' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Annuler le bon' })).not.toBeInTheDocument()
+  })
+
+  it('ne propose pas de clôturer un bon envoyé sans aucune livraison', () => {
+    mockFetch({})
+    rendre(<BonDetail bon={{ ...BON, statut: 'ENVOYE', receptions: [] }} />, { role: 'PHARMACIEN' })
+    expect(screen.queryByRole('button', { name: 'Clôturer le reste' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Annuler le bon' })).toBeInTheDocument()
+  })
+
   it('le préparateur ne voit pas les actions', () => {
     mockFetch({})
     rendre(<BonDetail bon={BON} />, { role: 'PREPARATEUR' })

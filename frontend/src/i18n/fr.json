@@ -478,7 +478,7 @@
     "statuts": {
       "BROUILLON": "Brouillon",
       "ENVOYE": "Envoyé",
-      "RECU_PARTIEL": "Reçu en partie",
+      "RECU_PARTIEL": "Reçu partiellement",
       "RECU": "Reçu",
       "CLOTURE": "Clôturé",
       "ANNULE": "Annulé"
@@ -626,7 +626,7 @@
     "BON_SANS_LIGNE": "Le bon ne contient aucun produit.",
     "BON_SANS_FOURNISSEUR": "Choisissez d’abord le fournisseur.",
     "BON_NON_ANNULABLE": "Ce bon ne peut plus être annulé : une livraison a déjà été enregistrée.",
-    "BON_NON_CLOTURABLE": "Seul un bon reçu en partie peut être clôturé.",
+    "BON_NON_CLOTURABLE": "Ce bon ne peut pas être clôturé : il est déjà complet, ou aucune livraison n’y est encore rattachée.",
     "BON_INTROUVABLE": "Ce bon de demande n’existe pas.",
     "BON_ANNULE": "Ce bon est annulé : il ne s’imprime plus.",
     "PRODUIT_INCONNU_BON": "Produit inconnu : créez-le d’abord dans Produits.",
