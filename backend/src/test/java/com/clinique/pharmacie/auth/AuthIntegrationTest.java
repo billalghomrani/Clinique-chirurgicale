@@ -15,10 +15,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+/*
+ * Contexte neuf : csrf() de spring-security-test remplace pour de bon le dépôt de jetons CSRF du filtre
+ * partagé, si bien qu'après une autre classe de test le cookie XSRF-TOKEN n'est plus posé. Ici on vérifie
+ * la vraie configuration de sécurité, telle qu'elle tourne en production.
+ */
 @IntegrationTest
+@DirtiesContext(classMode = ClassMode.BEFORE_CLASS)
 class AuthIntegrationTest {
 
     @Autowired MockMvc mvc;
