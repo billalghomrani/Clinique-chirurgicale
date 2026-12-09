@@ -1,4 +1,4 @@
-package com.clinique.pharmacie.etiquette;
+package com.clinique.pharmacie.document;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

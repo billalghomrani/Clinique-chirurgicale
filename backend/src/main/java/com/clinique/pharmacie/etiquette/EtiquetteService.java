@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
+import com.clinique.pharmacie.document.PdfText;
 import com.clinique.pharmacie.stock.Lot;
 import com.clinique.pharmacie.stock.LotRepository;
 import com.google.zxing.oned.Code128Writer;

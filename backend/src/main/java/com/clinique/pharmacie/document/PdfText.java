@@ -1,4 +1,4 @@
-package com.clinique.pharmacie.etiquette;
+package com.clinique.pharmacie.document;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -8,15 +8,15 @@ import java.util.List;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 
 /** Mise en forme de texte pour les polices standard du PDF (jeu WinAnsi : pas d'arabe ni de symboles rares). */
-final class PdfText {
+public final class PdfText {
 
-    static final String POINTS = "…";
+    public static final String POINTS = "…";
 
     private PdfText() {
     }
 
     /** Remplace par « ? » chaque caractère que la police ne sait pas écrire. */
-    static String sanitize(String s, PDFont font) {
+    public static String sanitize(String s, PDFont font) {
         StringBuilder sb = new StringBuilder(s.length());
         s.codePoints().forEach(cp -> {
             String c = new String(Character.toChars(cp));
@@ -30,7 +30,7 @@ final class PdfText {
         return sb.toString();
     }
 
-    static float largeur(String s, PDFont font, float taille) {
+    public static float largeur(String s, PDFont font, float taille) {
         try {
             return font.getStringWidth(s) / 1000 * taille;
         } catch (IOException e) {
@@ -42,7 +42,7 @@ final class PdfText {
      * Découpe {@code texte} (déjà nettoyé) en au plus {@code max} lignes de largeur {@code largeurMax} points.
      * Ce qui ne tient pas est remplacé par « … » en fin de dernière ligne.
      */
-    static List<String> lignes(String texte, PDFont font, float taille, float largeurMax, int max) {
+    public static List<String> lignes(String texte, PDFont font, float taille, float largeurMax, int max) {
         List<String> lignes = new ArrayList<>();
         String reste = texte.strip().replaceAll("\\s+", " ");
         while (!reste.isEmpty() && lignes.size() < max) {
