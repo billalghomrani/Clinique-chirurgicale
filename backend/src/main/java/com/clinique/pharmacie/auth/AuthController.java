@@ -32,9 +32,11 @@ class AuthController {
     record LoginRequest(@NotBlank String username, @NotBlank String password) {
     }
 
-    record MeResponse(long id, String username, String nomComplet, Role role) {
+    record MeResponse(long id, String username, String nomComplet, Role role, Long emplacementId,
+            String emplacementNom) {
         static MeResponse of(AppUserDetails u) {
-            return new MeResponse(u.id(), u.getUsername(), u.nomComplet(), u.role());
+            return new MeResponse(u.id(), u.getUsername(), u.nomComplet(), u.role(), u.emplacementId(),
+                    u.emplacementNom());
         }
     }
 

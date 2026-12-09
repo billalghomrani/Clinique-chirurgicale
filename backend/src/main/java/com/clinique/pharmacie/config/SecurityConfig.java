@@ -31,7 +31,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/etablissement", "/api/etablissement/logo").permitAll()
-                        .requestMatchers("/api/**").authenticated()
+                        // Pharmacies satellites : uniquement ces chemins (le filtrage par pharmacie est fait
+                        // dans les services des demandes) ; tout le reste de l'API est réservé à la centrale.
+                        .requestMatchers("/api/auth/**", "/api/demandes/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/codes/decoder").authenticated()
+                        .requestMatchers("/api/ma-pharmacie/**").hasRole("SATELLITE")
+                        .requestMatchers("/api/**").hasAnyRole("ADMIN", "PHARMACIEN", "PREPARATEUR", "CONSULTATION")
                         .anyRequest().permitAll())
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .securityContext(s -> s.securityContextRepository(contextRepository))

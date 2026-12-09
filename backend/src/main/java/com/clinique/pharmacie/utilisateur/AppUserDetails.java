@@ -16,6 +16,8 @@ public final class AppUserDetails implements UserDetails {
     private final String password;
     private final Role role;
     private final boolean actif;
+    private final Long emplacementId;
+    private final String emplacementNom;
 
     public AppUserDetails(AppUser u) {
         this.id = u.getId();
@@ -24,6 +26,8 @@ public final class AppUserDetails implements UserDetails {
         this.password = u.getPasswordHash();
         this.role = u.getRole();
         this.actif = u.isActif();
+        this.emplacementId = u.getEmplacement() == null ? null : u.getEmplacement().getId();
+        this.emplacementNom = u.getEmplacement() == null ? null : u.getEmplacement().getNom();
     }
 
     public long id() {
@@ -36,6 +40,19 @@ public final class AppUserDetails implements UserDetails {
 
     public Role role() {
         return role;
+    }
+
+    /** La pharmacie satellite du compte, ou null pour un compte de la pharmacie centrale. */
+    public Long emplacementId() {
+        return emplacementId;
+    }
+
+    public String emplacementNom() {
+        return emplacementNom;
+    }
+
+    public boolean estSatellite() {
+        return role == Role.SATELLITE;
     }
 
     @Override

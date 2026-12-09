@@ -1,7 +1,11 @@
 package com.clinique.pharmacie.structure;
 
-/** CENTRAL : la pharmacie centrale (unique). SATELLITE : la pharmacie d'une unité. */
+/**
+ * CENTRAL : la pharmacie centrale (unique). SATELLITE : la pharmacie d'une unité.
+ * TRANSIT : la marchandise envoyée à une pharmacie satellite et pas encore réceptionnée (unique).
+ */
 public enum EmplacementType {
     CENTRAL,
-    SATELLITE
+    SATELLITE,
+    TRANSIT
 }

@@ -5,5 +5,7 @@ public enum Role {
     ADMIN,
     PHARMACIEN,
     PREPARATEUR,
-    CONSULTATION
+    CONSULTATION,
+    /** Pharmacie d'une unité : ne voit que sa pharmacie, ses demandes et ses réceptions. */
+    SATELLITE
 }

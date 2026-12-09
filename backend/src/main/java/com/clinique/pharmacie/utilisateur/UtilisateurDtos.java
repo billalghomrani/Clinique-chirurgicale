@@ -11,9 +11,12 @@ public final class UtilisateurDtos {
     private UtilisateurDtos() {
     }
 
-    public record UtilisateurResponse(long id, String username, String nomComplet, Role role, boolean actif) {
+    public record UtilisateurResponse(long id, String username, String nomComplet, Role role, boolean actif,
+            Long emplacementId, String emplacementNom) {
         static UtilisateurResponse of(AppUser u) {
-            return new UtilisateurResponse(u.getId(), u.getUsername(), u.getNomComplet(), u.getRole(), u.isActif());
+            return new UtilisateurResponse(u.getId(), u.getUsername(), u.getNomComplet(), u.getRole(), u.isActif(),
+                    u.getEmplacement() == null ? null : u.getEmplacement().getId(),
+                    u.getEmplacement() == null ? null : u.getEmplacement().getNom());
         }
     }
 
@@ -22,13 +25,16 @@ public final class UtilisateurDtos {
                     message = "3 à 50 caractères : lettres minuscules, chiffres, point, tiret, souligné") String username,
             @NotBlank @Size(max = 120) String nomComplet,
             @NotNull Role role,
-            @NotBlank @Size(min = 8, max = 100, message = "8 caractères minimum") String motDePasse) {
+            @NotBlank @Size(min = 8, max = 100, message = "8 caractères minimum") String motDePasse,
+            Long emplacementId) {
     }
 
+    /** {@code emplacementId} : la pharmacie satellite, requise pour le rôle SATELLITE et ignorée sinon. */
     public record ModifierUtilisateurRequest(
             @NotBlank @Size(max = 120) String nomComplet,
             @NotNull Role role,
-            boolean actif) {
+            boolean actif,
+            Long emplacementId) {
     }
 
     public record MotDePasseRequest(

@@ -40,6 +40,6 @@ class SocleIntegrationTest {
 
     @Test
     void apiInconnueRenvoie404() throws Exception {
-        mvc.perform(get("/api/inexistant").with(user("u"))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/inexistant").with(user("u").roles("PHARMACIEN"))).andExpect(status().isNotFound());
     }
 }

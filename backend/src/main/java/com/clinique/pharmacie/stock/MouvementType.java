@@ -8,5 +8,11 @@ public enum MouvementType {
     RETOUR_SERVICE,
     RETOUR_FOURNISSEUR,
     AJUSTEMENT_INVENTAIRE,
-    DESTRUCTION
+    DESTRUCTION,
+    /** En transit → pharmacie satellite, à la confirmation de la réception. */
+    RECEPTION_ENVOI,
+    /** En transit → pharmacie centrale : écart réglé par « Retour au stock central ». */
+    RETOUR_TRANSIT,
+    /** En transit → sortie : écart réglé par « Déclarer une perte ». */
+    PERTE_TRANSIT
 }

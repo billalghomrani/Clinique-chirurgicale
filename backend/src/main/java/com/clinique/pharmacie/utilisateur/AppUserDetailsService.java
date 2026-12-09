@@ -19,7 +19,7 @@ class AppUserDetailsService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) {
-        return repository.findByUsername(username)
+        return repository.findWithEmplacementByUsername(username)
                 .filter(AppUser::isActif)
                 .map(AppUserDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur inconnu ou inactif"));

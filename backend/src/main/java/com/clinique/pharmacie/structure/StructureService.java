@@ -89,10 +89,19 @@ public class StructureService {
     @Transactional(readOnly = true)
     public List<EmplacementResponse> listerEmplacements() {
         return emplacements.findAll().stream()
-                .sorted(Comparator.comparing((Emplacement e) -> e.getType() != EmplacementType.CENTRAL)
+                .sorted(Comparator.comparing((Emplacement e) -> rang(e.getType()))
                         .thenComparing(Emplacement::getNom, String.CASE_INSENSITIVE_ORDER))
                 .map(EmplacementResponse::of)
                 .toList();
+    }
+
+    /** Ordre d'affichage : la pharmacie centrale, puis « En transit », puis les pharmacies satellites. */
+    private static int rang(EmplacementType type) {
+        return switch (type) {
+            case CENTRAL -> 0;
+            case TRANSIT -> 1;
+            case SATELLITE -> 2;
+        };
     }
 
     private ServiceResponse versResponse(ServiceHospitalier s) {

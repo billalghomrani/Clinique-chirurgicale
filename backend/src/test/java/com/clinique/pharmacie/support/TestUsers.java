@@ -2,6 +2,7 @@ package com.clinique.pharmacie.support;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
+import com.clinique.pharmacie.structure.EmplacementRepository;
 import com.clinique.pharmacie.utilisateur.AppUser;
 import com.clinique.pharmacie.utilisateur.AppUserDetails;
 import com.clinique.pharmacie.utilisateur.AppUserRepository;
@@ -18,10 +19,12 @@ public class TestUsers {
 
     private final AppUserRepository repository;
     private final PasswordEncoder encoder;
+    private final EmplacementRepository emplacements;
 
-    public TestUsers(AppUserRepository repository, PasswordEncoder encoder) {
+    public TestUsers(AppUserRepository repository, PasswordEncoder encoder, EmplacementRepository emplacements) {
         this.repository = repository;
         this.encoder = encoder;
+        this.emplacements = emplacements;
     }
 
     public RequestPostProcessor admin() {
@@ -38,6 +41,21 @@ public class TestUsers {
 
     public RequestPostProcessor consultation() {
         return user(details("consultation", Role.CONSULTATION));
+    }
+
+    /** Compte de la pharmacie satellite {@code emplacementId} (utilisateur {@code satellite-<id>}). */
+    public RequestPostProcessor satellite(long emplacementId) {
+        return user(detailsSatellite(emplacementId));
+    }
+
+    public AppUserDetails detailsSatellite(long emplacementId) {
+        String username = "satellite-" + emplacementId;
+        AppUser u = repository.findByUsername(username).orElseGet(() -> {
+            AppUser n = new AppUser(username, "Test " + username, encoder.encode(MOT_DE_PASSE), Role.SATELLITE);
+            n.setEmplacement(emplacements.findById(emplacementId).orElseThrow());
+            return repository.save(n);
+        });
+        return new AppUserDetails(u);
     }
 
     public AppUserDetails details(String username, Role role) {

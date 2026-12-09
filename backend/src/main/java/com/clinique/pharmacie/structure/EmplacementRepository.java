@@ -18,4 +18,10 @@ public interface EmplacementRepository extends JpaRepository<Emplacement, Long> 
         return findFirstByType(EmplacementType.CENTRAL)
                 .orElseThrow(() -> new IllegalStateException("Emplacement central absent"));
     }
+
+    /** L'emplacement « En transit » (créé par la migration V10, toujours présent). */
+    default Emplacement transit() {
+        return findFirstByType(EmplacementType.TRANSIT)
+                .orElseThrow(() -> new IllegalStateException("Emplacement En transit absent"));
+    }
 }

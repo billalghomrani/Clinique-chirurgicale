@@ -11,9 +11,14 @@ public final class CurrentUser {
     }
 
     public static long id() {
+        return details().id();
+    }
+
+    /** L'utilisateur connecté, avec son rôle et sa pharmacie satellite éventuelle. */
+    public static AppUserDetails details() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof AppUserDetails details) {
-            return details.id();
+            return details;
         }
         throw new IllegalStateException("Aucun utilisateur connecté");
     }
