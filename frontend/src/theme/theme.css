@@ -1,31 +1,33 @@
 /*
  * Couleurs de l'application : c'est le SEUL fichier à modifier pour changer les couleurs.
- * Identité « bloc opératoire » : bleu pétrole des champs et tenues de bloc, fond blanc stérile.
+ * Couleurs du logo de l'établissement : bleu du logo, bleu marine du menu, fond blanc bleuté.
  * Les paires texte / fond respectent le contraste WCAG AA (4,5:1 minimum).
  */
 :root {
   /* Couleur principale : boutons principaux, liens, case cochée, champ de scan actif */
-  --color-primary: #0b5d6b;
+  --color-primary: #0A6AA6;
   /* Couleur principale au survol ou à l'appui d'un bouton */
-  --color-primary-hover: #084a55;
+  --color-primary-hover: #08598C;
   /* Fond léger de la couleur principale : ligne sélectionnée, zone de scan, élément mis en avant */
-  --color-primary-soft: #e2f0f1;
+  --color-primary-soft: #E4F1FA;
+  /* Bleu du logo : décoration et graphiques, jamais pour du texte */
+  --color-brand: #0098DA;
   /* Texte et icônes posés sur la couleur principale */
   --color-on-primary: #ffffff;
 
   /* Fond général de l'écran, derrière les panneaux */
-  --color-bg: #f2f5f5;
+  --color-bg: #F2F6F9;
   /* Fond des panneaux, tableaux, fenêtres et champs de saisie */
   --color-surface: #ffffff;
   /* Fond discret : en-têtes de tableau, lignes alternées, zones désactivées */
-  --color-surface-muted: #eaf0f0;
+  --color-surface-muted: #E9F0F5;
   /* Bordures et séparateurs */
-  --color-border: #d2dcdc;
+  --color-border: #D0DCE5;
 
   /* Texte principal */
-  --color-text: #17292b;
+  --color-text: #14283B;
   /* Texte secondaire : libellés, aides, dates de création */
-  --color-text-muted: #556a6c;
+  --color-text-muted: #51667A;
 
   /* Succès : réception enregistrée, stock suffisant, péremption lointaine */
   --color-success: #1f7a3a;
@@ -45,19 +47,19 @@
   --color-info-soft: #e6eff9;
 
   /* Fond du menu latéral */
-  --color-sidebar-bg: #0c353d;
+  --color-sidebar-bg: #0C3B5E;
   /* Texte du menu latéral */
-  --color-sidebar-text: #c9dfe1;
+  --color-sidebar-text: #CADDED;
   /* Fond de l'entrée de menu de la page ouverte */
-  --color-sidebar-active-bg: #14535e;
+  --color-sidebar-active-bg: #155A8A;
   /* Texte de l'entrée de menu de la page ouverte */
   --color-sidebar-active-text: #ffffff;
 
   /* Contour visible autour de l'élément actif au clavier (touche Tab) */
-  --color-focus-ring: #1a8fa8;
+  --color-focus-ring: #0098DA;
 
   /* Voile sombre derrière les fenêtres (Modal) */
-  --color-overlay: rgba(12, 32, 36, 0.45);
+  --color-overlay: rgba(12, 40, 64, 0.45);
   /* Ombre des fenêtres et notifications flottantes */
-  --color-shadow: rgba(12, 32, 36, 0.18);
+  --color-shadow: rgba(12, 40, 64, 0.18);
 }

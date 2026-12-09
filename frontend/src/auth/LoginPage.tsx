@@ -2,14 +2,15 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import Button from '../components/Button'
-import { Marque } from '../components/Icone'
 import { useErrorMessage } from '../components/useErrorMessage'
+import { urlLogo, useEtablissement } from '../features/etablissement/api'
 import { useAuth } from './AuthContext'
 import './auth.css'
 
 export default function LoginPage() {
   const { t } = useTranslation()
   const { me, connecter } = useAuth()
+  const etablissement = useEtablissement()
   const navigate = useNavigate()
   const location = useLocation()
   const message = useErrorMessage()
@@ -37,9 +38,11 @@ export default function LoginPage() {
   return (
     <div className="connexion">
       <div className="connexion-marque">
-        <Marque className="connexion-logo" />
+        <span className="connexion-logo">
+          {etablissement.data && <img src={urlLogo(etablissement.data.logoVersion)} alt="" />}
+        </span>
         <p className="connexion-nom">{t('app.nom')}</p>
-        <p className="connexion-clinique">{t('app.clinique')}</p>
+        <p className="connexion-clinique">{etablissement.data?.nomFr ?? t('app.clinique')}</p>
       </div>
       <main className="connexion-panneau">
         <form className="connexion-formulaire" onSubmit={soumettre} noValidate>

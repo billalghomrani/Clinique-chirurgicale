@@ -20,6 +20,7 @@ export const MENU: MenuGroupe[] = [
     cle: 'parametres',
     roles: ['ADMIN'],
     items: [
+      { cle: 'etablissement', chemin: '/parametres/etablissement', icone: 'etablissement' },
       { cle: 'services', chemin: '/parametres/services', icone: 'service' },
       { cle: 'categories', chemin: '/parametres/categories', icone: 'categorie' },
       { cle: 'utilisateurs', chemin: '/parametres/utilisateurs', icone: 'utilisateur' },

@@ -1,21 +1,25 @@
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
-import Icone, { Marque } from '../components/Icone'
+import Icone from '../components/Icone'
+import { urlLogo, useEtablissement } from '../features/etablissement/api'
 import { MENU } from './menu'
 
 export default function Sidebar() {
   const { t } = useTranslation()
   const { aRole } = useAuth()
+  const etablissement = useEtablissement()
   const groupes = MENU.filter((g) => !g.roles || aRole(...g.roles))
 
   return (
     <aside className="sidebar">
       <div className="sidebar-marque">
-        <Marque className="sidebar-logo" />
+        <span className="sidebar-logo">
+          {etablissement.data && <img src={urlLogo(etablissement.data.logoVersion)} alt="" />}
+        </span>
         <div>
           <p className="sidebar-nom">{t('app.nom')}</p>
-          <p className="sidebar-clinique">{t('app.clinique')}</p>
+          <p className="sidebar-clinique">{etablissement.data?.nomCourt ?? t('app.clinique')}</p>
         </div>
       </div>
       <nav aria-label={t('menu.titre')}>

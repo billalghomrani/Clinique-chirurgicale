@@ -9,6 +9,7 @@ import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
 import FournisseursPage from './features/fournisseurs/FournisseursPage'
 import CategoriesPage from './features/parametres/CategoriesPage'
+import EtablissementPage from './features/parametres/EtablissementPage'
 import ProduitDetailPage from './features/produits/ProduitDetailPage'
 import ProduitNouveauPage from './features/produits/ProduitNouveauPage'
 import ProduitsPage from './features/produits/ProduitsPage'
@@ -43,6 +44,7 @@ export default function App() {
                 <Route path="produits/nouveau" element={<ProduitNouveauPage />} />
                 <Route path="produits/:id" element={<ProduitDetailPage />} />
                 <Route path="fournisseurs" element={<FournisseursPage />} />
+                <Route path="parametres/etablissement" element={<EtablissementPage />} />
                 <Route path="parametres/services" element={<ServicesPage />} />
                 <Route path="parametres/categories" element={<CategoriesPage />} />
                 <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />

@@ -15,10 +15,20 @@
 }
 
 .connexion-logo {
-  inline-size: 3rem;
-  block-size: 3rem;
+  display: block;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
   margin-block-end: var(--space-4);
-  color: var(--color-sidebar-active-text);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.connexion-logo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
 }
 
 .connexion-nom {

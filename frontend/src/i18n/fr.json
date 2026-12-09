@@ -49,6 +49,7 @@
     "fournisseurs": "Fournisseurs",
     "mouvements": "Mouvements",
     "parametres": "Paramètres",
+    "etablissement": "Établissement",
     "services": "Services et blocs",
     "categories": "Catégories",
     "utilisateurs": "Utilisateurs"
@@ -91,6 +92,34 @@
     "nom": "Nom de la catégorie",
     "ajoutee": "Catégorie « {{nom}} » ajoutée.",
     "vide": "Aucune catégorie"
+  },
+  "etablissement": {
+    "titre": "Établissement",
+    "intro": "Nom, logo et identifiants légaux imprimés en tête des bons de demande.",
+    "identite": "Identité",
+    "nomFr": "Nom en français",
+    "nomAr": "Nom en arabe",
+    "nomCourt": "Nom court",
+    "nomCourtAide": "Affiché dans le menu, sous « Pharmacie Centrale ».",
+    "activite": "Activité",
+    "activiteAide": "Ligne imprimée sous le nom.",
+    "coordonnees": "Coordonnées",
+    "adresse": "Adresse",
+    "telephones": "Téléphones",
+    "email": "E-mail",
+    "legal": "Informations légales",
+    "legalAide": "Imprimées sur chaque bon de demande, à gauche sous l’en-tête.",
+    "registreCommerce": "Registre du commerce (R.C.)",
+    "nif": "NIF",
+    "nis": "NIS",
+    "article": "Article d'imposition (Art.)",
+    "rib": "RIB",
+    "logo": "Logo",
+    "logoActuel": "Logo actuel de l'établissement",
+    "choisirLogo": "Choisir un nouveau logo",
+    "logoEnCours": "Envoi du logo…",
+    "logoEnvoye": "Logo mis à jour.",
+    "logoAide": "PNG ou JPEG, 10 Mo au plus. Il apparaît dans le menu, à la connexion et sur les documents imprimés."
   },
   "utilisateurs": {
     "titre": "Utilisateurs",
@@ -404,6 +433,8 @@
     "DATE_RECEPTION_FUTURE": "La date de réception ne peut pas être dans le futur.",
     "LIGNES_EN_DOUBLE": "Le même lot du même produit figure sur deux lignes : regroupez-les.",
     "RECEPTION_INTROUVABLE": "Réception introuvable.",
-    "NOMBRE_ETIQUETTES_INVALIDE": "Nombre d'étiquettes invalide : entre 1 et 2000 par impression."
+    "NOMBRE_ETIQUETTES_INVALIDE": "Nombre d'étiquettes invalide : entre 1 et 2000 par impression.",
+    "LOGO_INVALIDE": "Ce fichier n'est pas une image lisible. Choisissez un PNG ou un JPEG.",
+    "FICHIER_TROP_GRAND": "Fichier trop lourd : 10 Mo au plus."
   }
 }

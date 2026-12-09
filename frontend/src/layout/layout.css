@@ -26,11 +26,22 @@
   padding-inline: var(--space-2);
 }
 
+/* Le logo garde ses couleurs : posé sur une tuile blanche, lisible sur le menu bleu marine */
 .sidebar-logo {
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  display: block;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   flex: none;
-  color: var(--color-sidebar-active-text);
+  padding: 0.2rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.sidebar-logo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
 }
 
 .sidebar-nom {
