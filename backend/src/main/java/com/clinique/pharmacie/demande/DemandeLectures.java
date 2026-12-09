@@ -1,9 +1,12 @@
 package com.clinique.pharmacie.demande;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
 import com.clinique.pharmacie.demande.DemandeDtos.CompteursResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.LotCentralResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
 import com.clinique.pharmacie.utilisateur.AppUserDetails;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -16,9 +19,32 @@ import org.springframework.transaction.annotation.Transactional;
 class DemandeLectures {
 
     private final JdbcClient jdbc;
+    private final Clock clock;
 
-    DemandeLectures(JdbcClient jdbc) {
+    DemandeLectures(JdbcClient jdbc, Clock clock) {
         this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    /**
+     * Lots non périmés en stock à la pharmacie centrale pour les produits de la demande, par produit puis
+     * péremption la plus proche d'abord (FEFO) : la préparation propose le premier de chaque produit.
+     */
+    List<LotCentralResponse> lotsCentraux(long demandeId) {
+        return jdbc.sql("""
+                        select l.produit_id, l.id, l.numero, l.date_peremption, st.quantite
+                        from stock st
+                        join lot l on l.id = st.lot_id
+                        join emplacement e on e.id = st.emplacement_id
+                        where e.type = 'CENTRAL' and st.quantite > 0 and l.date_peremption >= :aujourdhui
+                          and l.produit_id in (select produit_id from ligne_demande where demande_id = :demande)
+                        order by l.produit_id, l.date_peremption, l.id""")
+                .param("aujourdhui", LocalDate.now(clock))
+                .param("demande", demandeId)
+                .query((rs, i) -> new LotCentralResponse(rs.getLong("produit_id"), rs.getLong("id"),
+                        rs.getString("numero"), rs.getObject("date_peremption", LocalDate.class),
+                        rs.getInt("quantite")))
+                .list();
     }
 
     /** Produits actifs dont le nom ou le code contient {@code q}, avec la quantité disponible à la centrale. */

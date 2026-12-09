@@ -9,6 +9,8 @@ import com.clinique.pharmacie.demande.DemandeDtos.CompteursResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResumeResponse;
+import com.clinique.pharmacie.demande.DemandeDtos.ExpedierRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.LotCentralResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.RefuserRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
@@ -34,13 +36,16 @@ class DemandeController {
 
     private static final String SATELLITE = "hasRole('SATELLITE')";
     private static final String PHARMACIEN = "hasRole('PHARMACIEN')";
+    private static final String PREPARATION = "hasAnyRole('PHARMACIEN', 'PREPARATEUR')";
 
     private final DemandeService service;
     private final DemandeLectures lectures;
+    private final ExpeditionService expedition;
 
-    DemandeController(DemandeService service, DemandeLectures lectures) {
+    DemandeController(DemandeService service, DemandeLectures lectures, ExpeditionService expedition) {
         this.service = service;
         this.lectures = lectures;
+        this.expedition = expedition;
     }
 
     @PostMapping
@@ -78,6 +83,19 @@ class DemandeController {
     @PreAuthorize(PHARMACIEN)
     DemandeResponse refuser(@PathVariable long id, @Valid @RequestBody RefuserRequest req) {
         return service.refuser(id, req, CurrentUser.details());
+    }
+
+    @PostMapping("/{id}/expedier")
+    @PreAuthorize(PREPARATION)
+    DemandeResponse expedier(@PathVariable long id, @Valid @RequestBody ExpedierRequest req) {
+        return expedition.expedier(id, req, CurrentUser.details());
+    }
+
+    @GetMapping("/{id}/lots-centraux")
+    @PreAuthorize(PREPARATION)
+    List<LotCentralResponse> lotsCentraux(@PathVariable long id) {
+        service.trouverVisible(id, CurrentUser.details());
+        return lectures.lotsCentraux(id);
     }
 
     @GetMapping("/{id}")

@@ -59,6 +59,17 @@ public class LigneDemande {
         this.motifTexte = motifTexte;
     }
 
+    /**
+     * À la confirmation de l'envoi, ce qui n'a pas pu être préparé est annulé : l'accord descend à la quantité
+     * réellement envoyée, avec le motif « Stock insuffisant » si le pharmacien n'en avait pas donné.
+     */
+    void ajusterAuPrepare(int prepare) {
+        this.quantiteAccordee = prepare;
+        if (this.motif == null) {
+            this.motif = MotifAccord.STOCK_INSUFFISANT;
+        }
+    }
+
     public Long getId() {
         return id;
     }

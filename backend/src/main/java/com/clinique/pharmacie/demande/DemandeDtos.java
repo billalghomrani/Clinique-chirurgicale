@@ -37,6 +37,20 @@ public final class DemandeDtos {
     public record RefuserRequest(@NotBlank @Size(max = 500) String motif) {
     }
 
+    /** Lots préparés (scannés) pour chaque ligne ; quantités en unités de base. */
+    public record ExpedierRequest(
+            @NotNull @Size(min = 1, max = 500) List<@Valid @NotNull LigneExpeditionRequest> lignes) {
+    }
+
+    public record LigneExpeditionRequest(@NotNull Long ligneDemandeId, @NotNull Long lotId,
+            @NotNull @Min(1) Integer quantite) {
+    }
+
+    /** Un lot disponible à la pharmacie centrale pour un produit de la demande (ordre FEFO). */
+    public record LotCentralResponse(long produitId, long lotId, String numeroLot, LocalDate datePeremption,
+            int quantite) {
+    }
+
     public record DemandeResponse(long id, String numero, long emplacementId, String emplacementNom,
             StatutDemande statut, boolean urgent, String note, String motifRefus, String creePar,
             OffsetDateTime creeLe, OffsetDateTime envoyeeLe, String valideePar, OffsetDateTime valideeLe,

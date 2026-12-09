@@ -88,6 +88,7 @@ public class Demande {
     @OrderBy("id")
     private List<LigneDemande> lignes = new ArrayList<>();
 
+    /** Pour lire les envois à jour dans une transaction qui en ajoute, passer par LigneEnvoiRepository. */
     @OneToMany(mappedBy = "demande")
     @OrderBy("id")
     private List<LigneEnvoi> envois = new ArrayList<>();
@@ -128,6 +129,12 @@ public class Demande {
         this.statut = StatutDemande.VALIDEE;
         this.valideePar = pharmacien;
         this.valideeLe = maintenant;
+    }
+
+    void expedier(AppUser preparateur, Instant maintenant) {
+        this.statut = StatutDemande.EXPEDIEE;
+        this.expedieePar = preparateur;
+        this.expedieeLe = maintenant;
     }
 
     void refuser(String motif) {

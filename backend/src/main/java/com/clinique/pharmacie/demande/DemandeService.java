@@ -52,15 +52,17 @@ public class DemandeService {
     static final int QUANTITE_MAX = 1_000_000;
 
     private final DemandeRepository demandes;
+    private final LigneEnvoiRepository envoisRepository;
     private final ProduitRepository produits;
     private final EmplacementRepository emplacements;
     private final AppUserRepository utilisateurs;
     private final JdbcClient jdbc;
     private final Clock clock;
 
-    DemandeService(DemandeRepository demandes, ProduitRepository produits, EmplacementRepository emplacements,
-            AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock) {
+    DemandeService(DemandeRepository demandes, LigneEnvoiRepository envoisRepository, ProduitRepository produits,
+            EmplacementRepository emplacements, AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock) {
         this.demandes = demandes;
+        this.envoisRepository = envoisRepository;
         this.produits = produits;
         this.emplacements = emplacements;
         this.utilisateurs = utilisateurs;
@@ -188,7 +190,7 @@ public class DemandeService {
         Map<Long, Long> central = stockCentralParProduit(d.getLignes().stream().map(l -> l.getProduit().getId()).toList());
         Map<Long, Integer> envoye = new HashMap<>();
         List<LigneEnvoiResponse> envois = new ArrayList<>();
-        for (LigneEnvoi e : d.getEnvois()) {
+        for (LigneEnvoi e : envoisRepository.findDetailByDemandeId(id)) {
             envoye.merge(e.getLigneDemande().getId(), e.getQuantiteEnvoyee(), Integer::sum);
             Produit p = e.getLigneDemande().getProduit();
             Lot lot = e.getLot();

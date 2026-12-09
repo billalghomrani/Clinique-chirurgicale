@@ -8,6 +8,9 @@ import com.clinique.pharmacie.demande.DemandeDtos.DemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.LigneDemandeRequest;
 import com.clinique.pharmacie.demande.DemandeDtos.ValiderRequest;
 import com.clinique.pharmacie.demande.DemandeService;
+import com.clinique.pharmacie.demande.ExpeditionService;
+import com.clinique.pharmacie.demande.DemandeDtos.ExpedierRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.LigneExpeditionRequest;
 import com.clinique.pharmacie.stock.MouvementCommand;
 import com.clinique.pharmacie.stock.MouvementType;
 import com.clinique.pharmacie.stock.StockService;
@@ -47,10 +50,13 @@ public class Fixtures {
     private final ReceptionService receptions;
     private final DemandeService demandes;
     private final StockService stock;
+    private final ExpeditionService expedition;
 
     public Fixtures(ProduitService produits, StructureService structure, FournisseurService fournisseurs,
             EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users, EntityManager entityManager,
-            BonDemandeService bons, ReceptionService receptions, DemandeService demandes, StockService stock) {
+            BonDemandeService bons, ReceptionService receptions, DemandeService demandes, StockService stock,
+            ExpeditionService expedition) {
+        this.expedition = expedition;
         this.demandes = demandes;
         this.stock = stock;
         this.entityManager = entityManager;
@@ -174,6 +180,16 @@ public class Fixtures {
         AppUserDetails pharmacien = users.details("pharmacien", Role.PHARMACIEN);
         long ligne = demandes.detail(id, pharmacien).lignes().get(0).id();
         demandes.valider(id, new ValiderRequest(List.of(new AccordRequest(ligne, unites, null, null))), pharmacien);
+        return id;
+    }
+
+    /** Demande validée puis expédiée en entier depuis le lot {@code lotId} (qui doit être en centrale). */
+    public long demandeExpediee(long emplacementId, long produitId, long lotId, int unites) {
+        long id = demandeValidee(emplacementId, produitId, unites);
+        AppUserDetails pharmacien = users.details("pharmacien", Role.PHARMACIEN);
+        long ligne = demandes.detail(id, pharmacien).lignes().get(0).id();
+        expedition.expedier(id, new ExpedierRequest(List.of(new LigneExpeditionRequest(ligne, lotId, unites))),
+                pharmacien);
         return id;
     }
 }
