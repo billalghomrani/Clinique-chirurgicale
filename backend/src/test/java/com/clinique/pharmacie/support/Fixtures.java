@@ -3,6 +3,13 @@ package com.clinique.pharmacie.support;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import com.clinique.pharmacie.demande.DemandeDtos.DemandeRequest;
+import com.clinique.pharmacie.demande.DemandeDtos.LigneDemandeRequest;
+import com.clinique.pharmacie.demande.DemandeService;
+import com.clinique.pharmacie.stock.MouvementCommand;
+import com.clinique.pharmacie.stock.MouvementType;
+import com.clinique.pharmacie.stock.StockService;
+import com.clinique.pharmacie.utilisateur.AppUserDetails;
 import com.clinique.pharmacie.achat.BonDemandeService;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonRequest;
 import com.clinique.pharmacie.achat.BonDemandeDtos.LigneBonRequest;
@@ -36,10 +43,14 @@ public class Fixtures {
     private final EntityManager entityManager;
     private final BonDemandeService bons;
     private final ReceptionService receptions;
+    private final DemandeService demandes;
+    private final StockService stock;
 
     public Fixtures(ProduitService produits, StructureService structure, FournisseurService fournisseurs,
             EmplacementRepository emplacements, JdbcClient jdbc, TestUsers users, EntityManager entityManager,
-            BonDemandeService bons, ReceptionService receptions) {
+            BonDemandeService bons, ReceptionService receptions, DemandeService demandes, StockService stock) {
+        this.demandes = demandes;
+        this.stock = stock;
         this.entityManager = entityManager;
         this.bons = bons;
         this.receptions = receptions;
@@ -138,5 +149,20 @@ public class Fixtures {
         return receptions.creer(new CreerReceptionRequest(fournisseurId, null, date,
                 List.of(new LigneRequest(produitId, "L-" + date, LocalDate.of(2028, 1, 31), ModeQuantite.BOITE, boites,
                         new BigDecimal(prixBoite), CodeSource.GS1_AVEC_LOT)), bonId), utilisateur()).id();
+    }
+
+    /** Entrée de {@code unites} du lot à la pharmacie centrale (mouvement RECEPTION). */
+    public void stockCentral(long lotId, int unites) {
+        stock.enregistrer(new MouvementCommand(MouvementType.RECEPTION, lotId, unites, null, central(), null, null),
+                utilisateur());
+    }
+
+    /** Demande d'une ligne créée puis envoyée par le compte de la pharmacie satellite ; renvoie son id. */
+    public long demandeEnvoyee(long emplacementId, long produitId, int unites) {
+        AppUserDetails u = users.detailsSatellite(emplacementId);
+        long id = demandes.creer(new DemandeRequest(false, null, List.of(new LigneDemandeRequest(produitId, unites))),
+                u).id();
+        demandes.envoyer(id, u);
+        return id;
     }
 }
