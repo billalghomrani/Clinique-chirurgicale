@@ -11,6 +11,11 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      # Le logo original de l'établissement peut peser plusieurs Mo ; il est réduit à l'enregistrement.
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 server:
   servlet:

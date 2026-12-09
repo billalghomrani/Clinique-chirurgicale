@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @IntegrationTest
 @Import(ApiExceptionHandlerTest.ErreursController.class)
@@ -31,6 +32,18 @@ class ApiExceptionHandlerTest {
         String inattendue() {
             throw new RuntimeException("SQL secret");
         }
+
+        @GetMapping("/api/test/fichier-trop-grand")
+        String fichierTropGrand() {
+            throw new MaxUploadSizeExceededException(10);
+        }
+    }
+
+    @Test
+    void fichierTropGrandDevient413AvecCode() throws Exception {
+        mvc.perform(get("/api/test/fichier-trop-grand").with(users.admin()))
+                .andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.code").value("FICHIER_TROP_GRAND"));
     }
 
     @Autowired MockMvc mvc;

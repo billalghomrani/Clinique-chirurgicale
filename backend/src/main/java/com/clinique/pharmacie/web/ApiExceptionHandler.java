@@ -73,6 +73,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         if (status.value() == 404) {
             return "INTROUVABLE";
         }
+        if (status.value() == 413) {
+            return "FICHIER_TROP_GRAND";
+        }
         return status.is4xxClientError() ? "REQUETE_INVALIDE" : "ERREUR_INTERNE";
     }
 
