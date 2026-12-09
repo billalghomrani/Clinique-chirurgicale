@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل استخدام برنامج الصيدلية المركزية</title>
+<style>
+  :root {
+    --petrole: #0b5d6b;
+    --petrole-fonce: #0c353d;
+    --petrole-doux: #e2f0f1;
+    --texte: #17292b;
+    --muet: #52666a;
+    --trait: #cfdcdd;
+    --succes: #1f7a3a;
+    --alerte: #8a5a00;
+    --alerte-doux: #fbf0d9;
+    --danger: #b42318;
+    --danger-doux: #fdecea;
+  }
+  @page {
+    size: A4;
+    margin: 18mm 17mm 20mm 17mm;
+    @bottom-left { content: "صفحة " counter(page) " من " counter(pages); font: 8.5pt "Noto Sans", "Noto Naskh Arabic", sans-serif; color: #52666a; }
+    @bottom-right { content: "دليل استخدام الصيدلية المركزية"; font: 8.5pt "Noto Naskh Arabic", serif; color: #52666a; }
+  }
+  @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans", "Noto Naskh Arabic", sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.75;
+    color: var(--texte);
+  }
+  h1, h2, h3, .kufi { font-family: "Noto Kufi Arabic", "Noto Sans", sans-serif; }
+  .fr {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 0.9em;
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+  .fr.long { white-space: normal; }
+  code, .code { font-family: "Consolas", "Noto Sans Mono", monospace; direction: ltr; unicode-bidi: isolate; font-size: 0.92em; }
+  p { margin: 0 0 0.6em; }
+  a { color: var(--petrole); text-decoration: none; }
+
+  /* Couverture */
+  .couverture {
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+  }
+  .couverture-haut {
+    background: var(--petrole-fonce);
+    color: #ffffff;
+    padding: 30mm 22mm 20mm;
+  }
+  .couverture-haut .fr { color: #c9dfe1; font-size: 11pt; }
+  .couverture h1 { font-size: 30pt; line-height: 1.45; margin: 8mm 0 5mm; font-weight: 700; }
+  .couverture-sous-titre { font-size: 14pt; color: #c9dfe1; margin: 0; }
+  .couverture-milieu {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--petrole-doux);
+  }
+  .couverture-etiquette {
+    width: 105mm;
+    background: #ffffff;
+    border-radius: 3mm;
+    padding: 4mm;
+    box-shadow: 0 2mm 6mm rgba(12, 53, 61, 0.18);
+    transform: rotate(-2deg);
+  }
+  .couverture-etiquette img { width: 100%; display: block; }
+  .couverture-legende { text-align: center; color: var(--muet); font-size: 10pt; margin-top: 6mm; }
+  .couverture-bas { padding: 10mm 22mm 14mm; font-size: 10.5pt; color: var(--muet); display: flex; justify-content: space-between; }
+
+  /* Titres */
+  h2 {
+    break-before: page;
+    font-size: 19pt;
+    font-weight: 700;
+    color: var(--petrole-fonce);
+    margin: 0 0 6mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid var(--petrole);
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    position: relative;
+  }
+  h2 .num {
+    flex: none;
+    width: 11mm;
+    height: 11mm;
+    border-radius: 2mm;
+    background: var(--petrole);
+    color: #fff;
+    font-size: 14pt;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Noto Sans", sans-serif;
+  }
+  h3 {
+    font-size: 13.5pt;
+    color: var(--petrole);
+    margin: 7mm 0 2.5mm;
+    break-after: avoid;
+    position: relative;
+  }
+  h3 .num { font-family: "Noto Sans", sans-serif; margin-inline-end: 2mm; }
+  .marqueur { font-size: 1px; color: #fff; }
+
+  /* Figures */
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  p:has(+ figure), p:has(+ .deux-colonnes) { break-after: avoid; }
+  h3 + p { break-before: avoid; }
+  figure img { display: block; width: 100%; border: 1px solid var(--trait); border-radius: 2mm; }
+  figure.moyen img { width: 78%; margin-inline: auto; }
+  figure.petit img { width: 52%; margin-inline: auto; }
+  figure.etroit img { width: 64%; margin-inline: auto; }
+  figcaption { font-size: 9.5pt; color: var(--muet); margin-top: 1.5mm; text-align: center; }
+
+  /* Listes et étapes */
+  ul, ol { margin: 0 0 0.8em; padding-inline-start: 6mm; }
+  li { margin-bottom: 0.25em; }
+  ol.etapes { list-style: none; padding: 0; counter-reset: etape; }
+  ol.etapes > li { counter-increment: etape; position: relative; padding-inline-start: 10mm; margin-bottom: 2.5mm; }
+  ol.etapes > li::before {
+    content: counter(etape);
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.5mm;
+    width: 6.5mm;
+    height: 6.5mm;
+    border-radius: 50%;
+    background: var(--petrole-doux);
+    color: var(--petrole);
+    font: 700 10pt/6.5mm "Noto Sans", sans-serif;
+    text-align: center;
+  }
+
+  /* Encadrés */
+  .encadre { border-radius: 2mm; padding: 3mm 4.5mm; margin: 4mm 0; break-inside: avoid; border-inline-start: 1.2mm solid; }
+  .encadre .titre { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; font-size: 10.5pt; display: block; margin-bottom: 1mm; }
+  .encadre p:last-child, .encadre ul:last-child { margin-bottom: 0; }
+  .astuce { background: var(--petrole-doux); border-color: var(--petrole); }
+  .astuce .titre { color: var(--petrole); }
+  .attention { background: var(--alerte-doux); border-color: var(--alerte); }
+  .attention .titre { color: var(--alerte); }
+
+  /* Tableaux */
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 10.5pt; break-inside: auto; }
+  th, td { border: 1px solid var(--trait); padding: 2mm 3mm; vertical-align: top; text-align: start; }
+  th { background: #eaf0f0; font-family: "Noto Kufi Arabic", sans-serif; font-size: 9.5pt; font-weight: 700; }
+  tr { break-inside: avoid; }
+
+  /* Pastilles comme dans le logiciel */
+  .badge { font-family: "Noto Sans", sans-serif; font-size: 8.5pt; padding: 0.4mm 2mm; border-radius: 1mm; background: #eaf0f0; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+  .lot { font-family: "Consolas", monospace; font-weight: 700; font-size: 9.5pt; border: 1px solid var(--trait); border-inline-start: 1.2mm solid; border-radius: 1mm; padding: 0.3mm 2mm; direction: ltr; unicode-bidi: isolate; white-space: nowrap; background: #fff; }
+  .lot.ok { border-inline-start-color: var(--succes); }
+  .lot.proche { border-inline-start-color: var(--alerte); }
+  .lot.perime { border-inline-start-color: var(--danger); }
+
+  /* Sommaire */
+  .sommaire h2 { break-before: auto; }
+  .sommaire ol { list-style: none; padding: 0; margin: 0 0 8mm; }
+  .sommaire li { display: flex; align-items: baseline; gap: 2mm; padding: 1.6mm 0; border-bottom: 1px dotted var(--trait); }
+  .sommaire li .n { font-family: "Noto Sans", sans-serif; color: var(--petrole); font-weight: 700; width: 7mm; }
+  .sommaire li .t { flex: 1; }
+  .sommaire li .p { font-family: "Noto Sans", sans-serif; color: var(--muet); }
+  .sommaire li.sous { padding-inline-start: 9mm; font-size: 10.5pt; border-bottom: none; padding-block: 0.6mm; }
+
+  /* Fiche rapide */
+  .fiche-rapide { break-before: page; break-inside: avoid; border: 2px solid var(--petrole); border-radius: 3mm; padding: 7mm 9mm 4mm; font-size: 13pt; }
+  .fiche-rapide h4 { position: relative; font-family: "Noto Kufi Arabic", sans-serif; margin: 0 0 1mm; color: var(--petrole-fonce); font-size: 18pt; }
+  .fiche-rapide > p { margin-bottom: 6mm; font-size: 10.5pt; }
+  .fiche-rapide ol.etapes > li { padding-inline-start: 12mm; margin-bottom: 4.5mm; }
+  .fiche-rapide ol.etapes > li::before { width: 8mm; height: 8mm; font-size: 12pt; line-height: 8mm; background: var(--petrole); color: #fff; }
+  .fiche-rapide table { font-size: 10.5pt; margin-top: 7mm; }
+
+  .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+  .deux-colonnes figure { margin-top: 0; }
+  .muet { color: var(--muet); }
+  .fin-document { margin-top: 10mm; text-align: center; color: var(--muet); font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ Couverture ============ -->
+<section class="couverture">
+  <div class="couverture-haut">
+    <span class="fr">Pharmacie Centrale — Clinique chirurgicale</span>
+    <h1>دليل استخدام برنامج<br>الصيدلية المركزية</h1>
+    <p class="couverture-sous-titre">الاستلام بمسح الأكواد، متابعة المخزون واللوتات، طباعة الملصقات، المنتجات والموردون</p>
+  </div>
+  <div class="couverture-milieu">
+    <div>
+      <div class="couverture-etiquette"><img src="imgc/22-etiquette-thermique.png" alt=""></div>
+      <p class="couverture-legende">ملصق لوت كما يطبعه البرنامج: المنتج، رقم اللوت، تاريخ الصلاحية، وكود يُمسح عند كل استعمال</p>
+    </div>
+  </div>
+  <div class="couverture-bas">
+    <span>لصيادلة المصحة والمحضّرين ومسؤول البرنامج</span>
+    <span>الإصدار 1 — ديسمبر 2026</span>
+  </div>
+</section>
+
+<!-- ============ Sommaire ============ -->
+<section class="sommaire">
+  <h2>المحتويات</h2>
+  <ol>
+    <li><span class="n">1</span><span class="t">تعريف بالبرنامج والأدوار</span><span class="p" data-p="01"></span></li>
+    <li><span class="n">2</span><span class="t">الدخول إلى البرنامج والخروج منه</span><span class="p" data-p="02"></span></li>
+    <li><span class="n">3</span><span class="t">الشاشة الرئيسية والقائمة</span><span class="p" data-p="03"></span></li>
+    <li><span class="n">4</span><span class="t">استلام سلعة من مورد</span><span class="p" data-p="04"></span></li>
+    <li class="sous">فتح الاستلام، مسح العلب، الكود غير المعروف، العلب بدون كود، التحقق، طباعة الملصقات</li>
+    <li><span class="n">5</span><span class="t">المخزون واللوتات وتواريخ الصلاحية</span><span class="p" data-p="05"></span></li>
+    <li><span class="n">6</span><span class="t">سجل الحركات</span><span class="p" data-p="06"></span></li>
+    <li><span class="n">7</span><span class="t">المنتجات وأكواد المصنع</span><span class="p" data-p="07"></span></li>
+    <li><span class="n">8</span><span class="t">الموردون</span><span class="p" data-p="08"></span></li>
+    <li><span class="n">9</span><span class="t">الإعدادات: المصالح، الفئات، المستخدمون</span><span class="p" data-p="09"></span></li>
+    <li><span class="n">10</span><span class="t">ضبط قارئ الأكواد</span><span class="p" data-p="10"></span></li>
+    <li><span class="n">11</span><span class="t">مشاكل شائعة وحلولها</span><span class="p" data-p="11"></span></li>
+  </ol>
+
+  <div class="encadre astuce">
+    <span class="titre">كيف تقرأ هذا الدليل</span>
+    <p>واجهة البرنامج بالفرنسية حالياً، لذلك نكتب أسماء الأزرار والخانات كما تظهر على الشاشة، مثل <span class="fr">«Nouvelle réception»</span>، حتى تجدها بسهولة. الصور مأخوذة من البرنامج نفسه ببيانات تجريبية.</p>
+    <p>إذا كنت محضّراً وتريد البدء بسرعة: اقرأ الفصلين 2 و4، ثم بطاقة الاستلام السريعة في الصفحة <span data-p="12"></span>.</p>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<h2><span class="num">1</span>تعريف بالبرنامج والأدوار<span class="marqueur">@@01@@</span></h2>
+<p>يسيّر البرنامج مخزون الصيدلية المركزية للمصحة: تسجيل السلع الواردة من الموردين بمسح أكوادها، ومتابعة الكميات وتواريخ الصلاحية لكل لوت، وطباعة ملصقات للعلب التي لا تحمل رقم اللوت، وتسجيل كل حركة باسم من قام بها.</p>
+<p>يعمل البرنامج من المتصفح (Edge أو Chrome) على شبكة المصحة، ولا يحتاج إلى تثبيت على الأجهزة.</p>
+
+<h3>مفاهيم أساسية</h3>
+<table>
+  <tr><th style="width:24%">المفهوم</th><th>المعنى</th></tr>
+  <tr><td>المنتج <span class="fr">(Produit)</span></td><td>مادة لها كود داخلي مثل <code>P00001</code>، ووحدة أساس يُحسب بها المخزون (قارورة، أمبولة، كيس، قطعة…) وعدد الوحدات في العلبة.</td></tr>
+  <tr><td>اللوت <span class="fr">(Lot)</span></td><td>حصة من المنتج لها رقم وتاريخ صلاحية. المخزون يُحسب لكل لوت، والمنتج الواحد قد تكون له عدة لوتات بتواريخ مختلفة.</td></tr>
+  <tr><td>الحركة <span class="fr">(Mouvement)</span></td><td>كل دخول أو خروج للمخزون. تُسجّل باسم صاحبها وتاريخها، ولا تُعدّل بعد تسجيلها.</td></tr>
+  <tr><td>الصيدلية المركزية والصيدليات الفرعية</td><td>لكل بلوك أو وحدة صيدلية فرعية تزوّدها الصيدلية المركزية. التحويل إلى الصيدليات الفرعية سيأتي في مرحلة لاحقة من البرنامج.</td></tr>
+</table>
+
+<h3>الأدوار</h3>
+<p>لكل شخص حساب خاص به ودور يحدد ما يستطيع فعله:</p>
+<table>
+  <tr><th style="width:20%">الدور</th><th style="width:22%">كما يظهر في البرنامج</th><th>ما يستطيع فعله</th></tr>
+  <tr><td>المسؤول</td><td><span class="fr">Administrateur</span></td><td>ينشئ حسابات المستخدمين، والمصالح والبلوكات، وفئات المنتجات.</td></tr>
+  <tr><td>الصيدلي</td><td><span class="fr">Pharmacien</span></td><td>كل عمل الصيدلية: المنتجات، الموردون، الاستلام، الملصقات.</td></tr>
+  <tr><td>المحضّر</td><td><span class="fr">Préparateur</span></td><td>الاستلام، إنشاء المنتجات، طباعة الملصقات. لا يضيف الموردين.</td></tr>
+  <tr><td>الاطلاع</td><td><span class="fr">Consultation</span></td><td>يرى المخزون والسجلات دون أي تعديل (مثلاً للإدارة).</td></tr>
+</table>
+<div class="encadre attention">
+  <span class="titre">تنبيه</span>
+  <p>كل عملية تُسجَّل باسم صاحب الحساب الذي قام بها. لا تُعطِ كلمة مرورك لأحد، ولا تعمل بحساب زميلك.</p>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2><span class="num">2</span>الدخول إلى البرنامج والخروج منه<span class="marqueur">@@02@@</span></h2>
+<ol class="etapes">
+  <li>افتح المتصفح واكتب عنوان البرنامج الذي يعطيك إياه المسؤول، مثل <code>http://10.236.7.101:8080</code>.</li>
+  <li>اكتب اسم المستخدم في <span class="fr">«Nom d'utilisateur»</span> وكلمة المرور في <span class="fr">«Mot de passe»</span>، ثم اضغط <span class="fr">«Se connecter»</span>.</li>
+  <li>تظهر شاشة المخزون، وهي الشاشة الرئيسية.</li>
+</ol>
+<figure class="moyen"><img src="imgc/01-connexion.png" alt=""><figcaption>الشكل 1: شاشة الدخول</figcaption></figure>
+<ul>
+  <li>للخروج اضغط <span class="fr">«Se déconnecter»</span> أعلى الشاشة. افعل ذلك دائماً قبل أن تترك جهازاً مشتركاً.</li>
+  <li>تبقى الجلسة مفتوحة 10 ساعات، وبعدها يطلب البرنامج الدخول من جديد برسالة <span class="fr long">«Votre session a expiré. Reconnectez-vous.»</span></li>
+</ul>
+<div class="encadre astuce">
+  <span class="titre">نصيحة</span>
+  <p>أضف عنوان البرنامج إلى المفضلة في المتصفح. وإذا نسيت كلمة المرور، فالمسؤول يستطيع تعيين كلمة جديدة لك (الفصل 9).</p>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2><span class="num">3</span>الشاشة الرئيسية والقائمة<span class="marqueur">@@03@@</span></h2>
+<figure><img src="imgc/02-accueil-stock.png" alt=""><figcaption>الشكل 2: الشاشة الرئيسية (المخزون) كما يراها الصيدلي</figcaption></figure>
+<p>تتكون كل شاشة من ثلاثة أجزاء:</p>
+<ul>
+  <li><b>القائمة الجانبية</b> (الشريط الأزرق الداكن): للتنقل بين أقسام البرنامج. القسم المفتوح يظهر مضاءً.</li>
+  <li><b>الشريط العلوي</b>: تاريخ اليوم، اسمك ودورك، وزر الخروج.</li>
+  <li><b>المحتوى</b>: الشاشة التي تعمل عليها.</li>
+</ul>
+<table>
+  <tr><th style="width:26%">عنصر القائمة</th><th>ما تجده فيه</th></tr>
+  <tr><td><span class="fr">Stock</span></td><td>الكميات الموجودة لكل منتج، ولوتاته، وأقرب تاريخ صلاحية.</td></tr>
+  <tr><td><span class="fr">Réceptions</span></td><td>استلام جديد، وسجل كل الاستلامات السابقة.</td></tr>
+  <tr><td><span class="fr">Produits</span></td><td>بطاقات المنتجات وأكواد المصنع المربوطة بها.</td></tr>
+  <tr><td><span class="fr">Fournisseurs</span></td><td>قائمة الموردين ومعلوماتهم.</td></tr>
+  <tr><td><span class="fr">Mouvements</span></td><td>سجل كل حركات المخزون: من، متى، ماذا، كم.</td></tr>
+  <tr><td><span class="fr">Paramètres</span></td><td>للمسؤول فقط: المصالح والبلوكات، الفئات، المستخدمون.</td></tr>
+</table>
+
+<!-- ============ 4 ============ -->
+<h2><span class="num">4</span>استلام سلعة من مورد<span class="marqueur">@@04@@</span></h2>
+<p>عند وصول طلبية من مورد، تُسجَّل كل علبها في استلام واحد. لكل علبة تمسح كودها فيتعرّف البرنامج على المنتج، ويقرأ رقم اللوت وتاريخ الصلاحية إذا كان الكود يحملهما (مثل أكواد DataMatrix المربعة على علب الأدوية الحديثة).</p>
+
+<h3><span class="num">4.1</span>فتح استلام جديد</h3>
+<ol class="etapes">
+  <li>من القائمة اختر <span class="fr">Réceptions</span> ← <span class="fr">«Nouvelle réception»</span>، أو اضغط زر <span class="fr">«Nouvelle réception»</span> في شاشة المخزون.</li>
+  <li>اختر المورد في <span class="fr">«Fournisseur»</span> (إجباري).</li>
+  <li>اكتب رقم وصل التسليم في <span class="fr">«N° de bon de livraison»</span>. ليس إجبارياً، لكنه يسهّل المراجعة مع الفاتورة.</li>
+  <li>تاريخ الاستلام <span class="fr">«Date de réception»</span> هو تاريخ اليوم تلقائياً. يمكن تغييره إلى تاريخ سابق، ولا يُقبل تاريخ في المستقبل.</li>
+</ol>
+<figure><img src="imgc/10-reception-vide.png" alt=""><figcaption>الشكل 3: استلام جديد فارغ. خانة المسح جاهزة للاستعمال مباشرة</figcaption></figure>
+<p>المؤشر يكون جاهزاً في خانة المسح الكبيرة، فلا حاجة للنقر عليها قبل المسح.</p>
+
+<h3><span class="num">4.2</span>مسح العلب</h3>
+<p>امسح كل علبة من الطلبية واحدة تلو الأخرى. كل منتج يظهر في سطر. إذا مسحت علبة أخرى من نفس المنتج ونفس اللوت، تزيد الكمية في السطر نفسه.</p>
+<figure><img src="imgc/11-reception-scans.png" alt=""><figcaption>الشكل 4: علبتان من Céfazoline (اللوت والصلاحية قُرئا من الكود) وعلبة Paracétamol (كودها لا يحمل اللوت)</figcaption></figure>
+<p>تحت اسم كل منتج علامة تبيّن مصدر المعلومات:</p>
+<table>
+  <tr><th style="width:24%">العلامة</th><th>المعنى وما عليك فعله</th></tr>
+  <tr><td><span class="badge">Code GS1</span> <span class="badge">Code HIBC</span></td><td>الكود يحمل اللوت والصلاحية، فمُلئا تلقائياً. لا تحتاج هذه العلب إلى ملصق.</td></tr>
+  <tr><td><span class="badge">Code sans lot</span></td><td>كود ثابت (EAN) يعرّف المنتج فقط. اكتب رقم اللوت وتاريخ الصلاحية من العلبة. ستحتاج هذه العلب إلى ملصق.</td></tr>
+  <tr><td><span class="badge">Sans code</span></td><td>علبة بلا كود أضفتها يدوياً (الفقرة 4.5). ستحتاج إلى ملصق.</td></tr>
+  <tr><td><span class="badge">Étiquette clinique</span></td><td>علبة تحمل ملصقاً طبعه البرنامج سابقاً، فاللوت معروف.</td></tr>
+</table>
+<p>بقية خانات السطر:</p>
+<ul>
+  <li><span class="fr">«Reçu par»</span>: هل تعدّ بالعلبة <span class="fr">«Boîte»</span> أم بالوحدة <span class="fr">«Unité»</span>. تحت الكمية يظهر ما يعادلها بوحدة الأساس، مثل <span class="fr">«soit 50 flacon»</span>.</li>
+  <li><span class="fr">«Prix unitaire»</span>: سعر العلبة (أو الوحدة). يقترحه البرنامج من بطاقة المنتج، وعدّله حسب الفاتورة. عند التبديل بين العلبة والوحدة يُحوَّل السعر تلقائياً.</li>
+  <li><span class="fr">«Montant»</span>: مبلغ السطر، والمجموع في الأسفل مع عدد الأسطر والعلب.</li>
+  <li><span class="fr">«Retirer»</span>: حذف السطر إذا أُضيف خطأً.</li>
+</ul>
+<div class="encadre astuce">
+  <span class="titre">نصيحة</span>
+  <p>إذا لم يكن لديك قارئ أكواد، يمكنك كتابة الأرقام المطبوعة تحت الكود بلوحة المفاتيح ثم الضغط على <span class="fr">Entrée</span>.</p>
+</div>
+
+<h3><span class="num">4.3</span>كود غير معروف</h3>
+<p>عندما تمسح كوداً لم يُربط بعد بأي منتج، تظهر نافذة <span class="fr">«Code-barres inconnu»</span>. هذا يحدث مرة واحدة فقط لكل كود:</p>
+<figure class="moyen"><img src="imgc/12-code-inconnu.png" alt=""><figcaption>الشكل 5: نافذة الكود غير المعروف</figcaption></figure>
+<ul>
+  <li><span class="fr">«Lier à un produit existant»</span>: ابحث عن المنتج بحرفين على الأقل من اسمه أو كوده، ثم اختره. يُربط الكود بالمنتج ويُعرف تلقائياً في كل استلام قادم.</li>
+  <li><span class="fr">«Créer un produit»</span>: إذا كان المنتج جديداً، املأ بطاقته (الفصل 7). يُربط الكود بها مباشرة.</li>
+  <li><span class="fr">«Annuler»</span>: تجاهل هذا المسح.</li>
+</ul>
+<p>بعد الربط أو الإنشاء يُضاف السطر إلى الاستلام وتعود إلى المسح.</p>
+
+<h3><span class="num">4.4</span>كود غير مقروء</h3>
+<p>إذا لم يُفهم الكود تظهر رسالة برتقالية تعرض ما وصل من القارئ:</p>
+<figure><img src="imgc/13-code-illisible.png" alt=""><figcaption>الشكل 6: رسالة «Code non reconnu» مع النص الذي أرسله القارئ</figcaption></figure>
+<p>أعد المسح. إذا كان النص المعروض لا يشبه الأرقام المطبوعة على العلبة (مثلاً رموز <code>&amp;é"</code> بدل <code>123</code>) فالقارئ غير مضبوط على لوحة المفاتيح الفرنسية AZERTY. راجع الفصل 10.</p>
+
+<h3><span class="num">4.5</span>علبة بدون كود</h3>
+<ol class="etapes">
+  <li>اضغط <span class="fr">«Ajouter un article sans code»</span>.</li>
+  <li>ابحث عن المنتج باسمه ثم اضغط <span class="fr">«Ajouter»</span> بجانبه. إذا لم يكن موجوداً اضغط <span class="fr">«Créer un nouveau produit»</span>.</li>
+  <li>اكتب رقم اللوت وتاريخ الصلاحية والكمية في السطر الجديد.</li>
+</ol>
+<figure class="moyen"><img src="imgc/14-sans-code.png" alt=""><figcaption>الشكل 7: إضافة علبة بدون كود</figcaption></figure>
+
+<h3><span class="num">4.6</span>إكمال المعلومات وتسجيل الاستلام</h3>
+<p>عندما تنتهي من المسح اضغط <span class="fr">«Valider la réception»</span>. إذا نقصت معلومات يُظهر البرنامج ما يجب تصحيحه باللون الأحمر، في كل سطر وفي المورد:</p>
+<figure><img src="imgc/15-reception-erreurs.png" alt=""><figcaption>الشكل 8: معلومات ناقصة: المورد، ورقم اللوت وتاريخ الصلاحية لسطرين</figcaption></figure>
+<p>أكمل الخانات المطلوبة ثم اضغط <span class="fr">«Valider la réception»</span> مرة أخرى:</p>
+<figure><img src="imgc/16-reception-prete.png" alt=""><figcaption>الشكل 9: استلام مكتمل جاهز للتسجيل</figcaption></figure>
+<div class="encadre attention">
+  <span class="titre">قواعد يطبقها البرنامج</span>
+  <ul>
+    <li>المنتج المنتهي الصلاحية لا يدخل المخزون: <span class="fr long">«La date de péremption est dépassée…»</span>. الصلاحية التي تنتهي اليوم مقبولة.</li>
+    <li>إذا كان اللوت مسجلاً من قبل بتاريخ صلاحية مختلف، يُرفض الاستلام: <span class="fr long">«Ce lot est déjà enregistré avec une autre date de péremption.»</span> تحقق من التاريخ على العلبة.</li>
+    <li>نفس اللوت لنفس المنتج في سطرين: اجمعهما في سطر واحد.</li>
+    <li>الاستلام يُسجَّل كاملاً أو لا يُسجَّل: إذا رُفض سطر واحد لا يُحفظ أي شيء، فلا يوجد استلام ناقص في المخزون.</li>
+  </ul>
+</div>
+
+<h3><span class="num">4.7</span>إذا غادرت الصفحة قبل الإنهاء</h3>
+<p>يحفظ البرنامج الاستلام الجاري على هذا الجهاز ولهذا المستخدم. إذا ذهبت مثلاً إلى شاشة المخزون لتتحقق من شيء، أو أُغلق المتصفح، تجد عند العودة إلى <span class="fr">«Nouvelle réception»</span> كل الأسطر كما تركتها مع هذه الرسالة:</p>
+<figure><img src="imgc/17-reception-reprise.png" alt=""><figcaption>الشكل 10: استلام غير منتهٍ استُعيد عند العودة إلى الصفحة</figcaption></figure>
+<ul>
+  <li>تابع المسح والتسجيل عادياً.</li>
+  <li><span class="fr">«Recommencer à zéro»</span> يمسح الاستلام الجاري كله بعد طلب التأكيد، لتبدأ من جديد.</li>
+  <li>بعد تسجيل الاستلام تُمسح النسخة المحفوظة تلقائياً.</li>
+</ul>
+
+<h3><span class="num">4.8</span>طباعة الملصقات</h3>
+<p>بعد التسجيل تفتح نافذة <span class="fr">«Imprimer les étiquettes»</span>:</p>
+<figure class="moyen"><img src="imgc/18-etiquettes-dialogue.png" alt=""><figcaption>الشكل 11: نافذة طباعة الملصقات</figcaption></figure>
+<ul>
+  <li>الأسطر المؤشرة بعلامة <span class="fr">«(Nécessaire)»</span> هي العلب التي لا يحمل كودها رقم اللوت: ملصق لكل علبة، والعدد المقترح هو عدد العلب. يمكنك تغيير العدد، أو تأشير أسطر أخرى.</li>
+  <li>اختر الصيغة: <span class="fr">«Étiqueteuse thermique, 50 × 30 mm»</span> للطابعة الحرارية، أو <span class="fr">«Planche A4, 24 étiquettes (3 × 8)»</span> لأوراق ملصقات A4 على طابعة عادية. يتذكر البرنامج اختيارك للمرة القادمة.</li>
+  <li><span class="fr">«Imprimer … étiquette(s)»</span> يفتح ملف PDF في تبويب جديد، فاطبعه بمقياس 100%.</li>
+  <li><span class="fr">«Terminer»</span> يغلق النافذة ويعرض الاستلام المسجل.</li>
+</ul>
+<div class="deux-colonnes">
+  <figure><img src="imgc/22-etiquette-thermique.png" alt=""><figcaption>الشكل 12: ملصق حراري 50 × 30 مم</figcaption></figure>
+  <figure><img src="imgc/21-etiquettes-a4.png" alt=""><figcaption>الشكل 13: جزء من ورقة A4 (3 ملصقات في كل صف)</figcaption></figure>
+</div>
+<p>يحمل كل ملصق: اسم المنتج، كوده الداخلي، رقم اللوت، تاريخ الصلاحية، وكوداً شريطياً برقم يبدأ بحرف L (مثل <code>L00000001</code>) يعرّف اللوت بدقة. الصق الملصق على العلبة. عندما يُمسح لاحقاً، يعرف البرنامج المنتج واللوت والصلاحية مباشرة.</p>
+<div class="encadre astuce">
+  <span class="titre">نصيحة</span>
+  <p>إذا لم يُفتح التبويب بسبب حاجب النوافذ المنبثقة، يُحمَّل الملف في مجلد التنزيلات. اسمح بالنوافذ المنبثقة لعنوان البرنامج حتى يُفتح مباشرة.</p>
+</div>
+
+<h3><span class="num">4.9</span>الاستلام المسجل وسجل الاستلامات</h3>
+<figure><img src="imgc/19-reception-detail.png" alt=""><figcaption>الشكل 14: استلام مسجل</figcaption></figure>
+<p>لكل استلام رقم بالشكل <code>REC-2026-00004</code>. تظهر فيه معلومات المورد والتاريخ والوصل ومن سجّله، والأسطر بالكمية المستلمة (بوحدة الأساس وبالعلب) وسعر وحدة الأساس والمبالغ. زر <span class="fr">«Imprimer les étiquettes»</span> يعيد فتح نافذة الملصقات.</p>
+<figure><img src="imgc/20-receptions-liste.png" alt=""><figcaption>الشكل 15: سجل الاستلامات (Réceptions)</figcaption></figure>
+
+<section class="fiche-rapide">
+  <h4>بطاقة الاستلام السريعة<span class="marqueur">@@12@@</span></h4>
+  <p class="muet">اطبع هذه الصفحة وعلّقها بجانب جهاز الاستلام.</p>
+  <ol class="etapes">
+    <li><span class="fr">Réceptions</span> ← <span class="fr">«Nouvelle réception»</span></li>
+    <li>اختر المورد <span class="fr">«Fournisseur»</span> واكتب رقم وصل التسليم.</li>
+    <li>امسح كل علبة. للعلب بدون كود: <span class="fr">«Ajouter un article sans code»</span>.</li>
+    <li>أكمل رقم اللوت وتاريخ الصلاحية حيث يطلبها البرنامج، وتحقق من الكميات والأسعار.</li>
+    <li>اضغط <span class="fr">«Valider la réception»</span>.</li>
+    <li>اطبع الملصقات والصقها على كل علبة مؤشرة <span class="fr">«Nécessaire»</span>.</li>
+  </ol>
+  <table>
+    <tr><th style="width:40%">إذا ظهر</th><th>افعل</th></tr>
+    <tr><td><span class="fr">«Code-barres inconnu»</span></td><td>اربط الكود بالمنتج <span class="fr">«Lier à un produit existant»</span>، أو أنشئ المنتج. مرة واحدة لكل كود.</td></tr>
+    <tr><td><span class="fr">«Code non reconnu»</span></td><td>أعد المسح. إن تكرر بأحرف غريبة: القارئ غير مضبوط، أبلغ المسؤول.</td></tr>
+    <tr><td>خانة حمراء</td><td>معلومة ناقصة أو خاطئة: صحّحها ثم أعد <span class="fr">«Valider la réception»</span>.</td></tr>
+    <tr><td>المنتج منتهي الصلاحية</td><td>لا يدخل المخزون: احذف السطر <span class="fr">«Retirer»</span> وأبلغ الصيدلي.</td></tr>
+    <tr><td>غادرت الصفحة قبل الإنهاء</td><td>عُد إلى <span class="fr">«Nouvelle réception»</span>: الأسطر محفوظة.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5 ============ -->
+<h2><span class="num">5</span>المخزون واللوتات وتواريخ الصلاحية<span class="marqueur">@@05@@</span></h2>
+<p>شاشة <span class="fr">Stock</span> (الشكل 2) تعرض لكل منتج:</p>
+<table>
+  <tr><th style="width:30%">العمود</th><th>المعنى</th></tr>
+  <tr><td><span class="fr">Pharmacie centrale</span></td><td>الكمية في الصيدلية المركزية بوحدة الأساس. علامة <span class="badge">Sous le seuil</span> تعني أن الكمية أقل من الحد الأدنى.</td></tr>
+  <tr><td><span class="fr">Seuil minimum</span></td><td>الحد الأدنى المحدد في بطاقة المنتج.</td></tr>
+  <tr><td><span class="fr">Total</span></td><td>الكمية في كل الصيدليات (المركزية والفرعية).</td></tr>
+  <tr><td><span class="fr">Valeur (centrale)</span></td><td>قيمة المخزون المركزي بسعر الشراء.</td></tr>
+  <tr><td><span class="fr">Prochaine péremption</span></td><td>أقرب تاريخ صلاحية بين اللوتات الموجودة.</td></tr>
+</table>
+<ul>
+  <li><span class="fr">«Rechercher»</span>: اكتب الاسم أو الكود، أو امسح علبة أو ملصقاً لتجد منتجها مباشرة.</li>
+  <li><span class="fr">«Catégorie»</span>: لعرض فئة واحدة.</li>
+  <li><span class="fr">«Sous le seuil uniquement»</span>: يعرض فقط المنتجات التي يجب طلبها:</li>
+</ul>
+<figure><img src="imgc/30-stock-sous-seuil.png" alt=""><figcaption>الشكل 16: المنتجات تحت الحد الأدنى</figcaption></figure>
+
+<h3><span class="num">5.1</span>لوتات المنتج</h3>
+<p>اضغط على أي منتج لترى لوتاته:</p>
+<figure><img src="imgc/31-stock-produit.png" alt=""><figcaption>الشكل 17: لوتات Paracétamol وآخر حركاته</figcaption></figure>
+<p>لون الحافة في رقم اللوت يبيّن حالة الصلاحية:</p>
+<table>
+  <tr><th style="width:30%">الشكل</th><th>المعنى</th></tr>
+  <tr><td><span class="lot ok">PA2709</span></td><td>أخضر: الصلاحية بعد أكثر من 90 يوماً.</td></tr>
+  <tr><td><span class="lot proche">PA2601</span> <span class="badge" style="background:#fbf0d9;color:#8a5a00">Dans 42 j</span></td><td>برتقالي مع عدد الأيام الباقية: تنتهي خلال 90 يوماً. استعمله أولاً.</td></tr>
+  <tr><td><span class="lot perime">AB1204</span> <span class="badge" style="background:#fdecea;color:#b42318">Périmé</span></td><td>أحمر: انتهت صلاحيته، فيجب إخراجه من الاستعمال.</td></tr>
+</table>
+<ul>
+  <li><span class="fr">«Coût unitaire»</span>: سعر شراء وحدة الأساس لهذا اللوت. إذا استُلم اللوت نفسه أكثر من مرة بسعرين، فهو المتوسط المرجّح.</li>
+  <li><span class="fr">«Derniers mouvements»</span>: آخر حركات المنتج، و<span class="fr">«Tous les mouvements»</span> لسجله كاملاً.</li>
+  <li><span class="fr">«Fiche produit»</span>: بطاقة المنتج.</li>
+</ul>
+
+<h3><span class="num">5.2</span>إعادة طباعة ملصقات لوت</h3>
+<p>إذا ضاع ملصق أو تلف، اضغط <span class="fr">«Réimprimer les étiquettes»</span> في سطر اللوت. العدد المقترح هو عدد العلب الموجودة من هذا اللوت.</p>
+<figure class="moyen"><img src="imgc/32-reimprimer.png" alt=""><figcaption>الشكل 18: إعادة طباعة ملصقات لوت</figcaption></figure>
+
+<!-- ============ 6 ============ -->
+<h2><span class="num">6</span>سجل الحركات<span class="marqueur">@@06@@</span></h2>
+<p>شاشة <span class="fr">Mouvements</span> تعرض كل حركة للمخزون، الأحدث أولاً:</p>
+<figure><img src="imgc/40-mouvements.png" alt=""><figcaption>الشكل 19: سجل الحركات</figcaption></figure>
+<ul>
+  <li><b>التاريخ والوقت</b>، ونوع الحركة (مثل <span class="fr">Réception</span>).</li>
+  <li><b>المنتج واللوت</b>، والكمية بوحدة الأساس.</li>
+  <li><b>من أين إلى أين</b>: في الاستلام <span class="fr">Extérieur → Pharmacie Centrale</span>.</li>
+  <li><b>من قام بها</b>، والوثيقة المرتبطة (<span class="fr">«Voir la réception»</span>).</li>
+</ul>
+<div class="encadre astuce">
+  <span class="titre">للعلم</span>
+  <p>الحركات لا تُعدّل ولا تُحذف، فالخطأ يُصحَّح بحركة جديدة. هذا يضمن أن السجل يعكس دائماً ما حدث فعلاً. التحويل إلى الصيدليات الفرعية والصرف والتصحيح ستُضاف في المراحل القادمة.</p>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2><span class="num">7</span>المنتجات وأكواد المصنع<span class="marqueur">@@07@@</span></h2>
+<figure><img src="imgc/50-produits.png" alt=""><figcaption>الشكل 20: قائمة المنتجات</figcaption></figure>
+<p>ابحث بالاسم أو الكود أو بمسح علبة، وصفِّ حسب الفئة. المنتجات المعطّلة مخفية؛ أظهرها بخانة <span class="fr">«Afficher les produits désactivés»</span>.</p>
+
+<h3><span class="num">7.1</span>إنشاء منتج</h3>
+<p>اضغط <span class="fr">«Nouveau produit»</span> (أو أنشئه أثناء الاستلام كما في الفقرة 4.3):</p>
+<figure><img src="imgc/52-produit-nouveau.png" alt=""><figcaption>الشكل 21: بطاقة منتج جديد</figcaption></figure>
+<table>
+  <tr><th style="width:28%">الخانة</th><th>ماذا تكتب</th></tr>
+  <tr><td><span class="fr">Code produit</span></td><td>كودك الداخلي، أو اضغط <span class="fr">«Proposer»</span> ليقترح البرنامج الرقم التالي (مثل <code>P00018</code>).</td></tr>
+  <tr><td><span class="fr">Nom</span></td><td>اسم المنتج.</td></tr>
+  <tr><td><span class="fr">Catégorie</span></td><td>الفئة (أدوية، محاليل، مستلزمات…).</td></tr>
+  <tr><td><span class="fr">Forme et dosage</span></td><td>الشكل والتركيز، مثل <span class="fr">«1 g, poudre pour injection»</span>.</td></tr>
+  <tr><td><span class="fr">Unité de base</span></td><td>الوحدة التي يُحسب بها المخزون: <span class="fr">flacon</span>، <span class="fr">ampoule</span>، <span class="fr">poche</span>، <span class="fr">pièce</span>، <span class="fr">sachet</span>…</td></tr>
+  <tr><td><span class="fr">Unités par boîte</span></td><td>عدد وحدات الأساس في العلبة الواحدة.</td></tr>
+  <tr><td><span class="fr">Seuil minimum</span></td><td>عندما يقل المخزون المركزي عن هذا العدد تظهر علامة <span class="badge">Sous le seuil</span>.</td></tr>
+  <tr><td><span class="fr">Prix d'achat</span></td><td>سعر مرجعي لوحدة الأساس، يُقترح عند الاستلام. كل لوت يحتفظ بسعر استلامه الحقيقي.</td></tr>
+  <tr><td><span class="fr">Prix d'usage</span></td><td>سعر الاستعمال أو البيع لوحدة الأساس.</td></tr>
+</table>
+
+<h3><span class="num">7.2</span>بطاقة المنتج وأكواد المصنع</h3>
+<figure><img src="imgc/51-produit-fiche.png" alt=""><figcaption>الشكل 22: بطاقة منتج وأكواد المصنع المربوطة به</figcaption></figure>
+<ul>
+  <li><b>ربط كود جديد</b>: امسح كود العلبة في خانة المسح أسفل <span class="fr">«Codes-barres fabricant»</span>. يمكن ربط عدة أكواد بالمنتج نفسه، مثلاً عندما يختلف الكود من مورد لآخر.</li>
+  <li><span class="fr">«Retirer»</span>: إزالة كود رُبط خطأً.</li>
+  <li><span class="fr">«Modifier»</span>: تعديل البطاقة. يمكنك منها أيضاً تعطيل المنتج، فلا يُقترح بعدها في الاستلام، لكن تاريخه وحركاته تبقى.</li>
+  <li><span class="fr">«Voir le stock»</span>: لوتات المنتج وكمياته.</li>
+</ul>
+<div class="encadre attention">
+  <span class="titre">تنبيه</span>
+  <p>الكود الواحد لا يُربط إلا بمنتج واحد. إذا ظهرت الرسالة <span class="fr long">«Ce code-barres est déjà rattaché à un autre produit.»</span> فابحث عن المنتج المرتبط به، وأزل الكود من البطاقة الخاطئة.</p>
+</div>
+
+<!-- ============ 8 ============ -->
+<h2><span class="num">8</span>الموردون<span class="marqueur">@@08@@</span></h2>
+<p>الصيدلي وحده يضيف الموردين ويعدّلهم. المحضّر يرى القائمة فقط.</p>
+<figure><img src="imgc/60-fournisseurs.png" alt=""><figcaption>الشكل 23: قائمة الموردين</figcaption></figure>
+<p>اضغط <span class="fr">«Nouveau fournisseur»</span> واملأ: الاسم <span class="fr">Nom</span>، الهاتف <span class="fr">Téléphone</span>، السجل التجاري <span class="fr">Registre du commerce</span>، العنوان <span class="fr">Adresse</span>، وملاحظات <span class="fr">Notes</span> مثل أيام التسليم أو اسم المسؤول عن الحساب.</p>
+<figure class="etroit"><img src="imgc/61-fournisseur-nouveau.png" alt=""><figcaption>الشكل 24: مورد جديد</figcaption></figure>
+<p>المورد غير النشط (خانة <span class="fr">«Fournisseur actif»</span> غير مؤشرة) لا يظهر في قائمة الاستلام، لكن استلاماته السابقة تبقى.</p>
+
+<!-- ============ 9 ============ -->
+<h2><span class="num">9</span>الإعدادات: المصالح، الفئات، المستخدمون<span class="marqueur">@@09@@</span></h2>
+<p>قسم <span class="fr">Paramètres</span> يظهر للمسؤول فقط.</p>
+
+<h3><span class="num">9.1</span>المصالح والبلوكات</h3>
+<figure><img src="imgc/70-services.png" alt=""><figcaption>الشكل 25: المصالح وبلوكاتها</figcaption></figure>
+<ol class="etapes">
+  <li><span class="fr">«Ajouter un service»</span>: أضف المصلحة، مثل <span class="fr">Chirurgie</span>.</li>
+  <li><span class="fr">«Ajouter un bloc»</span> داخل المصلحة: أضف البلوك أو الوحدة، مثل <span class="fr">Bloc 1</span>. تُنشأ له صيدلية فرعية تلقائياً.</li>
+  <li><span class="fr">«Modifier»</span>: لتغيير الاسم أو تعطيل مصلحة أو بلوك. تعطيل المصلحة يعطّل صيدلياتها الفرعية أيضاً.</li>
+</ol>
+
+<h3><span class="num">9.2</span>فئات المنتجات</h3>
+<p>الفئات (أدوية، محاليل، مطهرات، مستلزمات طبية، خيوط الجراحة…) تُستعمل لتصفية المنتجات والمخزون، وفي الإحصائيات لاحقاً.</p>
+<figure><img src="imgc/71-categories.png" alt=""><figcaption>الشكل 26: الفئات</figcaption></figure>
+
+<h3><span class="num">9.3</span>المستخدمون</h3>
+<figure><img src="imgc/72-utilisateurs.png" alt=""><figcaption>الشكل 27: حسابات المستخدمين</figcaption></figure>
+<p>اضغط <span class="fr">«Créer le compte»</span>:</p>
+<div class="deux-colonnes">
+  <div>
+    <ul>
+      <li><span class="fr">Nom d'utilisateur</span>: من 3 إلى 50 حرفاً: أحرف لاتينية صغيرة، أرقام، نقطة، شرطة (مثل <code>k.benali</code>).</li>
+      <li><span class="fr">Nom complet</span>: الاسم الكامل كما يظهر في السجلات.</li>
+      <li><span class="fr">Rôle</span>: الدور (الفصل 1). يشرح البرنامج تحت الخانة ما يسمح به كل دور.</li>
+      <li><span class="fr">Mot de passe</span>: 8 أحرف على الأقل.</li>
+    </ul>
+  </div>
+  <figure><img src="imgc/73-nouveau-compte.png" alt=""><figcaption>الشكل 28: حساب جديد</figcaption></figure>
+</div>
+<ul>
+  <li><span class="fr">«Modifier»</span>: تغيير الاسم أو الدور، أو تعطيل الحساب (خانة <span class="fr">«Compte actif»</span>) عندما يغادر شخص المصحة. سجلاته تبقى.</li>
+  <li><span class="fr">«Changer le mot de passe»</span>: عندما ينسى أحدهم كلمة مروره.</li>
+  <li>لا يستطيع المسؤول تعطيل حسابه بنفسه أو تخفيض دوره، حتى لا يبقى البرنامج دون مسؤول.</li>
+</ul>
+<div class="encadre astuce">
+  <span class="titre">للعلم</span>
+  <p>المسؤول لا يقوم بعمل الصيدلية (الاستلام، المنتجات، الموردون). إذا كان الشخص نفسه مسؤولاً وصيدلياً، فلينشئ لنفسه حساب صيدلي ثانياً.</p>
+</div>
+
+<!-- ============ 10 ============ -->
+<h2><span class="num">10</span>ضبط قارئ الأكواد<span class="marqueur">@@10@@</span></h2>
+<p>يعمل القارئ كلوحة مفاتيح: يكتب الكود في الخانة المفتوحة ثم يضغط <span class="fr">Entrée</span>. يُضبط مرة واحدة بمسح أكواد الإعداد الموجودة في دليل القارئ.</p>
+<table>
+  <tr><th style="width:28%">الإعداد</th><th>القيمة المطلوبة</th></tr>
+  <tr><td>نوع القارئ</td><td>قارئ ثنائي الأبعاد (2D imager) لقراءة أكواد DataMatrix المربعة على الأدوية. القارئ الليزري لا يقرأ إلا الأكواد الخطية (EAN-13، Code 128، HIBC).</td></tr>
+  <tr><td>طريقة الاتصال</td><td>USB بوضع محاكاة لوحة المفاتيح <span class="fr">(USB HID Keyboard)</span>.</td></tr>
+  <tr><td>بعد كل كود</td><td>إرسال <span class="fr">Entrée</span> <span class="fr">(suffix CR / Enter)</span>.</td></tr>
+  <tr><td>لغة لوحة المفاتيح</td><td>نفس لغة Windows على الجهاز: الفرنسية AZERTY <span class="fr">(Keyboard: French)</span>. هذا أهم إعداد.</td></tr>
+  <tr><td>الفاصل GS1</td><td>إرسال الفاصل <span class="fr">GS (FNC1)</span> على شكل <span class="fr">Ctrl+]</span>.</td></tr>
+</table>
+<h3>التجربة</h3>
+<ol class="etapes">
+  <li>افتح <span class="fr">«Nouvelle réception»</span>.</li>
+  <li>امسح علبة دواء عليها كود DataMatrix.</li>
+  <li>يجب أن يظهر المنتج مع رقم اللوت وتاريخ الصلاحية مملوءين تلقائياً.</li>
+</ol>
+<p>إذا ظهرت رسالة <span class="fr">«Code non reconnu»</span> بأحرف غريبة، فلغة لوحة المفاتيح في القارئ غير مضبوطة. وإذا قُرئ المنتج دون اللوت في كود يحمله، فالفاصل GS غير مضبوط.</p>
+<div class="encadre astuce">
+  <span class="titre">علب بكودين</span>
+  <p>بعض المستلزمات الطبية تحمل كودين HIBC: كود المنتج، وكود ثانٍ للوت والصلاحية. امسح كود المنتج أولاً ثم الكود الثاني. إذا ظهرت الرسالة <span class="fr long">«Ce code ne contient que le lot et la péremption…»</span> فقد مسحت الكود الثاني قبل الأول.</p>
+</div>
+
+<!-- ============ 11 ============ -->
+<h2><span class="num">11</span>مشاكل شائعة وحلولها<span class="marqueur">@@11@@</span></h2>
+<table>
+  <tr><th style="width:36%">ما تراه</th><th style="width:24%">السبب</th><th>الحل</th></tr>
+  <tr><td><span class="fr long">«Nom d'utilisateur ou mot de passe incorrect.»</span></td><td>خطأ في الكتابة.</td><td>تحقق من الأحرف الكبيرة والصغيرة. المسؤول يستطيع تعيين كلمة مرور جديدة.</td></tr>
+  <tr><td><span class="fr long">«Votre session a expiré.»</span></td><td>مرت 10 ساعات منذ الدخول.</td><td>ادخل من جديد. الاستلام الجاري محفوظ (4.7).</td></tr>
+  <tr><td><span class="fr long">«Votre rôle ne permet pas cette action.»</span> أو زر غير ظاهر</td><td>دورك لا يسمح بهذه العملية.</td><td>اطلب من الصيدلي أو المسؤول.</td></tr>
+  <tr><td><span class="fr">«Code non reconnu»</span></td><td>مسح ناقص، أو قارئ غير مضبوط.</td><td>أعد المسح. إن تكرر بأحرف غريبة راجع الفصل 10.</td></tr>
+  <tr><td>نافذة <span class="fr">«Code-barres inconnu»</span></td><td>كود لم يُربط بأي منتج.</td><td>اربطه بالمنتج مرة واحدة (4.3).</td></tr>
+  <tr><td><span class="fr long">«Ce code-barres est déjà rattaché à un autre produit.»</span></td><td>الكود مربوط بمنتج آخر.</td><td>تحقق من المنتج الصحيح، وأزل الكود من البطاقة الخاطئة (7.2).</td></tr>
+  <tr><td><span class="fr long">«Ce lot est déjà enregistré avec une autre date de péremption.»</span></td><td>نفس اللوت بتاريخ مختلف.</td><td>تحقق من التاريخ على العلبة. إن كان مختلفاً فعلاً فأبلغ الصيدلي.</td></tr>
+  <tr><td><span class="fr long">«La date de péremption est dépassée…»</span></td><td>المنتج منتهي الصلاحية.</td><td>لا يدخل المخزون. أبلغ الصيدلي لإرجاعه للمورد.</td></tr>
+  <tr><td><span class="fr long">«La date de réception ne peut pas être dans le futur.»</span></td><td>تاريخ الاستلام بعد اليوم.</td><td>صحّح التاريخ.</td></tr>
+  <tr><td>ملف الملصقات لم يُفتح</td><td>حاجب النوافذ المنبثقة.</td><td>الملف في مجلد التنزيلات. اسمح بالنوافذ المنبثقة لعنوان البرنامج.</td></tr>
+  <tr><td>الملصقات بحجم خاطئ أو مزاحة</td><td>الطباعة بخيار «ملاءمة الصفحة».</td><td>اطبع بمقياس 100%، وتحقق من أن الصيغة المختارة توافق ورق الطابعة.</td></tr>
+</table>
+<p class="fin-document">لأي سؤال آخر: اتصل بالصيدلي المسؤول أو بمسؤول البرنامج في المصحة.</p>
+
+</body>
+</html>
