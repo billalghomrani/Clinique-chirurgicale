@@ -98,4 +98,45 @@ export const cloturerBon = (id: number) => apiFetch<BonDto>(`/api/bons-demande/$
 
 /** Bon imprimé au modèle de l'établissement ; un brouillon sort en aperçu. */
 export const ouvrirPdfBon = (id: number, numero: string) =>
-  ouvrirPdf(() => apiBlob(`/api/bons-demande/${id}/pdf`), `${numero}.pdf`)
+  ouvrirPdf(() => apiBlob(urlPdfBon(id)), `${numero}.pdf`)
+
+export type SourcePrix = 'RECEPTION' | 'TARIF' | 'INCONNU'
+export type SourceDelai = 'HISTORIQUE' | 'HABITUEL' | 'INCONNU'
+
+/** Prix d'une ligne du bon chez un fournisseur, dans le mode de la ligne (boîte ou unité). */
+export type PrixLigneDto = {
+  ligneId: number
+  produitId: number
+  prixUnitaire: number | null
+  source: SourcePrix
+  montant: number | null
+}
+
+export type FournisseurSuggereDto = {
+  fournisseurId: number
+  nom: string
+  lignesCouvertes: number
+  lignesSansPrix: number
+  totalEstime: number
+  delaiJours: number | null
+  sourceDelai: SourceDelai
+  derniereLivraison: string | null
+  moinsCher: boolean
+  plusRapide: boolean
+  partiel: boolean
+  lignes: PrixLigneDto[]
+}
+
+export type SuggestionDto = { nombreLignes: number; fournisseurs: FournisseurSuggereDto[] }
+
+export const CLE_SUGGESTION = (id: number) => ['bons', 'suggestion', id] as const
+
+/** Fournisseurs comparés pour ce bon : couverture, total estimé, délai, dernière livraison. */
+export const useSuggestion = (id: number, actif = true) =>
+  useQuery({
+    queryKey: CLE_SUGGESTION(id),
+    queryFn: () => apiFetch<SuggestionDto>(`/api/bons-demande/${id}/suggestion`),
+    enabled: actif,
+  })
+
+export const urlPdfBon = (id: number) => `/api/bons-demande/${id}/pdf`

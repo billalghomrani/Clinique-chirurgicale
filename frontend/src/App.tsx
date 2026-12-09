@@ -8,6 +8,7 @@ import './components/components.css'
 import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
 import BonPage from './features/achats/BonPage'
+import ChoixFournisseurPage from './features/achats/ChoixFournisseurPage'
 import BonEditeur from './features/achats/BonEditeur'
 import BonsPage from './features/achats/BonsPage'
 import FournisseurDetailPage from './features/fournisseurs/FournisseurDetailPage'
@@ -44,6 +45,7 @@ export default function App() {
                 <Route path="achats" element={<BonsPage />} />
                 <Route path="achats/nouveau" element={<BonEditeur />} />
                 <Route path="achats/:id" element={<BonPage />} />
+                <Route path="achats/:id/fournisseur" element={<ChoixFournisseurPage />} />
                 <Route path="receptions" element={<ReceptionsPage />} />
                 <Route path="receptions/nouvelle" element={<NouvelleReceptionPage />} />
                 <Route path="receptions/:id" element={<ReceptionDetailPage />} />
