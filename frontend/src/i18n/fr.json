@@ -592,6 +592,49 @@
       "aTraiter": "Écart à traiter"
     }
   },
+  "preparation": {
+    "titre": "Préparation de {{numero}}",
+    "pour": "Pour {{pharmacie}}",
+    "intro": "Scannez chaque boîte mise dans le colis. Le lot est lu sur le code ; un code sans lot prend le lot le plus proche de la péremption.",
+    "scanPlaceholder": "Scannez une boîte, ou saisissez son code puis Entrée",
+    "plusAPreparer": "Cette demande n'est plus à préparer.",
+    "voirDemande": "Voir la demande {{numero}}",
+    "accorde": "Accordé",
+    "prepare": "Préparé",
+    "etat": "État",
+    "etats": {
+      "complet": "Complet",
+      "partiel": "Partiel",
+      "aPreparer": "À préparer"
+    },
+    "lotDe": "Lot, {{produit}}",
+    "optionLot": "{{lot}}, périme le {{date}}, disponible : {{reste}}",
+    "peremption": "Péremption",
+    "quantiteLot": "Quantité du lot {{lot}}, {{produit}}",
+    "entre": "Entre 1 et {{max}}.",
+    "retirerLot": "Retirer le lot {{lot}}, {{produit}}",
+    "ajoute": "Ajouté : {{quantite}} de {{produit}}, lot {{lot}}.",
+    "horsFefo": "Ce lot n'est pas le plus proche de la péremption (FEFO).",
+    "erreurs": {
+      "HORS_DEMANDE": "{{produit}} n'est pas à envoyer pour cette demande.",
+      "ACCORDE_ATTEINT": "{{produit}} : la quantité accordée est déjà préparée.",
+      "LOT_INDISPONIBLE": "Ce lot n'est pas disponible à la pharmacie centrale : prenez un autre lot de {{produit}}.",
+      "LOT_EPUISE": "Tout le stock de ce lot est déjà préparé : prenez un autre lot de {{produit}}."
+    },
+    "scan": {
+      "inconnu": "Aucun produit ne porte le code « {{valeur}} ».",
+      "secondaire": "Ce code ne contient que le lot et la péremption : scannez le code produit de la boîte."
+    },
+    "confirmer": "Confirmer l'envoi",
+    "incompletTitre": "Envoyer une préparation incomplète ?",
+    "incompletIntro": "Ces produits n'atteignent pas la quantité accordée :",
+    "ligneIncomplete": "{{produit}} : accordé {{accorde}}, préparé {{prepare}}",
+    "reste": "Le reste ne sera pas envoyé.",
+    "envoyerQuandMeme": "Envoyer quand même",
+    "envoiConfirme": "Envoi confirmé",
+    "envoiConfirmeTexte": "La demande {{numero}} part vers {{pharmacie}}. Imprimez le bon de transfert et joignez-le au colis.",
+    "imprimer": "Imprimer le bon de transfert"
+  },
   "receptions": {
     "titre": "Réceptions",
     "intro": "Livraisons reçues à la pharmacie centrale.",

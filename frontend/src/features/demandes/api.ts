@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiBlob, apiFetch, type PageResponse } from '../../api/client'
 import { ouvrirPdf } from '../../api/pdf'
 import { useAuth } from '../../auth/AuthContext'
+import type { LotCentral } from './preparation'
 
 export type StatutDemande =
   | 'BROUILLON'
@@ -171,3 +172,16 @@ export const validerDemande = (id: number, req: { lignes: AccordReq[] }) =>
   apiFetch<DemandeDto>(`/api/demandes/${id}/valider`, { method: 'POST', json: req })
 export const refuserDemande = (id: number, motif: string) =>
   apiFetch<DemandeDto>(`/api/demandes/${id}/refuser`, { method: 'POST', json: { motif } })
+
+/** Lots de la pharmacie centrale pour les produits de la demande, du plus proche de la péremption au plus lointain. */
+export const useLotsCentraux = (demandeId: number) =>
+  useQuery({
+    queryKey: ['demandes', demandeId, 'lots-centraux'] as const,
+    queryFn: () => apiFetch<LotCentral[]>(`/api/demandes/${demandeId}/lots-centraux`),
+  })
+
+export type ExpeditionReq = { lignes: { ligneDemandeId: number; lotId: number; quantite: number }[] }
+
+/** Confirme l'envoi : les lots préparés quittent la pharmacie centrale. */
+export const expedierDemande = (id: number, req: ExpeditionReq) =>
+  apiFetch<DemandeDto>(`/api/demandes/${id}/expedier`, { method: 'POST', json: req })
