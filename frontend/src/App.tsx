@@ -10,6 +10,9 @@ import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
 import MaPharmaciePage from './features/ma-pharmacie/MaPharmaciePage'
 import MesMouvementsPage from './features/ma-pharmacie/MesMouvementsPage'
+import DemandeEditeur from './features/demandes/DemandeEditeur'
+import DemandeSatellitePage from './features/demandes/DemandeSatellitePage'
+import MesDemandesPage from './features/demandes/MesDemandesPage'
 import BonPage from './features/achats/BonPage'
 import ChoixFournisseurPage from './features/achats/ChoixFournisseurPage'
 import BonEditeur from './features/achats/BonEditeur'
@@ -66,6 +69,9 @@ export default function App() {
                 <Route element={<RequireRole roles={['SATELLITE']} redirection="/" />}>
                   <Route path="ma-pharmacie" element={<MaPharmaciePage />} />
                   <Route path="ma-pharmacie/mouvements" element={<MesMouvementsPage />} />
+                  <Route path="demandes" element={<MesDemandesPage />} />
+                  <Route path="demandes/nouvelle" element={<DemandeEditeur />} />
+                  <Route path="demandes/:id" element={<DemandeSatellitePage />} />
                 </Route>
                 <Route path="*" element={<PageIntrouvable />} />
               </Route>

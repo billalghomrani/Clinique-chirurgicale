@@ -1,14 +1,120 @@
-import { useQuery } from '@tanstack/react-query'
-import { apiFetch } from '../../api/client'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { apiBlob, apiFetch, type PageResponse } from '../../api/client'
+import { ouvrirPdf } from '../../api/pdf'
 import { useAuth } from '../../auth/AuthContext'
+
+export type StatutDemande =
+  | 'BROUILLON'
+  | 'ENVOYEE'
+  | 'VALIDEE'
+  | 'EXPEDIEE'
+  | 'RECUE'
+  | 'RECUE_ECART'
+  | 'CLOTUREE'
+  | 'REFUSEE'
+  | 'ANNULEE'
+export type MotifAccord = 'STOCK_INSUFFISANT' | 'RUPTURE' | 'AUTRE'
+export type MotifReception = 'MANQUANT' | 'ENDOMMAGE' | 'AUTRE'
+export type TraitementEcart = 'RETOUR_CENTRAL' | 'PERTE'
+
+/** {@code quantiteEnvoyee} : somme des lots envoyés ; {@code stockCentral} : quantité actuelle à la centrale. */
+export type LigneDemandeDto = {
+  id: number
+  produitId: number
+  produitCode: string
+  produitNom: string
+  formeDosage: string | null
+  uniteBase: string
+  unitesParBoite: number
+  quantiteDemandee: number
+  quantiteAccordee: number | null
+  motif: MotifAccord | null
+  motifTexte: string | null
+  quantiteEnvoyee: number
+  stockCentral: number
+}
+
+/** Un lot envoyé ; {@code codeLot} est le code imprimé sur le bon de transfert et scanné à la réception. */
+export type LigneEnvoiDto = {
+  id: number
+  ligneDemandeId: number
+  produitId: number
+  produitNom: string
+  uniteBase: string
+  unitesParBoite: number
+  lotId: number
+  numeroLot: string
+  datePeremption: string
+  codeLot: string
+  quantiteEnvoyee: number
+  quantiteRecue: number | null
+  motif: MotifReception | null
+  motifTexte: string | null
+  traitement: TraitementEcart | null
+  traitementMotif: string | null
+  traitePar: string | null
+  traiteLe: string | null
+}
+
+export type DemandeDto = {
+  id: number
+  numero: string
+  emplacementId: number
+  emplacementNom: string
+  statut: StatutDemande
+  urgent: boolean
+  note: string | null
+  motifRefus: string | null
+  creePar: string
+  creeLe: string
+  envoyeeLe: string | null
+  valideePar: string | null
+  valideeLe: string | null
+  expedieePar: string | null
+  expedieeLe: string | null
+  recuePar: string | null
+  recueLe: string | null
+  clotureeLe: string | null
+  lignes: LigneDemandeDto[]
+  envois: LigneEnvoiDto[]
+}
+
+export type DemandeResumeDto = {
+  id: number
+  numero: string
+  emplacementNom: string
+  statut: StatutDemande
+  urgent: boolean
+  creeLe: string
+  envoyeeLe: string | null
+  expedieeLe: string | null
+  nombreLignes: number
+}
+
+export type ProduitDemandableDto = {
+  produitId: number
+  code: string
+  nom: string
+  formeDosage: string | null
+  uniteBase: string
+  unitesParBoite: number
+  quantiteCentrale: number
+}
+
+export type DemandeReq = { urgent: boolean; note: string | null; lignes: { produitId: number; quantite: number }[] }
 
 /** Nombres affichés en pastille dans le menu, selon le rôle de la personne connectée. */
 export type CompteursDto = { aTraiter: number; aReceptionner: number; ecarts: number }
+
+export type DemandesParams = { aTraiter?: boolean; statuts?: StatutDemande[]; emplacementId?: number; page?: number; size?: number }
 
 /** Toute mutation d'une demande invalide CLES_DEMANDES.tout, ce qui rafraîchit aussi les compteurs. */
 export const CLES_DEMANDES = {
   tout: ['demandes'] as const,
   compteurs: ['demandes', 'compteurs'] as const,
+  liste: (p: DemandesParams) => ['demandes', 'liste', p] as const,
+  detail: (id: number) => ['demandes', id] as const,
+  produits: (q: string) => ['demandes', 'produits', q] as const,
 }
 
 export function useCompteurs() {
@@ -20,3 +126,40 @@ export function useCompteurs() {
     enabled: me !== null,
   })
 }
+
+function requeteListe(p: DemandesParams): string {
+  const s = new URLSearchParams()
+  if (p.aTraiter) s.set('aTraiter', 'true')
+  for (const statut of p.statuts ?? []) s.append('statut', statut)
+  if (p.emplacementId !== undefined) s.set('emplacementId', String(p.emplacementId))
+  s.set('page', String(p.page ?? 0))
+  s.set('size', String(p.size ?? 20))
+  return s.toString()
+}
+
+export const useDemandes = (p: DemandesParams) =>
+  useQuery({
+    queryKey: CLES_DEMANDES.liste(p),
+    queryFn: () => apiFetch<PageResponse<DemandeResumeDto>>(`/api/demandes?${requeteListe(p)}`),
+    placeholderData: keepPreviousData,
+  })
+
+export const useDemande = (id: number) =>
+  useQuery({ queryKey: CLES_DEMANDES.detail(id), queryFn: () => apiFetch<DemandeDto>(`/api/demandes/${id}`) })
+
+export const useProduitsDemandables = (q: string) =>
+  useQuery({
+    queryKey: CLES_DEMANDES.produits(q.trim()),
+    queryFn: () => apiFetch<ProduitDemandableDto[]>(`/api/demandes/produits?q=${encodeURIComponent(q.trim())}`),
+    enabled: q.trim().length >= 2,
+  })
+
+export const creerDemande = (req: DemandeReq) => apiFetch<DemandeDto>('/api/demandes', { method: 'POST', json: req })
+export const modifierDemande = (id: number, req: DemandeReq) =>
+  apiFetch<DemandeDto>(`/api/demandes/${id}`, { method: 'PUT', json: req })
+export const envoyerDemande = (id: number) => apiFetch<DemandeDto>(`/api/demandes/${id}/envoyer`, { method: 'POST' })
+export const annulerDemande = (id: number) => apiFetch<DemandeDto>(`/api/demandes/${id}/annuler`, { method: 'POST' })
+
+/** Bon de transfert A4 (une fois l'envoi confirmé), ouvert dans un onglet pour l'imprimer. */
+export const ouvrirBonTransfert = (d: Pick<DemandeDto, 'id' | 'numero'>) =>
+  ouvrirPdf(() => apiBlob(`/api/demandes/${d.id}/bon-transfert`), `bon-transfert-${d.numero}.pdf`)
