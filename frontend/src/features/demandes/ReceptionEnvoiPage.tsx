@@ -9,6 +9,7 @@ import Button from '../../components/Button'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import Icone from '../../components/Icone'
 import ScanInput from '../../components/ScanInput'
+import { insererGS } from '../../components/separateurGS'
 import { useToast } from '../../components/Toast'
 import { useErrorMessage } from '../../components/useErrorMessage'
 import { formatDateHeure, formatNombre } from '../../format'
@@ -330,14 +331,20 @@ function ChampRecu({
   }
 
   function touche(e: KeyboardEvent<HTMLInputElement>) {
+    // Le lecteur peut écrire ici : ses séparateurs GS1 sont gardés comme dans le champ de lecture.
+    if (insererGS(e)) {
+      setTexte(e.currentTarget.value)
+      return
+    }
     if (e.key !== 'Enter') return
     e.preventDefault()
     if (valide) {
       valider()
       champScan.current?.focus()
     } else if (brut.length >= 4) {
-      // Le lecteur a écrit ici : on garde le nombre d'avant et on traite la lecture comme un scan.
+      // Lecture faite ici : on garde le nombre d'avant, on rend la main au champ de lecture et on traite le scan.
       setTexte(String(valeur))
+      champScan.current?.focus()
       onScan(brut)
     }
   }

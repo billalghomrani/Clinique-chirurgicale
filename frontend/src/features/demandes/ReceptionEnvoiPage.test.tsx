@@ -128,6 +128,34 @@ describe('ReceptionEnvoiPage', () => {
     expect(screen.getByLabelText('Lecture de code-barres')).toHaveFocus()
   })
 
+  it("garde le séparateur GS1 d'une lecture tapée dans le champ reçu", async () => {
+    const fetchMock = serveur(demande())
+    afficher()
+    const user = userEvent.setup()
+    await screen.findByLabelText(RECU)
+    await scanner(user)
+    const recu = screen.getByLabelText(RECU)
+    await waitFor(() => expect(recu).toHaveFocus())
+    await user.keyboard('010376012345001010SR2201')
+    await user.keyboard('{Control>}]{/Control}')
+    await user.keyboard('17280331{Enter}')
+    await waitFor(() => expect(recu).toHaveValue('200'))
+    const lus = appels(fetchMock, 'GET', '/api/codes/decoder').map(([url]) => new URL(String(url), 'http://localhost').searchParams.get('valeur'))
+    expect(lus.at(-1)).toBe('010376012345001010SR220117280331')
+  })
+
+  it('rend la main au champ de lecture après une lecture tapée dans le champ reçu', async () => {
+    serveur(demande(), { type: 'INVALIDE', valeurBrute: 'XYZ123', cleProduit: null, produit: null, numeroLot: null, datePeremption: null, numeroSerie: null, lotId: null, complet: false })
+    afficher()
+    const user = userEvent.setup()
+    const recu = await screen.findByLabelText(RECU)
+    await user.clear(recu)
+    await user.keyboard('XYZ123{Enter}')
+    expect(await screen.findByText(/XYZ123/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Lecture de code-barres')).toHaveFocus()
+    expect(recu).toHaveValue('0')
+  })
+
   it('reprend la réception gardée sur ce poste', async () => {
     localStorage.setItem(CLE, JSON.stringify({ 21: 150 }))
     serveur(demande())

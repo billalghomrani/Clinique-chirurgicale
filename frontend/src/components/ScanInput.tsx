@@ -1,9 +1,7 @@
 import { useImperativeHandle, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import Icone from './Icone'
-
-/** Séparateur de groupe GS1 (FNC1) que les lecteurs envoient en Ctrl+]. */
-export const GS = '\u001D'
+import { insererGS } from './separateurGS'
 
 type Props = {
   onScan: (valeur: string) => void
@@ -27,9 +25,7 @@ export default function ScanInput({ onScan, placeholder, garderFocus = false, di
 
   function touche(e: KeyboardEvent<HTMLInputElement>) {
     const input = e.currentTarget
-    if (e.ctrlKey && (e.key === ']' || e.code === 'BracketRight' || e.key === GS)) {
-      e.preventDefault()
-      input.setRangeText(GS, input.selectionStart ?? input.value.length, input.selectionEnd ?? input.value.length, 'end')
+    if (insererGS(e)) {
       setValeur(input.value)
       return
     }
