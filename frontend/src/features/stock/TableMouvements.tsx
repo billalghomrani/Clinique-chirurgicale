@@ -4,10 +4,13 @@ import { formatDateHeure, formatNombre } from '../../format'
 import type { MouvementDto } from './api'
 import { EtiquetteLot } from './affichage'
 
-type Props = { mouvements: MouvementDto[]; sansProduit?: boolean }
+type Props = { mouvements: MouvementDto[]; sansProduit?: boolean; satellite?: boolean }
 
-/** Tableau des mouvements ; sansProduit quand l'écran est déjà celui d'un produit. */
-export default function TableMouvements({ mouvements, sansProduit }: Props) {
+/**
+ * Tableau des mouvements ; sansProduit quand l'écran est déjà celui d'un produit ;
+ * satellite pour une pharmacie satellite (pas de fiche produit centrale, demandes sous /demandes).
+ */
+export default function TableMouvements({ mouvements, sansProduit, satellite }: Props) {
   const { t } = useTranslation()
   if (mouvements.length === 0) return <p className="muet">{t('mouvements.vide')}</p>
   return (
@@ -34,9 +37,7 @@ export default function TableMouvements({ mouvements, sansProduit }: Props) {
               <td className="nowrap">{formatDateHeure(m.date)}</td>
               <td>{t(`mouvements.types.${m.type}`)}</td>
               {!sansProduit && (
-                <td>
-                  <Link to={`/stock/produits/${m.produitId}`}>{m.produitNom}</Link>
-                </td>
+                <td>{satellite ? m.produitNom : <Link to={`/stock/produits/${m.produitId}`}>{m.produitNom}</Link>}</td>
               )}
               <td>
                 <EtiquetteLot numero={m.numeroLot} />
@@ -52,6 +53,11 @@ export default function TableMouvements({ mouvements, sansProduit }: Props) {
               <td className="nowrap">
                 {m.documentType === 'RECEPTION' && m.documentId != null && (
                   <Link to={`/receptions/${m.documentId}`}>{t('mouvements.voirReception')}</Link>
+                )}
+                {m.documentType === 'DEMANDE' && m.documentId != null && (
+                  <Link to={satellite ? `/demandes/${m.documentId}` : `/demandes-pharmacies/${m.documentId}`}>
+                    {t('mouvements.voirDemande')}
+                  </Link>
                 )}
               </td>
             </tr>

@@ -7,6 +7,8 @@ export type StockProduitDto = {
   nom: string
   uniteBase: string
   quantiteCentrale: number
+  /** Expédié par la centrale, pas encore réceptionné par la pharmacie destinataire. */
+  quantiteTransit: number
   quantiteTotale: number
   valeurCentrale: number
   prochainePeremption: string | null
@@ -20,7 +22,7 @@ export type StockLotDto = {
   datePeremption: string
   emplacementId: number
   emplacementNom: string
-  emplacementType: 'CENTRAL' | 'SATELLITE'
+  emplacementType: 'CENTRAL' | 'TRANSIT' | 'SATELLITE'
   quantite: number
   prixAchatUnitaire: number
 }
@@ -33,6 +35,9 @@ export type MouvementType =
   | 'RETOUR_FOURNISSEUR'
   | 'AJUSTEMENT_INVENTAIRE'
   | 'DESTRUCTION'
+  | 'RECEPTION_ENVOI'
+  | 'RETOUR_TRANSIT'
+  | 'PERTE_TRANSIT'
 
 export type MouvementDto = {
   id: number

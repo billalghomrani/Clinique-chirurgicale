@@ -130,6 +130,12 @@ export default function StockPage() {
                   </span>
                 ),
               },
+              {
+                cle: 'transit',
+                titre: t('stock.transit'),
+                alignement: 'end',
+                rendu: (s) => (s.quantiteTransit > 0 ? formatNombre(s.quantiteTransit) : <span className="muet">0</span>),
+              },
               { cle: 'seuil', titre: t('produits.seuilMin'), alignement: 'end', rendu: (s) => formatNombre(s.seuilMin) },
               { cle: 'total', titre: t('stock.total'), alignement: 'end', rendu: (s) => formatNombre(s.quantiteTotale) },
               { cle: 'valeur', titre: t('stock.valeur'), alignement: 'end', rendu: (s) => formatMontant(s.valeurCentrale) },

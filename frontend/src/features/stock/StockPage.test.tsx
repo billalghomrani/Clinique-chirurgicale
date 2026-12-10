@@ -11,6 +11,7 @@ const GANTS = {
   nom: 'Gants chirurgicaux stériles T7,5',
   uniteBase: 'paire',
   quantiteCentrale: 120,
+  quantiteTransit: 30,
   quantiteTotale: 180,
   valeurCentrale: 5760,
   prochainePeremption: '2029-01-31',
@@ -23,6 +24,7 @@ const CEFAZOLINE = {
   nom: 'Céfazoline',
   uniteBase: 'flacon',
   quantiteCentrale: 500,
+  quantiteTransit: 0,
   quantiteTotale: 500,
   valeurCentrale: 92500,
   prochainePeremption: '2029-12-31',
@@ -62,5 +64,20 @@ describe('StockPage', () => {
     await vi.waitFor(() => expect(screen.queryByText(CEFAZOLINE.nom)).not.toBeInTheDocument())
     const urls = fetchMock.mock.calls.map(([u]) => new URL(String(u), 'http://localhost'))
     expect(urls.some((u) => u.pathname === '/api/stock' && u.searchParams.get('sousSeuil') === 'true')).toBe(true)
+  })
+
+  it('montre la quantité en transit entre la centrale et le total', async () => {
+    mockFetch({
+      'GET /api/categories': () => json(200, []),
+      'GET /api/stock': () => json(200, page([GANTS])),
+    })
+    rendre(<StockPage />)
+
+    const ligne = (await screen.findByText(GANTS.nom)).closest('tr')!
+    const titres = screen.getAllByRole('columnheader').map((th) => th.textContent)
+    const transit = titres.indexOf('En transit')
+    expect(transit).toBe(titres.indexOf('Pharmacie centrale') + 1)
+    expect(titres.indexOf('Total')).toBeGreaterThan(transit)
+    expect(within(ligne).getAllByRole('cell')[transit]).toHaveTextContent('30')
   })
 })

@@ -8,6 +8,8 @@ import RequireRole, { Accueil } from './auth/RequireRole'
 import './components/components.css'
 import { ToastProvider } from './components/Toast'
 import AppLayout from './layout/AppLayout'
+import MaPharmaciePage from './features/ma-pharmacie/MaPharmaciePage'
+import MesMouvementsPage from './features/ma-pharmacie/MesMouvementsPage'
 import BonPage from './features/achats/BonPage'
 import ChoixFournisseurPage from './features/achats/ChoixFournisseurPage'
 import BonEditeur from './features/achats/BonEditeur'
@@ -61,7 +63,10 @@ export default function App() {
                   <Route path="parametres/categories" element={<CategoriesPage />} />
                   <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
                 </Route>
-                <Route element={<RequireRole roles={['SATELLITE']} redirection="/" />} />
+                <Route element={<RequireRole roles={['SATELLITE']} redirection="/" />}>
+                  <Route path="ma-pharmacie" element={<MaPharmaciePage />} />
+                  <Route path="ma-pharmacie/mouvements" element={<MesMouvementsPage />} />
+                </Route>
                 <Route path="*" element={<PageIntrouvable />} />
               </Route>
             </Route>

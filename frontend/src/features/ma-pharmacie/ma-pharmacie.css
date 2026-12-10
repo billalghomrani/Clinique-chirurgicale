@@ -1,0 +1,67 @@
+/* Ma pharmacie : un bloc par produit, ses lots en dessous. */
+.mp-compte {
+  min-block-size: var(--control-height);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mp-produits {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mp-produit {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.mp-produit-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+}
+
+.mp-produit-entete h2 {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.mp-total {
+  margin-inline-start: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mêmes colonnes d'un produit à l'autre : les dates et quantités s'alignent sur toute la page. */
+.mp-lots {
+  table-layout: fixed;
+}
+
+.mp-lots th:nth-child(1) {
+  inline-size: 30%;
+}
+
+.mp-lots th:nth-child(2) {
+  inline-size: 40%;
+}
+
+.mp-lots th:first-child,
+.mp-lots td:first-child {
+  padding-inline-start: var(--space-4);
+}
+
+.mp-lots th:last-child,
+.mp-lots td:last-child {
+  padding-inline-end: var(--space-4);
+}
+
+.mp-lots tbody tr:last-child td {
+  border-block-end: none;
+}

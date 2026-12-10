@@ -388,6 +388,7 @@
     "sousSeuilUniquement": "Sous le seuil uniquement",
     "sousSeuil": "Sous le seuil",
     "centrale": "Pharmacie centrale",
+    "transit": "En transit",
     "total": "Total",
     "totalAide": "Toutes pharmacies",
     "valeur": "Valeur (centrale)",
@@ -419,11 +420,14 @@
     "types": {
       "STOCK_INITIAL": "Stock initial",
       "RECEPTION": "Réception",
-      "ENVOI": "Envoi à un service",
+      "ENVOI": "Expédition vers une pharmacie",
       "RETOUR_SERVICE": "Retour d'un service",
       "RETOUR_FOURNISSEUR": "Retour au fournisseur",
       "AJUSTEMENT_INVENTAIRE": "Ajustement d'inventaire",
-      "DESTRUCTION": "Destruction"
+      "DESTRUCTION": "Destruction",
+      "RECEPTION_ENVOI": "Réception par la pharmacie",
+      "RETOUR_TRANSIT": "Retour au stock central",
+      "PERTE_TRANSIT": "Perte en transit"
     },
     "produit": "Produit",
     "lot": "Lot",
@@ -434,10 +438,26 @@
     "utilisateur": "Par",
     "document": "Document",
     "voirReception": "Voir la réception",
+    "voirDemande": "Voir la demande",
     "filtreProduit": "Mouvements de « {{nom}} » seulement.",
     "toutVoir": "Voir tous les mouvements",
     "vide": "Aucun mouvement enregistré",
     "videTexte": "Chaque réception crée ici un mouvement par ligne."
+  },
+  "maPharmacie": {
+    "titre": "Ma pharmacie",
+    "rechercheAide": "Nom, code ou numéro de lot",
+    "nombreProduits_one": "{{count}} produit",
+    "nombreProduits_other": "{{count}} produits",
+    "aucunResultat": "Aucun produit ni lot ne correspond à « {{q}} ».",
+    "total": "Total : {{quantite}}",
+    "lotsDe": "Lots de {{nom}}",
+    "peremption": "Péremption",
+    "vide": "Aucun produit en stock",
+    "videTexte": "Les produits arrivent ici quand vous confirmez la réception d'un envoi.",
+    "mouvementsTitre": "Mouvements",
+    "mouvementsIntro": "Chaque entrée et sortie de votre pharmacie, dans l'ordre où elle a eu lieu.",
+    "mouvementsVideTexte": "Chaque envoi réceptionné crée ici un mouvement par lot."
   },
   "receptions": {
     "titre": "Réceptions",
