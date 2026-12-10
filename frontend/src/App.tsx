@@ -15,6 +15,7 @@ import DemandeSatellitePage from './features/demandes/DemandeSatellitePage'
 import MesDemandesPage from './features/demandes/MesDemandesPage'
 import DemandeCentralePage from './features/demandes/DemandeCentralePage'
 import PreparationPage from './features/demandes/PreparationPage'
+import EcartsPage from './features/demandes/EcartsPage'
 import ReceptionEnvoiPage from './features/demandes/ReceptionEnvoiPage'
 import AReceptionnerPage from './features/demandes/AReceptionnerPage'
 import DemandesPharmaciesPage from './features/demandes/DemandesPharmaciesPage'
@@ -69,6 +70,7 @@ export default function App() {
                   <Route path="demandes-pharmacies" element={<DemandesPharmaciesPage />} />
                   <Route path="demandes-pharmacies/:id" element={<DemandeCentralePage />} />
                   <Route path="demandes-pharmacies/:id/preparation" element={<PreparationPage />} />
+                  <Route path="ecarts" element={<EcartsPage />} />
                   <Route path="parametres/etablissement" element={<EtablissementPage />} />
                   <Route path="parametres/services" element={<ServicesPage />} />
                   <Route path="parametres/categories" element={<CategoriesPage />} />

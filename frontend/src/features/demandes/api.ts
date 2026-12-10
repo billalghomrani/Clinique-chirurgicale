@@ -193,3 +193,42 @@ export type ReceptionEnvoiReq = {
 /** Confirme la réception d'un envoi : chaque lot envoyé reçoit une quantité, avec un motif quand il en manque. */
 export const receptionnerDemande = (id: number, req: ReceptionEnvoiReq) =>
   apiFetch<DemandeDto>(`/api/demandes/${id}/receptionner`, { method: 'POST', json: req })
+
+/** Lot reçu en moins par une pharmacie, en attente de règlement par le pharmacien. */
+export type EcartDto = {
+  ligneEnvoiId: number
+  demandeId: number
+  demandeNumero: string
+  emplacementNom: string
+  produitNom: string
+  uniteBase: string
+  unitesParBoite: number
+  numeroLot: string
+  datePeremption: string
+  quantiteEnvoyee: number
+  quantiteRecue: number
+  ecart: number
+  motif: MotifReception | null
+  motifTexte: string | null
+  recueLe: string
+}
+
+/** Demande expédiée que la pharmacie n'a pas encore réceptionnée. */
+export type EnvoiEnTransitDto = {
+  demandeId: number
+  numero: string
+  emplacementNom: string
+  expedieeLe: string
+  joursDepuisEnvoi: number
+  nombreLignes: number
+}
+
+export const useEcarts = () =>
+  useQuery({ queryKey: ['demandes', 'ecarts'] as const, queryFn: () => apiFetch<EcartDto[]>('/api/ecarts') })
+
+export const useEnvoisEnTransit = () =>
+  useQuery({ queryKey: ['demandes', 'en-transit'] as const, queryFn: () => apiFetch<EnvoiEnTransitDto[]>('/api/envois-en-transit') })
+
+/** Règle un écart : la quantité manquante revient au stock central, ou sort comme perte (motif requis). */
+export const traiterEcart = (ligneEnvoiId: number, req: { traitement: TraitementEcart; motif: string | null }) =>
+  apiFetch<{ demandeId: number; statut: StatutDemande }>(`/api/ecarts/${ligneEnvoiId}/traiter`, { method: 'POST', json: req })

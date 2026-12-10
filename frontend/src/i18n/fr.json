@@ -669,6 +669,35 @@
     "confirmee": "Réception confirmée",
     "confirmeeEcart": "Réception confirmée avec écart"
   },
+  "ecarts": {
+    "titre": "Écarts",
+    "intro": "Lots reçus en moins par les pharmacies des blocs, à régler, et envois qu'elles n'ont pas encore réceptionnés.",
+    "aTraiter": "Écarts à traiter",
+    "demande": "Demande",
+    "recueLe": "Reçue le",
+    "actions": "Actions",
+    "retour": "Retour au stock central",
+    "perte": "Déclarer une perte",
+    "retourTitre": "Remettre l'écart dans le stock central ?",
+    "retourMessage": "Les {{quantite}} reviennent dans le stock central.",
+    "remettre": "Remettre au stock central",
+    "perteTitre": "Déclarer une perte",
+    "perteMessage": "{{quantite}} de {{produit}} (lot {{lot}}) sortent du stock comme perte.",
+    "motifPerte": "Motif de la perte",
+    "declarer": "Déclarer la perte",
+    "retourne": "Écart réglé : retour au stock central.",
+    "perteDeclaree": "Écart réglé : perte déclarée.",
+    "cloturee": "La demande {{numero}} est clôturée.",
+    "aucunEcart": "Aucun écart à traiter.",
+    "aucunEcartTexte": "Quand une pharmacie reçoit moins que l'envoi, l'écart apparaît ici avec son motif.",
+    "enTransit": "Envois non réceptionnés",
+    "depuis": "Depuis",
+    "aujourdhui": "Aujourd'hui",
+    "jours_one": "{{count}} jour",
+    "jours_other": "{{count}} jours",
+    "aucunEnvoi": "Aucun envoi en transit.",
+    "aucunEnvoiTexte": "Chaque envoi reste ici jusqu'à ce que la pharmacie du bloc confirme sa réception."
+  },
   "receptions": {
     "titre": "Réceptions",
     "intro": "Livraisons reçues à la pharmacie centrale.",
@@ -886,6 +915,8 @@
     "LIGNES_INCOMPLETES": "Chaque ligne doit recevoir une quantité, une seule fois. Rechargez la page.",
     "QUANTITE_ACCORDEE_INVALIDE": "La quantité accordée ne peut pas dépasser la quantité demandée.",
     "MOTIF_REQUIS": "Un motif est obligatoire : choisissez-le ou précisez-le.",
-    "RIEN_ACCORDE": "Rien n’est accordé : refusez plutôt la demande, avec un motif."
+    "RIEN_ACCORDE": "Rien n’est accordé : refusez plutôt la demande, avec un motif.",
+    "ECART_INEXISTANT": "Cet écart n'existe plus : la liste a été mise à jour.",
+    "ECART_DEJA_TRAITE": "Cet écart a déjà été traité : la liste a été mise à jour."
   }
 }
