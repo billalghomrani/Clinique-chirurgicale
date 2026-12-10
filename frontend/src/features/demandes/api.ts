@@ -163,3 +163,11 @@ export const annulerDemande = (id: number) => apiFetch<DemandeDto>(`/api/demande
 /** Bon de transfert A4 (une fois l'envoi confirmé), ouvert dans un onglet pour l'imprimer. */
 export const ouvrirBonTransfert = (d: Pick<DemandeDto, 'id' | 'numero'>) =>
   ouvrirPdf(() => apiBlob(`/api/demandes/${d.id}/bon-transfert`), `bon-transfert-${d.numero}.pdf`)
+
+/** Quantité accordée par ligne ; {@code motif} quand elle est inférieure à la demande ({@code motifTexte} pour AUTRE). */
+export type AccordReq = { ligneId: number; quantiteAccordee: number; motif: MotifAccord | null; motifTexte: string | null }
+
+export const validerDemande = (id: number, req: { lignes: AccordReq[] }) =>
+  apiFetch<DemandeDto>(`/api/demandes/${id}/valider`, { method: 'POST', json: req })
+export const refuserDemande = (id: number, motif: string) =>
+  apiFetch<DemandeDto>(`/api/demandes/${id}/refuser`, { method: 'POST', json: { motif } })

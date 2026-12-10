@@ -185,3 +185,27 @@
     padding-block-start: 0;
   }
 }
+
+/* Validation par le pharmacien */
+.demande-intro {
+  max-inline-size: 70ch;
+  margin-block: calc(-1 * var(--space-2)) var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.accord {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.accord select,
+.accord input:not(.champ-quantite) {
+  inline-size: 18rem;
+  max-inline-size: 100%;
+}
+
+.envoi-ecart strong {
+  color: var(--color-warning);
+}

@@ -13,6 +13,8 @@ import MesMouvementsPage from './features/ma-pharmacie/MesMouvementsPage'
 import DemandeEditeur from './features/demandes/DemandeEditeur'
 import DemandeSatellitePage from './features/demandes/DemandeSatellitePage'
 import MesDemandesPage from './features/demandes/MesDemandesPage'
+import DemandeCentralePage from './features/demandes/DemandeCentralePage'
+import DemandesPharmaciesPage from './features/demandes/DemandesPharmaciesPage'
 import BonPage from './features/achats/BonPage'
 import ChoixFournisseurPage from './features/achats/ChoixFournisseurPage'
 import BonEditeur from './features/achats/BonEditeur'
@@ -61,6 +63,8 @@ export default function App() {
                   <Route path="produits/:id" element={<ProduitDetailPage />} />
                   <Route path="fournisseurs" element={<FournisseursPage />} />
                   <Route path="fournisseurs/:id" element={<FournisseurDetailPage />} />
+                  <Route path="demandes-pharmacies" element={<DemandesPharmaciesPage />} />
+                  <Route path="demandes-pharmacies/:id" element={<DemandeCentralePage />} />
                   <Route path="parametres/etablissement" element={<EtablissementPage />} />
                   <Route path="parametres/services" element={<ServicesPage />} />
                   <Route path="parametres/categories" element={<CategoriesPage />} />

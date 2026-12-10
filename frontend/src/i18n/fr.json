@@ -546,6 +546,50 @@
       "envoyer": "Envoyer à la pharmacie centrale",
       "envoyee": "Demande {{numero}} envoyée à la pharmacie centrale.",
       "sansLigne": "Ajoutez au moins un produit."
+    },
+    "traitements": {
+      "RETOUR_CENTRAL": "Retourné au stock central",
+      "PERTE": "Déclaré perdu"
+    }
+  },
+  "demandesPharmacies": {
+    "titre": "Demandes des pharmacies",
+    "intro": "Demandes envoyées par les pharmacies des blocs : à valider, préparer et expédier.",
+    "affichage": "Demandes affichées",
+    "aTraiter": "À traiter",
+    "toutes": "Toutes",
+    "toutesPharmacies": "Toutes les pharmacies",
+    "envoyeeLe": "Envoyée le",
+    "videATraiter": "Aucune demande à traiter",
+    "videATraiterTexte": "Les demandes envoyées par les pharmacies des blocs apparaissent ici, les urgentes en premier.",
+    "vide": "Aucune demande",
+    "retourListe": "Retour aux demandes des pharmacies",
+    "refuser": "Refuser",
+    "refuserLaDemande": "Refuser la demande",
+    "refusTitre": "Refuser la demande {{numero}} ?",
+    "refusIntro": "{{pharmacie}} verra ce motif sur sa demande.",
+    "motifRefus": "Motif du refus",
+    "refusee": "Demande {{numero}} refusée.",
+    "refuseeTitre": "Demande refusée :",
+    "validee": "Demande {{numero}} validée : elle peut être préparée.",
+    "preparer": "Préparer",
+    "validation": {
+      "titre": "Quantités accordées",
+      "intro": "Accordez la quantité demandée ou moins. Le reste n’est pas servi plus tard : indiquez pourquoi.",
+      "quantiteAccordee": "Quantité accordée",
+      "stockInsuffisant": "Moins que la demande",
+      "quantiteInvalide": "Saisissez un nombre entier.",
+      "auPlus": "Au plus {{n}} : la quantité demandée.",
+      "motif": "Motif",
+      "choisirMotif": "Pourquoi moins ?",
+      "motifTexte": "Précisez le motif",
+      "motifTextePlaceholder": "Précisez le motif",
+      "valider": "Valider la demande"
+    },
+    "envois": {
+      "titre": "Lots envoyés",
+      "ecart": "Écart",
+      "aTraiter": "Écart à traiter"
     }
   },
   "receptions": {
@@ -760,6 +804,11 @@
     "DEMANDE_NON_MODIFIABLE": "Cette demande a déjà été envoyée : elle ne peut plus être modifiée.",
     "DEMANDE_NON_ANNULABLE": "Cette demande ne peut plus être annulée : la pharmacie centrale l’a déjà validée.",
     "DEMANDE_SANS_LIGNE": "La demande ne contient aucun produit.",
-    "PHARMACIE_INACTIVE": "Votre pharmacie est désactivée : prévenez l’administrateur."
+    "PHARMACIE_INACTIVE": "Votre pharmacie est désactivée : prévenez l’administrateur.",
+    "DEMANDE_STATUT_INVALIDE": "Cette demande a changé entre-temps (annulée, refusée ou déjà traitée). Elle vient d’être rechargée.",
+    "LIGNES_INCOMPLETES": "Chaque ligne doit recevoir une quantité, une seule fois. Rechargez la page.",
+    "QUANTITE_ACCORDEE_INVALIDE": "La quantité accordée ne peut pas dépasser la quantité demandée.",
+    "MOTIF_REQUIS": "Un motif est obligatoire : choisissez-le ou précisez-le.",
+    "RIEN_ACCORDE": "Rien n’est accordé : refusez plutôt la demande, avec un motif."
   }
 }
