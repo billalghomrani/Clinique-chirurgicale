@@ -238,20 +238,20 @@
   }
 }
 
-.preparation-quantite {
+.saisie-quantite {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-.preparation-quantite .champ-quantite {
+.saisie-quantite .champ-quantite {
   inline-size: 6rem;
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
-.preparation-quantite .sous-texte.erreur {
+.saisie-quantite .sous-texte.erreur {
   inline-size: 100%;
   margin: 0;
   color: var(--color-danger);
@@ -275,4 +275,20 @@
 .preparation-manquants {
   margin-block: var(--space-2) var(--space-3);
   padding-inline-start: var(--space-5);
+}
+
+/* Réception d'un envoi : la ligne du dernier lot scanné ressort */
+.table-reception-envoi tr.ligne-active td {
+  background: var(--color-info-soft);
+}
+
+.table-reception-envoi .sous-texte.code {
+  font-size: var(--text-sm);
+}
+
+.ecart-motif {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 14rem;
 }

@@ -185,3 +185,11 @@ export type ExpeditionReq = { lignes: { ligneDemandeId: number; lotId: number; q
 /** Confirme l'envoi : les lots préparés quittent la pharmacie centrale. */
 export const expedierDemande = (id: number, req: ExpeditionReq) =>
   apiFetch<DemandeDto>(`/api/demandes/${id}/expedier`, { method: 'POST', json: req })
+
+export type ReceptionEnvoiReq = {
+  lignes: { ligneEnvoiId: number; quantiteRecue: number; motif: MotifReception | null; motifTexte: string | null }[]
+}
+
+/** Confirme la réception d'un envoi : chaque lot envoyé reçoit une quantité, avec un motif quand il en manque. */
+export const receptionnerDemande = (id: number, req: ReceptionEnvoiReq) =>
+  apiFetch<DemandeDto>(`/api/demandes/${id}/receptionner`, { method: 'POST', json: req })

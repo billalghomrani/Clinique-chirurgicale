@@ -65,7 +65,9 @@
   },
   "scan": {
     "label": "Lecture de code-barres",
-    "placeholder": "Scannez un code-barres ou saisissez-le puis Entrée"
+    "placeholder": "Scannez un code-barres ou saisissez-le puis Entrée",
+    "inconnu": "Aucun produit ne porte le code « {{valeur}} ».",
+    "secondaire": "Ce code ne contient que le lot et la péremption : scannez le code produit de la boîte."
   },
   "pagination": {
     "label": "Pages",
@@ -621,10 +623,6 @@
       "LOT_INDISPONIBLE": "Ce lot n'est pas disponible à la pharmacie centrale : prenez un autre lot de {{produit}}.",
       "LOT_EPUISE": "Tout le stock de ce lot est déjà préparé : prenez un autre lot de {{produit}}."
     },
-    "scan": {
-      "inconnu": "Aucun produit ne porte le code « {{valeur}} ».",
-      "secondaire": "Ce code ne contient que le lot et la péremption : scannez le code produit de la boîte."
-    },
     "confirmer": "Confirmer l'envoi",
     "incompletTitre": "Envoyer une préparation incomplète ?",
     "incompletIntro": "Ces produits n'atteignent pas la quantité accordée :",
@@ -634,6 +632,42 @@
     "envoiConfirme": "Envoi confirmé",
     "envoiConfirmeTexte": "La demande {{numero}} part vers {{pharmacie}}. Imprimez le bon de transfert et joignez-le au colis.",
     "imprimer": "Imprimer le bon de transfert"
+  },
+  "aReceptionner": {
+    "titre": "À réceptionner",
+    "intro": "Envois de la pharmacie centrale : vérifiez chaque colis à son arrivée et confirmez ce que vous avez reçu.",
+    "expedieeLe": "Expédiée le",
+    "vide": "Aucun envoi en attente.",
+    "videTexte": "Les envois de la pharmacie centrale apparaissent ici dès leur expédition."
+  },
+  "receptionEnvoi": {
+    "titre": "Réception de {{numero}}",
+    "expediee": "Expédiée le {{date}} par {{nom}}",
+    "intro": "Scannez chaque boîte reçue. Pour des unités en vrac, scannez le code du lot sur le bon de transfert, puis tapez le nombre compté.",
+    "scanPlaceholder": "Scannez une boîte ou un code du bon de transfert, puis Entrée",
+    "retourListe": "Retour aux envois à réceptionner",
+    "dejaRecu": "Cet envoi a déjà été réceptionné.",
+    "voirDemande": "Voir la demande {{numero}}",
+    "recuDe": "Reçu, {{produit}}, lot {{lot}}",
+    "entre": "Entre 0 et {{max}}.",
+    "manque": "Manque {{quantite}}",
+    "ajoute": "Reçu : {{quantite}} de {{produit}}, lot {{lot}}.",
+    "erreurs": {
+      "LOT_HORS_ENVOI": "Ce lot ne fait pas partie de cet envoi",
+      "PRODUIT_HORS_ENVOI": "Ce produit ne fait pas partie de cet envoi",
+      "ENVOYE_ATTEINT": "La quantité envoyée est déjà atteinte pour ce lot"
+    },
+    "confirmer": "Confirmer la réception",
+    "conforme": "Tout est conforme. Confirmer la réception ?",
+    "ecartsTitre": "Réception avec écart",
+    "ecartsIntro": "Vous avez reçu moins que l'envoi pour ces lots. Indiquez pourquoi : la pharmacie centrale traitera chaque écart.",
+    "ecart": "Écart",
+    "motif": "Motif",
+    "choisirMotif": "Choisir le motif",
+    "precisez": "Précisez le motif",
+    "lotN": "lot {{lot}}",
+    "confirmee": "Réception confirmée",
+    "confirmeeEcart": "Réception confirmée avec écart"
   },
   "receptions": {
     "titre": "Réceptions",

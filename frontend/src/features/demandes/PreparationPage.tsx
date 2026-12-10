@@ -144,7 +144,7 @@ function Preparer({ demande: d, cle, onExpediee }: { demande: DemandeDto; cle: s
       }
       if (dec.type === 'INVALIDE') return setRetour({ erreur: t('reception.avertissements.CODE_INVALIDE', { valeur: afficherCode(valeur) }) })
       if (!dec.produit) {
-        const cleTexte = dec.type === 'HIBC_SECONDAIRE' ? 'preparation.scan.secondaire' : 'preparation.scan.inconnu'
+        const cleTexte = dec.type === 'HIBC_SECONDAIRE' ? 'scan.secondaire' : 'scan.inconnu'
         return setRetour({ erreur: t(cleTexte, { valeur: afficherCode(valeur) }) })
       }
       const produit = dec.produit.nom
@@ -421,7 +421,7 @@ function QuantiteLot({ valeur, max, unite, libelle, onChange }: { valeur: number
   const n = Number(texte)
   const valide = /^\d+$/.test(texte.trim()) && n >= 1 && n <= max
   return (
-    <span className="preparation-quantite">
+    <span className="saisie-quantite">
       <input
         className="champ champ-quantite"
         inputMode="numeric"

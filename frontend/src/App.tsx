@@ -15,6 +15,8 @@ import DemandeSatellitePage from './features/demandes/DemandeSatellitePage'
 import MesDemandesPage from './features/demandes/MesDemandesPage'
 import DemandeCentralePage from './features/demandes/DemandeCentralePage'
 import PreparationPage from './features/demandes/PreparationPage'
+import ReceptionEnvoiPage from './features/demandes/ReceptionEnvoiPage'
+import AReceptionnerPage from './features/demandes/AReceptionnerPage'
 import DemandesPharmaciesPage from './features/demandes/DemandesPharmaciesPage'
 import BonPage from './features/achats/BonPage'
 import ChoixFournisseurPage from './features/achats/ChoixFournisseurPage'
@@ -78,6 +80,8 @@ export default function App() {
                   <Route path="demandes" element={<MesDemandesPage />} />
                   <Route path="demandes/nouvelle" element={<DemandeEditeur />} />
                   <Route path="demandes/:id" element={<DemandeSatellitePage />} />
+                  <Route path="a-receptionner" element={<AReceptionnerPage />} />
+                  <Route path="a-receptionner/:id" element={<ReceptionEnvoiPage />} />
                 </Route>
                 <Route path="*" element={<PageIntrouvable />} />
               </Route>
