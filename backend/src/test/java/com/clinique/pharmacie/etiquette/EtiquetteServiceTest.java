@@ -71,7 +71,7 @@ class EtiquetteServiceTest {
             assertThat(doc.getNumberOfPages()).isEqualTo(5);
             PDRectangle page = doc.getPage(0).getMediaBox();
             assertThat(page.getWidth()).isCloseTo(141.73f, within(0.1f));
-            assertThat(page.getHeight()).isCloseTo(85.04f, within(0.1f));
+            assertThat(page.getHeight()).isCloseTo(113.39f, within(0.1f));
         }
     }
 

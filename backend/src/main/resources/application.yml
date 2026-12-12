@@ -26,7 +26,7 @@ app:
   etiquettes:
     thermique:
       largeur-mm: 50
-      hauteur-mm: 30
+      hauteur-mm: 40
     a4:
       colonnes: 3
       lignes: 8

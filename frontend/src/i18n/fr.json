@@ -378,7 +378,7 @@
     "nombreLigne": "Nombre d'étiquettes pour {{nom}}, lot {{lot}}",
     "requise": "Nécessaire",
     "format": "Format",
-    "THERMIQUE": "Étiqueteuse thermique, 50 × 30 mm",
+    "THERMIQUE": "Étiqueteuse thermique, 50 × 40 mm",
     "A4": "Planche A4, 24 étiquettes (3 × 8)",
     "imprimer": "Imprimer {{n}} étiquette(s)",
     "terminer": "Terminer"
