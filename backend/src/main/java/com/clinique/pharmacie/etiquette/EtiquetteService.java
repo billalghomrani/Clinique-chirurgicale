@@ -100,7 +100,7 @@ public class EtiquetteService {
                 PDPage page = new PDPage(taille);
                 doc.addPage(page);
                 try (PDPageContentStream cs = new PDPageContentStream(doc, page)) {
-                    dessiner(cs, polices, c, 0, 0, taille.getWidth(), taille.getHeight());
+                    dessiner(cs, polices, limites(), c, 0, 0, taille.getWidth(), taille.getHeight());
                 }
             }
             return enregistrer(doc);
@@ -123,7 +123,7 @@ public class EtiquetteService {
                         int rang = i - debut;
                         float x = (rang % colonnes) * largeur;
                         float y = PDRectangle.A4.getHeight() - (rang / colonnes + 1) * hauteur;
-                        dessiner(cs, polices, etiquettes.get(i), x, y, largeur, hauteur);
+                        dessiner(cs, polices, limites(), etiquettes.get(i), x, y, largeur, hauteur);
                     }
                 }
             }
@@ -137,14 +137,23 @@ public class EtiquetteService {
         return out.toByteArray();
     }
 
+    /** Taille maximale des barres, en points. */
+    private record Limites(float longueur, float hauteur) {
+    }
+
+    private Limites limites() {
+        var cb = proprietes.codeBarres();
+        return new Limites((float) (cb.longueurMaxMm() * MM), (float) (cb.hauteurMaxMm() * MM));
+    }
+
     private static final class Polices {
         final PDFont normale = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
         final PDFont grasse = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
     }
 
     /** Dessine une étiquette dans le rectangle (x, y, largeur, hauteur), origine en bas à gauche. */
-    private static void dessiner(PDPageContentStream cs, Polices p, Contenu c, float x, float y, float largeur,
-            float hauteur) throws IOException {
+    private static void dessiner(PDPageContentStream cs, Polices p, Limites limites, Contenu c, float x, float y,
+            float largeur, float hauteur) throws IOException {
         float marge = 2 * MM;
         float utile = largeur - 2 * marge;
         float tailleNom = 7;
@@ -163,10 +172,13 @@ public class EtiquetteService {
         texte(cs, p.normale, tailleTexte, x + marge, ligne,
                 PdfText.sanitize("Lot : " + c.numeroLot() + "   Pér. : " + DATE.format(c.peremption()), p.normale));
 
-        float basTexteCode = y + marge;
+        // Le bloc barres + code lisible est centré dans la place libre sous la ligne « Lot ».
+        float basZone = y + marge;
+        float hautZone = ligne - 3;
+        float hauteurBarres = Math.min(hautZone - basZone - tailleTexte - 1.5f, limites.hauteur());
+        float basTexteCode = basZone + (hautZone - basZone - (hauteurBarres + 1.5f + tailleTexte)) / 2;
         float basBarres = basTexteCode + tailleTexte + 1.5f;
-        float hautBarres = ligne - 3;
-        CodeBarres.dessiner(cs, c.code(), x + marge, basBarres, utile, hautBarres - basBarres);
+        CodeBarres.dessiner(cs, c.code(), x + marge, basBarres, utile, hauteurBarres, limites.longueur());
         float largeurCode = PdfText.largeur(c.code(), p.normale, tailleTexte);
         texte(cs, p.normale, tailleTexte, x + (largeur - largeurCode) / 2, basTexteCode, c.code());
     }

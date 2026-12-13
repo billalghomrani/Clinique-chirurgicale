@@ -96,16 +96,57 @@ class EtiquetteServiceTest {
 
     @Test
     void codeBarreRelisible() throws Exception {
-        for (EtiquetteFormat format : EtiquetteFormat.values()) {
-            try (PDDocument doc = pdf(List.of(new EtiquetteItem(lotA, 1)), format)) {
-                BufferedImage image = new PDFRenderer(doc).renderImageWithDPI(0, 300, ImageType.GRAY);
-                Result r = new MultiFormatReader().decode(
-                        new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image))),
-                        Map.of(DecodeHintType.TRY_HARDER, Boolean.TRUE));
-                assertThat(r.getText()).isEqualTo(EtiquetteService.codeInterne(lotA));
-                assertThat(r.getBarcodeFormat()).isEqualTo(BarcodeFormat.CODE_128);
+        // 203 dpi : la résolution de l'étiqueteuse thermique (barres d'environ 2,5 points d'impression).
+        for (int dpi : new int[] {300, 203}) {
+            for (EtiquetteFormat format : EtiquetteFormat.values()) {
+                try (PDDocument doc = pdf(List.of(new EtiquetteItem(lotA, 1)), format)) {
+                    BufferedImage image = new PDFRenderer(doc).renderImageWithDPI(0, dpi, ImageType.GRAY);
+                    Result r = new MultiFormatReader().decode(
+                            new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image))),
+                            Map.of(DecodeHintType.TRY_HARDER, Boolean.TRUE));
+                    assertThat(r.getText()).as("%s à %d dpi", format, dpi)
+                            .isEqualTo(EtiquetteService.codeInterne(lotA));
+                    assertThat(r.getBarcodeFormat()).isEqualTo(BarcodeFormat.CODE_128);
+                }
             }
         }
+    }
+
+    @Test
+    void codeBarreAuPlus32mmDeLongSur13mmDeHaut() throws Exception {
+        for (EtiquetteFormat format : EtiquetteFormat.values()) {
+            try (PDDocument doc = pdf(List.of(new EtiquetteItem(lotA, 1)), format)) {
+                double[] mm = barres(new PDFRenderer(doc).renderImageWithDPI(0, 300, ImageType.GRAY), 300);
+                assertThat(mm[0]).as("longueur des barres en %s", format).isBetween(31.5, 32.1);
+                assertThat(mm[1]).as("hauteur des barres en %s", format).isBetween(12.5, 13.1);
+            }
+        }
+    }
+
+    /**
+     * Longueur et hauteur (mm) du code-barres : les colonnes qui portent un trait noir vertical de plus de 5 mm.
+     * Le texte de l'étiquette n'en a pas (7 pt au plus).
+     */
+    private static double[] barres(BufferedImage image, int dpi) {
+        double pxParMm = dpi / 25.4;
+        int seuil = (int) Math.round(5 * pxParMm);
+        int gauche = Integer.MAX_VALUE;
+        int droite = -1;
+        int hauteur = 0;
+        for (int x = 0; x < image.getWidth(); x++) {
+            int suite = 0;
+            int plusLongue = 0;
+            for (int y = 0; y < image.getHeight(); y++) {
+                suite = (image.getRGB(x, y) & 0xFF) < 128 ? suite + 1 : 0;
+                plusLongue = Math.max(plusLongue, suite);
+            }
+            if (plusLongue >= seuil) {
+                gauche = Math.min(gauche, x);
+                droite = Math.max(droite, x);
+                hauteur = Math.max(hauteur, plusLongue);
+            }
+        }
+        return new double[] {(droite - gauche + 1) / pxParMm, hauteur / pxParMm};
     }
 
     @Test

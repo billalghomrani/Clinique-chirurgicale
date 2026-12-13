@@ -30,3 +30,6 @@ app:
     a4:
       colonnes: 3
       lignes: 8
+    code-barres:
+      longueur-max-mm: 32
+      hauteur-max-mm: 13

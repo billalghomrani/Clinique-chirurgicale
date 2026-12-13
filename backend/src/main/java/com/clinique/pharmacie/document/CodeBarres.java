@@ -20,9 +20,15 @@ public final class CodeBarres {
      */
     public static void dessiner(PDPageContentStream cs, String code, float x, float y, float largeur, float hauteur)
             throws IOException {
+        dessiner(cs, code, x, y, largeur, hauteur, Float.MAX_VALUE);
+    }
+
+    /** Idem, avec des barres d'au plus {@code longueurMax} de long (zones calmes non comprises). */
+    public static void dessiner(PDPageContentStream cs, String code, float x, float y, float largeur, float hauteur,
+            float longueurMax) throws IOException {
         boolean[] modules = new Code128Writer().encode(code);
         int totalModules = modules.length + 2 * ZONE_CALME_MODULES;
-        float module = Math.min(largeur / totalModules, 2.5f);
+        float module = Math.min(Math.min(largeur / totalModules, longueurMax / modules.length), 2.5f);
         float debut = x + (largeur - modules.length * module) / 2;
         int i = 0;
         while (i < modules.length) {
