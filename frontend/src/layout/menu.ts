@@ -20,6 +20,7 @@ export const MENU: MenuGroupe[] = [
       { cle: 'mouvements', chemin: '/mouvements', icone: 'mouvement' },
       { cle: 'demandesPharmacies', chemin: '/demandes-pharmacies', icone: 'demande', compteur: 'aTraiter' },
       { cle: 'ecarts', chemin: '/ecarts', icone: 'ecart', compteur: 'ecarts' },
+      { cle: 'sortiesPharmacies', chemin: '/sorties-pharmacies', icone: 'sortie' },
     ],
   },
   {
@@ -27,18 +28,20 @@ export const MENU: MenuGroupe[] = [
     items: [
       { cle: 'maPharmacie', chemin: '/ma-pharmacie', icone: 'pharmacie' },
       { cle: 'demandes', chemin: '/demandes', icone: 'demande' },
+      { cle: 'sorties', chemin: '/sorties', icone: 'sortie' },
       { cle: 'aReceptionner', chemin: '/a-receptionner', icone: 'transfert', compteur: 'aReceptionner' },
       { cle: 'mesMouvements', chemin: '/ma-pharmacie/mouvements', icone: 'mouvement' },
     ],
   },
   {
     cle: 'parametres',
-    roles: ['ADMIN'],
+    roles: ['ADMIN', 'PHARMACIEN'],
     items: [
-      { cle: 'etablissement', chemin: '/parametres/etablissement', icone: 'etablissement' },
-      { cle: 'services', chemin: '/parametres/services', icone: 'service' },
-      { cle: 'categories', chemin: '/parametres/categories', icone: 'categorie' },
-      { cle: 'utilisateurs', chemin: '/parametres/utilisateurs', icone: 'utilisateur' },
+      { cle: 'etablissement', chemin: '/parametres/etablissement', icone: 'etablissement', roles: ['ADMIN'] },
+      { cle: 'services', chemin: '/parametres/services', icone: 'service', roles: ['ADMIN'] },
+      { cle: 'categories', chemin: '/parametres/categories', icone: 'categorie', roles: ['ADMIN'] },
+      { cle: 'personnel', chemin: '/parametres/personnel', icone: 'personnel' },
+      { cle: 'utilisateurs', chemin: '/parametres/utilisateurs', icone: 'utilisateur', roles: ['ADMIN'] },
     ],
   },
 ]

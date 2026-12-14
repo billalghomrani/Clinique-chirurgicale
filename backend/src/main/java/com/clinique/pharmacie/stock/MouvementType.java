@@ -14,5 +14,7 @@ public enum MouvementType {
     /** En transit → pharmacie centrale : écart réglé par « Retour au stock central ». */
     RETOUR_TRANSIT,
     /** En transit → sortie : écart réglé par « Déclarer une perte ». */
-    PERTE_TRANSIT
+    PERTE_TRANSIT,
+    /** Pharmacie satellite → sortie : remise à un médecin, un(e) infirmier(e), une sage-femme ou un patient. */
+    SORTIE
 }

@@ -1,0 +1,162 @@
+/* Sorties des pharmacies satellites : saisie, détail, listes et totaux */
+
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  margin-block-end: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment.actif {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px var(--color-shadow);
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.sortie-champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+
+.sortie-note {
+  grid-column: 1 / -1;
+}
+
+.sortie-ajout {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1fr) minmax(18rem, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+  margin-block-end: var(--space-4);
+}
+
+.scan-retour {
+  margin-block: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.scan-retour.succes {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.scan-retour.erreur {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.table-sortie .sous-texte {
+  display: block;
+}
+
+.table-sortie .sous-texte.erreur {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.table-sortie .sous-texte.alerte {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.lots-remis {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liste et filtres */
+.barre-filtres .filtre-recherche {
+  flex: 1 1 16rem;
+}
+
+.onglets {
+  display: flex;
+  gap: var(--space-1);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.onglet {
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onglet[aria-selected='true'] {
+  border-block-end-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Détail */
+.sortie-partielle {
+  margin-block: 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 4px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.retour-grille td {
+  vertical-align: middle;
+}
+
+.retour-grille .champ-quantite {
+  inline-size: 5rem;
+  text-align: end;
+}
+
+@media (max-width: 52rem) {
+  .sortie-ajout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fiche-large {
+  grid-column: 1 / -1;
+}
+
+@media print {
+  .page-actions,
+  .fil {
+    display: none;
+  }
+}

@@ -35,6 +35,8 @@ public class SecurityConfig {
                         // dans les services des demandes) ; tout le reste de l'API est réservé à la centrale.
                         .requestMatchers("/api/auth/**", "/api/demandes/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/codes/decoder").authenticated()
+                        .requestMatchers("/api/sorties/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/personnel").authenticated()
                         .requestMatchers("/api/ma-pharmacie/**").hasRole("SATELLITE")
                         .requestMatchers("/api/**").hasAnyRole("ADMIN", "PHARMACIEN", "PREPARATEUR", "CONSULTATION")
                         .anyRequest().permitAll())

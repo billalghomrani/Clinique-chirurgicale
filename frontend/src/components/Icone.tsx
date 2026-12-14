@@ -15,6 +15,8 @@ const TRACES = {
   imprimer: 'M6 9V3h12v6 M6 18H4v-8h16v8h-2 M6 14h12v7H6Z',
   scan: 'M3 7V3h4 M17 3h4v4 M21 17v4h-4 M7 21H3v-4 M7 8v8 M10 8v8 M13 8v8 M17 8v8',
   plus: 'M12 5v14 M5 12h14',
+  sortie: 'M14 4h5v16h-5 M4 12h11 M11 8l4 4-4 4',
+  personnel: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M2.5 20a6.5 6.5 0 0 1 13 0 M16.5 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.5a6.5 6.5 0 0 1 3.5 5.5',
   recherche: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M20 20l-4-4',
   demande: 'M9 4H6v17h12V4h-3 M9 3h6v3H9Z M12 10v6 M9 13h6',
   ecart: 'M12 3 2.5 20h19Z M12 9.5v4.5 M12 17h.01',

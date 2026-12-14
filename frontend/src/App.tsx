@@ -39,6 +39,10 @@ import StockProduitPage from './features/stock/StockProduitPage'
 import ServicesPage from './features/parametres/ServicesPage'
 import UtilisateursPage from './features/parametres/UtilisateursPage'
 import PageIntrouvable from './pages/PageIntrouvable'
+import PersonnelPage from './features/parametres/PersonnelPage'
+import SortieDetailPage from './features/sorties/SortieDetailPage'
+import SortieEditeur from './features/sorties/SortieEditeur'
+import SortiesPage from './features/sorties/SortiesPage'
 
 export default function App() {
   return (
@@ -75,6 +79,9 @@ export default function App() {
                   <Route path="parametres/services" element={<ServicesPage />} />
                   <Route path="parametres/categories" element={<CategoriesPage />} />
                   <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
+                  <Route path="parametres/personnel" element={<PersonnelPage />} />
+                  <Route path="sorties-pharmacies" element={<SortiesPage />} />
+                  <Route path="sorties-pharmacies/:id" element={<SortieDetailPage />} />
                 </Route>
                 <Route element={<RequireRole roles={['SATELLITE']} redirection="/" />}>
                   <Route path="ma-pharmacie" element={<MaPharmaciePage />} />
@@ -82,6 +89,9 @@ export default function App() {
                   <Route path="demandes" element={<MesDemandesPage />} />
                   <Route path="demandes/nouvelle" element={<DemandeEditeur />} />
                   <Route path="demandes/:id" element={<DemandeSatellitePage />} />
+                  <Route path="sorties" element={<SortiesPage />} />
+                  <Route path="sorties/nouvelle" element={<SortieEditeur />} />
+                  <Route path="sorties/:id" element={<SortieDetailPage />} />
                   <Route path="a-receptionner" element={<AReceptionnerPage />} />
                   <Route path="a-receptionner/:id" element={<ReceptionEnvoiPage />} />
                 </Route>
