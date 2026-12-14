@@ -138,14 +138,7 @@ class DemandeController {
 
     @GetMapping("/produits")
     List<ProduitDemandableResponse> produits(@RequestParam(defaultValue = "") String q) {
-        return lectures.produits(q, CurrentUser.details());
-    }
-
-    /** Pharmacie satellite : produits au seuil ou en dessous, à ajouter d'un clic à une demande. */
-    @GetMapping("/suggestions")
-    @PreAuthorize("hasRole('SATELLITE')")
-    List<ProduitDemandableResponse> suggestions() {
-        return lectures.suggestions(CurrentUser.details());
+        return lectures.produits(q);
     }
 
     @GetMapping("/compteurs")

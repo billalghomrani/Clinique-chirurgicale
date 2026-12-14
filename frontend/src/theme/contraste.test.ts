@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 function couleurs(): Record<string, string> {
   const css = readFileSync(join(__dirname, 'theme.css'), 'utf8')
   const resultat: Record<string, string> = {}
-  for (const [, nom, hex] of css.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g)) {
+  for (const [, nom, hex] of css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-fA-F]{6})\b/g)) {
     resultat[nom] = hex
   }
   return resultat
@@ -32,10 +32,7 @@ const TEXTE = [
   ['sidebar-text', 'sidebar-bg'], ['sidebar-active-text', 'sidebar-active-bg'],
   ['success', 'success-soft'], ['warning', 'warning-soft'], ['danger', 'danger-soft'], ['info', 'info-soft'],
 ]
-const CONTOURS = [
-  ['focus-ring', 'surface'], ['focus-ring', 'sidebar-bg'],
-  ['chart-1', 'surface'], ['chart-2', 'surface'], ['chart-3', 'surface'], ['chart-4', 'surface'],
-]
+const CONTOURS = [['focus-ring', 'surface'], ['focus-ring', 'sidebar-bg']]
 
 describe('contraste des couleurs (WCAG AA)', () => {
   const c = couleurs()

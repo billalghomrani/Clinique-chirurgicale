@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.common.PageResponse;
@@ -59,10 +58,9 @@ public class DemandeService {
     private final AppUserRepository utilisateurs;
     private final JdbcClient jdbc;
     private final Clock clock;
-    private final AuditService audit;
 
     DemandeService(DemandeRepository demandes, LigneEnvoiRepository envoisRepository, ProduitRepository produits,
-            EmplacementRepository emplacements, AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock, AuditService audit) {
+            EmplacementRepository emplacements, AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock) {
         this.demandes = demandes;
         this.envoisRepository = envoisRepository;
         this.produits = produits;
@@ -70,7 +68,6 @@ public class DemandeService {
         this.utilisateurs = utilisateurs;
         this.jdbc = jdbc;
         this.clock = clock;
-        this.audit = audit;
     }
 
     @Transactional
@@ -82,7 +79,6 @@ public class DemandeService {
         appliquer(d, req);
         demandes.save(d);
         demandes.flush();
-        audit.journaliser(u.id(), "CREATION_DEMANDE", DOCUMENT, d.getId(), d.getNumero(), quantitesDemandees(d));
         return detail(d.getId(), u);
     }
 
@@ -90,17 +86,11 @@ public class DemandeService {
     public DemandeResponse modifier(long id, DemandeRequest req, AppUserDetails u) {
         Demande d = verrouillerVisible(id, u);
         exigerBrouillon(d);
-        String avant = quantitesDemandees(d);
         d.viderLignes();
         // Supprime d'abord les anciennes lignes : la même paire (demande, produit) peut revenir.
         demandes.flush();
         appliquer(d, req);
         demandes.flush();
-        String apres = quantitesDemandees(d);
-        if (!apres.equals(avant)) {
-            audit.journaliser(u.id(), "MODIFICATION_DEMANDE", DOCUMENT, id, d.getNumero(),
-                    "Avant : " + avant + "\nAprès : " + apres);
-        }
         return detail(id, u);
     }
 
@@ -119,7 +109,6 @@ public class DemandeService {
         exigerPharmacieActive(d.getEmplacement());
         d.envoyer(Instant.now(clock));
         demandes.flush();
-        audit.journaliser(u.id(), "ENVOI_DEMANDE", DOCUMENT, id, d.getNumero(), quantitesDemandees(d));
         return detail(id, u);
     }
 
@@ -130,11 +119,8 @@ public class DemandeService {
             throw new BusinessException(HttpStatus.CONFLICT, "DEMANDE_NON_ANNULABLE",
                     "Seule une demande en brouillon ou envoyée, pas encore validée, peut être annulée");
         }
-        StatutDemande statut = d.getStatut();
         d.annuler();
         demandes.flush();
-        audit.journaliser(u.id(), "ANNULATION_DEMANDE", DOCUMENT, id, d.getNumero(),
-                "Statut avant annulation : " + statut);
         return detail(id, u);
     }
 
@@ -182,7 +168,6 @@ public class DemandeService {
         }
         d.valider(utilisateurs.getReferenceById(u.id()), Instant.now(clock));
         demandes.flush();
-        audit.journaliser(u.id(), "VALIDATION_DEMANDE", DOCUMENT, id, d.getNumero(), quantitesAccordees(d));
         return detail(id, u);
     }
 
@@ -196,7 +181,6 @@ public class DemandeService {
         exigerStatut(d, StatutDemande.ENVOYEE, StatutDemande.VALIDEE);
         d.refuser(req.motif().strip());
         demandes.flush();
-        audit.journaliser(u.id(), "REFUS_DEMANDE", DOCUMENT, id, d.getNumero(), req.motif().strip());
         return detail(id, u);
     }
 
@@ -295,31 +279,6 @@ public class DemandeService {
     }
 
     /** La demande, si ce compte peut la voir ; sinon 404, pour ne pas révéler qu'elle existe. */
-    /** Type d'objet des lignes du journal d'audit écrites pour une demande. */
-    static final String DOCUMENT = "DEMANDE";
-
-    /** « Produit × quantité » de chaque ligne, pour le journal d'audit. */
-    static String quantitesDemandees(Demande d) {
-        if (d.getLignes().isEmpty()) {
-            return "Aucun produit";
-        }
-        return d.getLignes().stream()
-                .map(l -> l.getProduit().getNom() + " × " + l.getQuantiteDemandee())
-                .collect(Collectors.joining(" ; "));
-    }
-
-    /** Pour chaque ligne : demandé, accordé et le motif d'une réduction, pour le journal d'audit. */
-    static String quantitesAccordees(Demande d) {
-        return d.getLignes().stream().map(l -> {
-            String texte = l.getProduit().getNom() + " : demandé " + l.getQuantiteDemandee() + ", accordé "
-                    + l.getQuantiteAccordee();
-            if (l.getMotif() != null) {
-                texte += " (" + l.getMotif() + (l.getMotifTexte() == null ? "" : " – " + l.getMotifTexte()) + ")";
-            }
-            return texte;
-        }).collect(Collectors.joining(" ; "));
-    }
-
     Demande trouverVisible(long id, AppUserDetails u) {
         return demandes.findById(id).filter(d -> visible(d, u)).orElseThrow(DemandeService::introuvable);
     }

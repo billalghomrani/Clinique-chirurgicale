@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.achat.BonDemande;
 import com.clinique.pharmacie.achat.BonDemandeRepository;
 import com.clinique.pharmacie.achat.BonDemandeService;
@@ -61,12 +60,10 @@ public class ReceptionService {
     private final BonDemandeService bons;
     private final JdbcClient jdbc;
     private final Clock clock;
-    private final AuditService audit;
 
     ReceptionService(ReceptionRepository receptions, FournisseurRepository fournisseurs, ProduitRepository produits,
             AppUserRepository utilisateurs, EmplacementRepository emplacements, LotService lots, StockService stock,
-            BonDemandeRepository bonsRepository, BonDemandeService bons, JdbcClient jdbc, Clock clock,
-            AuditService audit) {
+            BonDemandeRepository bonsRepository, BonDemandeService bons, JdbcClient jdbc, Clock clock) {
         this.bonsRepository = bonsRepository;
         this.bons = bons;
         this.receptions = receptions;
@@ -78,7 +75,6 @@ public class ReceptionService {
         this.stock = stock;
         this.jdbc = jdbc;
         this.clock = clock;
-        this.audit = audit;
     }
 
     private record LignePreparee(Produit produit, String numeroLot, LocalDate peremption, int unites,
@@ -120,11 +116,6 @@ public class ReceptionService {
         if (bon != null) {
             bons.recalculerStatut(bon.getId());
         }
-        audit.journaliser(utilisateurId, "CREATION_RECEPTION", DOCUMENT, reception.getId(), numero,
-                fournisseur.getNom() + (bl == null ? "" : ", BL " + bl) + (bon == null ? "" : ", bon " + bon.getNumero())
-                        + " – " + lignes.stream()
-                                .map(l -> l.produit().getNom() + " lot " + l.numeroLot() + " × " + l.unites())
-                                .collect(Collectors.joining(" ; ")));
         return ReceptionResponse.of(reception);
     }
 

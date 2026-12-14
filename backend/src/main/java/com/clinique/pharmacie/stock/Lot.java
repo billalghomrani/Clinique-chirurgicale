@@ -1,7 +1,6 @@
 package com.clinique.pharmacie.stock;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 
 import com.clinique.pharmacie.produit.Produit;
@@ -40,19 +39,6 @@ public class Lot {
     @Column(name = "prix_achat_unitaire", nullable = false, precision = 14, scale = 4)
     private BigDecimal prixAchatUnitaire;
 
-    /** Lot bloqué (rappel, doute qualité) : ni envoyé, ni remis, ni libéré de quarantaine. */
-    @Column(nullable = false)
-    private boolean bloque;
-
-    @Column(name = "motif_blocage", length = 255)
-    private String motifBlocage;
-
-    @Column(name = "bloque_par")
-    private Long bloquePar;
-
-    @Column(name = "bloque_le")
-    private Instant bloqueLe;
-
     protected Lot() {
     }
 
@@ -85,27 +71,5 @@ public class Lot {
 
     void setPrixAchatUnitaire(BigDecimal prixAchatUnitaire) {
         this.prixAchatUnitaire = prixAchatUnitaire;
-    }
-
-    public boolean isBloque() {
-        return bloque;
-    }
-
-    public String getMotifBlocage() {
-        return motifBlocage;
-    }
-
-    public void bloquer(String motif, long utilisateurId, Instant quand) {
-        this.bloque = true;
-        this.motifBlocage = motif;
-        this.bloquePar = utilisateurId;
-        this.bloqueLe = quand;
-    }
-
-    public void debloquer() {
-        this.bloque = false;
-        this.motifBlocage = null;
-        this.bloquePar = null;
-        this.bloqueLe = null;
     }
 }

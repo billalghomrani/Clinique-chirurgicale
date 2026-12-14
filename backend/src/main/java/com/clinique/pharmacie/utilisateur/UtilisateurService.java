@@ -2,7 +2,6 @@ package com.clinique.pharmacie.utilisateur;
 
 import java.util.List;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.structure.Emplacement;
@@ -22,14 +21,11 @@ public class UtilisateurService {
     private final AppUserRepository repository;
     private final PasswordEncoder encoder;
     private final EmplacementRepository emplacements;
-    private final AuditService audit;
 
-    UtilisateurService(AppUserRepository repository, PasswordEncoder encoder, EmplacementRepository emplacements,
-            AuditService audit) {
+    UtilisateurService(AppUserRepository repository, PasswordEncoder encoder, EmplacementRepository emplacements) {
         this.repository = repository;
         this.encoder = encoder;
         this.emplacements = emplacements;
-        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -46,10 +42,7 @@ public class UtilisateurService {
         Emplacement pharmacie = pharmacieDuRole(req.role(), req.emplacementId());
         AppUser u = new AppUser(req.username(), req.nomComplet().trim(), encoder.encode(req.motDePasse()), req.role());
         u.setEmplacement(pharmacie);
-        AppUser cree = repository.save(u);
-        audit.journaliserUtilisateurCourant("CREATION_UTILISATEUR", DOCUMENT_AUDIT, cree.getId(), cree.getUsername(),
-                decrire(cree));
-        return UtilisateurResponse.of(cree);
+        return UtilisateurResponse.of(repository.save(u));
     }
 
     @Transactional
@@ -60,36 +53,16 @@ public class UtilisateurService {
                     "Vous ne pouvez pas désactiver votre compte ni retirer votre rôle administrateur");
         }
         Emplacement pharmacie = pharmacieDuRole(req.role(), req.emplacementId());
-        String avant = decrire(u);
         u.setNomComplet(req.nomComplet().trim());
         u.setRole(req.role());
         u.setEmplacement(pharmacie);
         u.setActif(req.actif());
-        String apres = decrire(u);
-        if (!apres.equals(avant)) {
-            audit.journaliser(utilisateurConnecte, "MODIFICATION_UTILISATEUR", DOCUMENT_AUDIT, id, u.getUsername(),
-                    "Avant : " + avant + "\nAprès : " + apres);
-        }
         return UtilisateurResponse.of(u);
     }
 
     @Transactional
     public void changerMotDePasse(long id, String motDePasse) {
-        AppUser u = trouver(id);
-        u.setPasswordHash(encoder.encode(motDePasse));
-        // Jamais le mot de passe lui-même : seulement le fait qu'il a changé.
-        audit.journaliserUtilisateurCourant("CHANGEMENT_MOT_DE_PASSE", DOCUMENT_AUDIT, id, u.getUsername(),
-                "Mot de passe défini par un administrateur");
-    }
-
-    /** Type d'objet des lignes du journal d'audit écrites pour un compte. */
-    static final String DOCUMENT_AUDIT = "UTILISATEUR";
-
-    /** Les champs d'un compte qui comptent pour le journal d'audit (jamais le mot de passe). */
-    private static String decrire(AppUser u) {
-        return u.getNomComplet() + ", " + u.getRole()
-                + (u.getEmplacement() == null ? "" : ", " + u.getEmplacement().getNom())
-                + (u.isActif() ? "" : ", désactivé");
+        trouver(id).setPasswordHash(encoder.encode(motDePasse));
     }
 
     /**

@@ -6,7 +6,7 @@ import { AuthContext, type AuthValeur, type Role } from '../auth/AuthContext'
 import { json, mockFetch } from '../test/fetchMock'
 import Sidebar from './Sidebar'
 
-function afficher(role: Role, route = '/stock', reduit?: boolean, onBasculer?: () => void) {
+function afficher(role: Role, route = '/stock') {
   const valeur: AuthValeur = {
     me: {
       id: 1,
@@ -26,7 +26,7 @@ function afficher(role: Role, route = '/stock', reduit?: boolean, onBasculer?: (
     <QueryClientProvider client={client}>
       <AuthContext.Provider value={valeur}>
         <MemoryRouter initialEntries={[route]}>
-          <Sidebar reduit={reduit} onBasculer={onBasculer} />
+          <Sidebar />
         </MemoryRouter>
       </AuthContext.Provider>
     </QueryClientProvider>,
@@ -90,7 +90,7 @@ describe('Sidebar', () => {
   it('compte les envois à réceptionner', async () => {
     mockFetch({
       'GET /api/etablissement': () => json(200, { nomCourt: 'Rose des Sables', logoVersion: 3 }),
-      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 0, aReceptionner: 2, ecarts: 0, retours: 0, inventaires: 0 }),
+      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 0, aReceptionner: 2, ecarts: 0 }),
     })
     afficher('SATELLITE', '/ma-pharmacie')
     const lien = await screen.findByRole('link', { name: 'À réceptionner 2 en attente' })
@@ -100,7 +100,7 @@ describe('Sidebar', () => {
   it('compte les demandes et les écarts à traiter, sans pastille à zéro', async () => {
     mockFetch({
       'GET /api/etablissement': () => json(200, { nomCourt: 'Rose des Sables', logoVersion: 3 }),
-      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 3, aReceptionner: 0, ecarts: 1, retours: 0, inventaires: 0 }),
+      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 3, aReceptionner: 0, ecarts: 1 }),
     })
     afficher('PHARMACIEN')
     const demandes = await screen.findByRole('link', { name: 'Demandes des pharmacies 3 en attente' })
@@ -109,17 +109,5 @@ describe('Sidebar', () => {
     expect(within(ecarts).getByText('1')).toHaveClass('sidebar-badge')
     expect(document.querySelectorAll('.sidebar-badge')).toHaveLength(2)
     expect(screen.queryByRole('link', { name: 'À réceptionner' })).not.toBeInTheDocument()
-  })
-
-  it('se replie en gardant le nom de chaque lien pour les lecteurs d’écran et en infobulle', async () => {
-    const basculer = vi.fn()
-    afficher('PHARMACIEN', '/stock', true, basculer)
-    const lien = screen.getByRole('link', { name: 'Stock' })
-    expect(lien).toHaveAttribute('title', 'Stock')
-    const bouton = screen.getByRole('button', { name: 'Déplier le menu' })
-    expect(bouton).toHaveAttribute('aria-expanded', 'false')
-    bouton.click()
-    expect(basculer).toHaveBeenCalledOnce()
-    expect(document.querySelector('.sidebar')).toHaveClass('sidebar--reduite')
   })
 })

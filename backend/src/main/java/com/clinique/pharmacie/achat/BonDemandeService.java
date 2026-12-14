@@ -1,6 +1,5 @@
 package com.clinique.pharmacie.achat;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonRequest;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonResponse;
 import com.clinique.pharmacie.achat.BonDemandeDtos.BonResumeResponse;
@@ -47,31 +46,15 @@ public class BonDemandeService {
     private final AppUserRepository utilisateurs;
     private final JdbcClient jdbc;
     private final Clock clock;
-    private final AuditService audit;
 
     BonDemandeService(BonDemandeRepository bons, FournisseurRepository fournisseurs, ProduitRepository produits,
-            AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock, AuditService audit) {
+            AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock) {
         this.bons = bons;
         this.fournisseurs = fournisseurs;
         this.produits = produits;
         this.utilisateurs = utilisateurs;
         this.jdbc = jdbc;
         this.clock = clock;
-        this.audit = audit;
-    }
-
-    /** Type d'objet des lignes du journal d'audit écrites pour un bon de demande. */
-    static final String DOCUMENT_AUDIT = "BON_DEMANDE";
-
-    /** « Produit × quantité » de chaque ligne, pour le journal d'audit. */
-    private static String lignes(BonDemande bon) {
-        if (bon.getLignes().isEmpty()) {
-            return "Aucun produit";
-        }
-        return bon.getLignes().stream()
-                .map(l -> l.getProduit().getNom() + " × " + l.getQuantite()
-                        + (l.getMode() == ModeQuantite.BOITE ? " boîte(s)" : ""))
-                .collect(Collectors.joining(" ; "));
     }
 
     /** Forme enregistrée du numéro saisi : sans espaces autour, en majuscules. */
@@ -89,7 +72,6 @@ public class BonDemandeService {
         appliquer(bon, numero, req);
         bons.save(bon);
         bons.flush();
-        audit.journaliser(utilisateurId, "CREATION_BON", DOCUMENT_AUDIT, bon.getId(), bon.getNumero(), lignes(bon));
         return detail(bon.getId());
     }
 
@@ -101,17 +83,11 @@ public class BonDemandeService {
         if (bons.existsByNumeroAndIdNot(numero, id)) {
             throw numeroExiste(numero);
         }
-        String avant = bon.getNumero() + " : " + lignes(bon);
         bon.viderLignes();
         // Supprime d'abord les anciennes lignes : la même paire (bon, produit) peut revenir.
         bons.flush();
         appliquer(bon, numero, req);
         bons.flush();
-        String apres = bon.getNumero() + " : " + lignes(bon);
-        if (!apres.equals(avant)) {
-            audit.journaliserUtilisateurCourant("MODIFICATION_BON", DOCUMENT_AUDIT, id, bon.getNumero(),
-                    "Avant : " + avant + "\nAprès : " + apres);
-        }
         return detail(id);
     }
 
@@ -121,8 +97,6 @@ public class BonDemandeService {
         exigerBrouillon(bon);
         bon.choisirFournisseur(fournisseurActif(fournisseurId));
         bons.flush();
-        audit.journaliserUtilisateurCourant("CHOIX_FOURNISSEUR_BON", DOCUMENT_AUDIT, id, bon.getNumero(),
-                bon.getFournisseur().getNom());
         return detail(id);
     }
 
@@ -147,8 +121,6 @@ public class BonDemandeService {
         }
         bon.envoyer(LocalDate.now(clock));
         bons.flush();
-        audit.journaliserUtilisateurCourant("ENVOI_BON", DOCUMENT_AUDIT, id, bon.getNumero(),
-                bon.getFournisseur().getNom() + " – " + lignes(bon));
         return detail(id);
     }
 
@@ -161,11 +133,8 @@ public class BonDemandeService {
             throw new BusinessException(HttpStatus.CONFLICT, "BON_NON_ANNULABLE",
                     "Seul un bon en brouillon, ou envoyé sans aucune réception, peut être annulé");
         }
-        StatutBon statut = bon.getStatut();
         bon.changerStatut(StatutBon.ANNULE);
         bons.flush();
-        audit.journaliserUtilisateurCourant("ANNULATION_BON", DOCUMENT_AUDIT, id, bon.getNumero(),
-                "Statut avant annulation : " + statut);
         return detail(id);
     }
 
@@ -184,7 +153,6 @@ public class BonDemandeService {
         }
         bon.changerStatut(StatutBon.CLOTURE);
         bons.flush();
-        audit.journaliserUtilisateurCourant("CLOTURE_BON", DOCUMENT_AUDIT, id, bon.getNumero(), null);
         return detail(id);
     }
 

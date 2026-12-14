@@ -2,7 +2,6 @@ package com.clinique.pharmacie.fournisseur;
 
 import java.util.List;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import jakarta.validation.constraints.Max;
@@ -35,11 +34,9 @@ public class FournisseurService {
     }
 
     private final FournisseurRepository repository;
-    private final AuditService audit;
 
-    FournisseurService(FournisseurRepository repository, AuditService audit) {
+    FournisseurService(FournisseurRepository repository) {
         this.repository = repository;
-        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -64,10 +61,7 @@ public class FournisseurService {
         }
         Fournisseur f = new Fournisseur(nom);
         appliquer(f, nom, req);
-        Fournisseur cree = repository.save(f);
-        audit.journaliserUtilisateurCourant("CREATION_FOURNISSEUR", "FOURNISSEUR", cree.getId(), cree.getNom(),
-                decrire(cree));
-        return FournisseurResponse.of(cree);
+        return FournisseurResponse.of(repository.save(f));
     }
 
     @Transactional
@@ -78,13 +72,7 @@ public class FournisseurService {
         if (repository.existsByNomIgnoreCaseAndIdNot(nom, id)) {
             throw fournisseurExiste();
         }
-        String avant = decrire(f);
         appliquer(f, nom, req);
-        String apres = decrire(f);
-        if (!apres.equals(avant)) {
-            audit.journaliserUtilisateurCourant("MODIFICATION_FOURNISSEUR", "FOURNISSEUR", id, f.getNom(),
-                    "Avant : " + avant + "\nAprès : " + apres);
-        }
         return FournisseurResponse.of(f);
     }
 
@@ -94,16 +82,6 @@ public class FournisseurService {
             f.setActif(req.actif());
         }
         f.setDelaiHabituelJours(req.delaiHabituelJours());
-    }
-
-    /** Les champs d'une fiche fournisseur qui comptent pour le journal d'audit. */
-    private static String decrire(Fournisseur f) {
-        return f.getNom()
-                + (f.getTelephone() == null ? "" : ", tél. " + f.getTelephone())
-                + (f.getAdresse() == null ? "" : ", " + f.getAdresse())
-                + (f.getRegistreCommerce() == null ? "" : ", RC " + f.getRegistreCommerce())
-                + (f.getDelaiHabituelJours() == null ? "" : ", délai " + f.getDelaiHabituelJours() + " j")
-                + (f.isActif() ? "" : ", désactivé");
     }
 
     private static String vide(String s) {

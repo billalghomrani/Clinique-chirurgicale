@@ -13,9 +13,6 @@ export type LotEmplacementDto = {
   numeroLot: string
   datePeremption: string
   quantite: number
-  formeDosage: string | null
-  /** Lot bloqué par le pharmacien : il ne peut pas être remis. */
-  bloque: boolean
 }
 
 export const CLES_MA_PHARMACIE = {

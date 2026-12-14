@@ -4,7 +4,7 @@ import type { Role } from '../../auth/AuthContext'
 
 export type UniteDto = { id: number; nom: string; actif: boolean; emplacementId: number }
 export type ServiceDto = { id: number; nom: string; actif: boolean; unites: UniteDto[] }
-export type EmplacementDto = { id: number; type: 'CENTRAL' | 'TRANSIT' | 'SATELLITE' | 'QUARANTAINE'; nom: string; actif: boolean }
+export type EmplacementDto = { id: number; type: 'CENTRAL' | 'TRANSIT' | 'SATELLITE'; nom: string; actif: boolean }
 export type CategorieDto = { id: number; nom: string; actif: boolean }
 export type UtilisateurDto = {
   id: number
@@ -35,9 +35,8 @@ export const CLES = {
 }
 
 export const useServices = () => useQuery({ queryKey: CLES.services, queryFn: () => apiFetch<ServiceDto[]>('/api/services') })
-/** {@code enabled} à faux pour une pharmacie satellite, qui n'a pas accès à la liste des emplacements. */
-export const useEmplacements = (enabled = true) =>
-  useQuery({ queryKey: CLES.emplacements, queryFn: () => apiFetch<EmplacementDto[]>('/api/emplacements'), enabled })
+export const useEmplacements = () =>
+  useQuery({ queryKey: CLES.emplacements, queryFn: () => apiFetch<EmplacementDto[]>('/api/emplacements') })
 export const useCategories = () =>
   useQuery({ queryKey: CLES.categories, queryFn: () => apiFetch<CategorieDto[]>('/api/categories') })
 export const useUtilisateurs = () =>

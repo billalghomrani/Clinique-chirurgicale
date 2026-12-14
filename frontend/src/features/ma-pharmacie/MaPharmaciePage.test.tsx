@@ -16,8 +16,6 @@ const lot = (l: Partial<LotEmplacementDto>): LotEmplacementDto => ({
   numeroLot: 'L1',
   datePeremption: '2028-06-30',
   quantite: 10,
-  formeDosage: null,
-  bloque: false,
   ...l,
 })
 

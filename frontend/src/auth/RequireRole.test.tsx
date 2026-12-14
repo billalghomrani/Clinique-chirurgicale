@@ -17,7 +17,6 @@ function afficher(role: Role, route: string) {
       <MemoryRouter initialEntries={[route]}>
         <Routes>
           <Route index element={<Accueil />} />
-          <Route path="/tableau-de-bord" element={<p>page tableau de bord</p>} />
           <Route element={<RequireRole roles={ROLES_CENTRAUX} redirection="/ma-pharmacie" />}>
             <Route path="/stock" element={<p>page stock</p>} />
           </Route>
@@ -39,16 +38,16 @@ describe('RequireRole', () => {
 
   it("renvoie l'équipe centrale vers l'accueil depuis un écran satellite", () => {
     afficher('PREPARATEUR', '/ma-pharmacie')
-    expect(screen.getByText('page tableau de bord')).toBeInTheDocument()
+    expect(screen.getByText('page stock')).toBeInTheDocument()
   })
 
-  it("ouvre le tableau de bord à l'accueil pour la pharmacie satellite", () => {
+  it("ouvre l'accueil selon le rôle", () => {
     afficher('SATELLITE', '/')
-    expect(screen.getByText('page tableau de bord')).toBeInTheDocument()
+    expect(screen.getByText('page ma pharmacie')).toBeInTheDocument()
   })
 
-  it("ouvre le tableau de bord à l'accueil pour le préparateur", () => {
+  it("ouvre le stock à l'accueil pour le préparateur", () => {
     afficher('PREPARATEUR', '/')
-    expect(screen.getByText('page tableau de bord')).toBeInTheDocument()
+    expect(screen.getByText('page stock')).toBeInTheDocument()
   })
 })

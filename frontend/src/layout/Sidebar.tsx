@@ -4,47 +4,32 @@ import { useAuth } from '../auth/AuthContext'
 import Icone from '../components/Icone'
 import { useCompteurs } from '../features/demandes/api'
 import { urlLogo, useEtablissement } from '../features/etablissement/api'
-import { menuVisible } from './menu'
+import { MENU } from './menu'
 
-type Props = { reduit?: boolean; onBasculer?: () => void }
-
-/** Menu latéral ; replié, il ne garde que les icônes (le nom reste lu par les lecteurs d'écran et en infobulle). */
-export default function Sidebar({ reduit = false, onBasculer }: Props) {
+export default function Sidebar() {
   const { t } = useTranslation()
   const { aRole } = useAuth()
   const etablissement = useEtablissement()
   const compteurs = useCompteurs()
-  const groupes = menuVisible(aRole)
+  const groupes = MENU.filter((g) => !g.roles || aRole(...g.roles))
 
   return (
-    <aside className={reduit ? 'sidebar sidebar--reduite' : 'sidebar'}>
+    <aside className="sidebar">
       <div className="sidebar-marque">
         <span className="sidebar-logo">
           {etablissement.data && <img src={urlLogo(etablissement.data.logoVersion)} alt="" />}
         </span>
-        <div className="sidebar-titres">
+        <div>
           <p className="sidebar-nom">{t('app.nom')}</p>
           <p className="sidebar-clinique">{etablissement.data?.nomCourt ?? t('app.clinique')}</p>
         </div>
       </div>
-      {onBasculer && (
-        <button
-          type="button"
-          className="sidebar-bascule"
-          onClick={onBasculer}
-          aria-expanded={!reduit}
-          title={reduit ? t('menu.deplier') : t('menu.replier')}
-        >
-          <Icone nom="menu" className="sidebar-icone" />
-          <span className="sidebar-texte">{reduit ? t('menu.deplier') : t('menu.replier')}</span>
-        </button>
-      )}
       <nav aria-label={t('menu.titre')}>
         {groupes.map((groupe, i) => {
-          const items = groupe.items
+          const items = groupe.items.filter((item) => !item.roles || aRole(...item.roles))
           return (
             <div className="sidebar-groupe" key={groupe.cle ?? i}>
-              {groupe.cle && <p className="sidebar-groupe-titre sidebar-texte">{t(`menu.${groupe.cle}`)}</p>}
+              {groupe.cle && <p className="sidebar-groupe-titre">{t(`menu.${groupe.cle}`)}</p>}
               <ul>
                 {items.map((item) => {
                   const n = item.compteur ? (compteurs.data?.[item.compteur] ?? 0) : 0
@@ -57,12 +42,11 @@ export default function Sidebar({ reduit = false, onBasculer }: Props) {
                         to={item.chemin}
                         end={end}
                         className="sidebar-lien"
-                        title={reduit ? libelle : undefined}
                         // Le lien porte le nombre dans son nom accessible : « À réceptionner 2 en attente ».
                         aria-label={n > 0 ? `${libelle} ${t('menu.compteurAria', { n })}` : undefined}
                       >
                         <Icone nom={item.icone} className="sidebar-icone" />
-                        <span className="sidebar-texte">{libelle}</span>
+                        <span>{libelle}</span>
                         {n > 0 && (
                           <span className="sidebar-badge" aria-hidden="true">
                             {n}

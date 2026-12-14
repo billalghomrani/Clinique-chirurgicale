@@ -3,7 +3,6 @@ package com.clinique.pharmacie.structure;
 import java.util.Comparator;
 import java.util.List;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.structure.StructureDtos.EmplacementResponse;
@@ -24,14 +23,12 @@ public class StructureService {
     private final ServiceHospitalierRepository services;
     private final UniteRepository unites;
     private final EmplacementRepository emplacements;
-    private final AuditService audit;
 
     StructureService(ServiceHospitalierRepository services, UniteRepository unites,
-            EmplacementRepository emplacements, AuditService audit) {
+            EmplacementRepository emplacements) {
         this.services = services;
         this.unites = unites;
         this.emplacements = emplacements;
-        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -45,9 +42,7 @@ public class StructureService {
         if (services.existsByNomIgnoreCase(n)) {
             throw serviceExiste();
         }
-        ServiceHospitalier cree = services.save(new ServiceHospitalier(n));
-        audit.journaliserUtilisateurCourant("CREATION_SERVICE", "SERVICE", cree.getId(), n, null);
-        return versResponse(cree);
+        return versResponse(services.save(new ServiceHospitalier(n)));
     }
 
     @Transactional
@@ -57,14 +52,8 @@ public class StructureService {
         if (services.existsByNomIgnoreCaseAndIdNot(n, id)) {
             throw serviceExiste();
         }
-        String avant = s.getNom() + (s.isActif() ? "" : ", désactivé");
         s.setNom(n);
         s.setActif(req.actif());
-        String apres = s.getNom() + (s.isActif() ? "" : ", désactivé");
-        if (!apres.equals(avant)) {
-            audit.journaliserUtilisateurCourant("MODIFICATION_SERVICE", "SERVICE", id, n,
-                    "Avant : " + avant + "\nAprès : " + apres);
-        }
         emplacements.findByUniteServiceId(id).forEach(Emplacement::synchroniser);
         return versResponse(s);
     }
@@ -79,7 +68,6 @@ public class StructureService {
         Unite u = unites.save(new Unite(s, n));
         s.getUnites().add(u);
         Emplacement e = emplacements.save(Emplacement.satellite(u));
-        audit.journaliserUtilisateurCourant("CREATION_UNITE", "UNITE", u.getId(), n, "Service " + s.getNom());
         return new UniteResponse(u.getId(), u.getNom(), u.isActif(), e.getId());
     }
 
@@ -91,14 +79,8 @@ public class StructureService {
         if (unites.existsByServiceIdAndNomIgnoreCaseAndIdNot(u.getService().getId(), n, id)) {
             throw uniteExiste();
         }
-        String avant = u.getNom() + (u.isActif() ? "" : ", désactivée");
         u.setNom(n);
         u.setActif(req.actif());
-        String apres = u.getNom() + (u.isActif() ? "" : ", désactivée");
-        if (!apres.equals(avant)) {
-            audit.journaliserUtilisateurCourant("MODIFICATION_UNITE", "UNITE", id, n,
-                    "Avant : " + avant + "\nAprès : " + apres);
-        }
         Emplacement e = emplacementDe(u);
         e.synchroniser();
         return new UniteResponse(u.getId(), u.getNom(), u.isActif(), e.getId());
@@ -113,13 +95,12 @@ public class StructureService {
                 .toList();
     }
 
-    /** Ordre d'affichage : la pharmacie centrale, puis « En transit » et la quarantaine, puis les pharmacies satellites. */
+    /** Ordre d'affichage : la pharmacie centrale, puis « En transit », puis les pharmacies satellites. */
     private static int rang(EmplacementType type) {
         return switch (type) {
             case CENTRAL -> 0;
             case TRANSIT -> 1;
-            case QUARANTAINE -> 2;
-            case SATELLITE -> 3;
+            case SATELLITE -> 2;
         };
     }
 

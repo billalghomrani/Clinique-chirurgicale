@@ -59,15 +59,6 @@
   /* Chiffre de la pastille (8,3:1 sur la pastille) */
   --color-sidebar-badge-text: #14283B;
 
-  /* Couleurs des graphiques du tableau de bord, dans cet ordre (séries 1 à 4) : au moins 3:1 sur le fond des panneaux,
-     distinctes pour les daltoniens (vérifiées dans cet ordre) */
-  --color-chart-1: #0A6AA6;
-  --color-chart-2: #B86E00;
-  --color-chart-3: #7A4FB5;
-  --color-chart-4: #118060;
-  /* Fond des barres et des pistes de graphique */
-  --color-chart-track: #E9F0F5;
-
   /* Contour visible autour de l'élément actif au clavier (touche Tab) */
   --color-focus-ring: #0098DA;
 

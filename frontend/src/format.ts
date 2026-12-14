@@ -38,15 +38,3 @@ const nombre = new Intl.NumberFormat('fr-DZ')
 export function formatNombre(n: number): string {
   return nombre.format(n)
 }
-
-const montantCourt = new Intl.NumberFormat('fr-DZ', { notation: 'compact', maximumFractionDigits: 1 })
-
-/** Montant abrégé pour les graphiques et les chiffres clés, ex. « 1,2 M DA ». */
-export function formatMontantCourt(n: number | string): string {
-  return `${montantCourt.format(typeof n === 'string' ? Number(n) : n)} DA`
-}
-
-/** Pourcentage arrondi, ex. 0,875 → « 87,5 % ». */
-export function formatPourcentage(ratio: number): string {
-  return new Intl.NumberFormat('fr-DZ', { style: 'percent', maximumFractionDigits: 1 }).format(ratio)
-}

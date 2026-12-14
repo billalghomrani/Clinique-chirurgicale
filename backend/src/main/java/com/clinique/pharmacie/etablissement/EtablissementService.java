@@ -1,6 +1,5 @@
 package com.clinique.pharmacie.etablissement;
 
-import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.BusinessException;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -54,12 +53,10 @@ public class EtablissementService {
 
     private final EtablissementRepository repository;
     private final Clock clock;
-    private final AuditService audit;
 
-    EtablissementService(EtablissementRepository repository, Clock clock, AuditService audit) {
+    EtablissementService(EtablissementRepository repository, Clock clock) {
         this.repository = repository;
         this.clock = clock;
-        this.audit = audit;
     }
 
     private Etablissement charger() {
@@ -91,8 +88,6 @@ public class EtablissementService {
         e.modifier(req.nomFr().strip(), req.nomAr().strip(), req.nomCourt().strip(), vide(req.activite()),
                 vide(req.adresse()), vide(req.telephones()), vide(req.email()), vide(req.registreCommerce()),
                 vide(req.nif()), vide(req.nis()), vide(req.article()), vide(req.rib()), Instant.now(clock));
-        audit.journaliserUtilisateurCourant("MODIFICATION_ETABLISSEMENT", "ETABLISSEMENT", null, e.getNomCourt(),
-                "Identité de l'établissement modifiée (en-têtes des documents)");
         return EtablissementResponse.of(e);
     }
 
@@ -102,7 +97,6 @@ public class EtablissementService {
         BufferedImage image = lireImage(contenu);
         Etablissement e = charger();
         e.changerLogo(enPng(reduire(image)), Instant.now(clock));
-        audit.journaliserUtilisateurCourant("CHANGEMENT_LOGO", "ETABLISSEMENT", null, e.getNomCourt(), null);
         return EtablissementResponse.of(e);
     }
 

@@ -7,7 +7,5 @@ package com.clinique.pharmacie.structure;
 public enum EmplacementType {
     CENTRAL,
     SATELLITE,
-    TRANSIT,
-    /** Produits isolés par la pharmacie centrale (retour douteux, rappel) : ni envoyés ni remis (unique). */
-    QUARANTAINE
+    TRANSIT
 }

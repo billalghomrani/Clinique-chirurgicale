@@ -100,7 +100,7 @@ class StockLectures {
     /** Lots en stock d'un produit, par emplacement, dans l'ordre de sortie (péremption la plus proche d'abord). */
     List<StockLotResponse> detailProduit(long produitId) {
         return jdbc.sql("""
-                        select l.id, l.numero, l.date_peremption, l.prix_achat_unitaire, l.bloque, l.motif_blocage,
+                        select l.id, l.numero, l.date_peremption, l.prix_achat_unitaire,
                                e.id as emplacement_id, e.nom as emplacement_nom, e.type, st.quantite
                         from stock st
                         join lot l on l.id = st.lot_id
@@ -111,16 +111,15 @@ class StockLectures {
                 .query((rs, i) -> new StockLotResponse(rs.getLong("id"), rs.getString("numero"),
                         rs.getObject("date_peremption", LocalDate.class), rs.getLong("emplacement_id"),
                         rs.getString("emplacement_nom"), EmplacementType.valueOf(rs.getString("type")),
-                        rs.getInt("quantite"), rs.getBigDecimal("prix_achat_unitaire"), rs.getBoolean("bloque"),
-                        rs.getString("motif_blocage")))
+                        rs.getInt("quantite"), rs.getBigDecimal("prix_achat_unitaire")))
                 .list();
     }
 
     /** Lots présents dans un emplacement (« Ma pharmacie »), par produit puis péremption. */
     List<LotEmplacementResponse> stockEmplacement(long emplacementId) {
         return jdbc.sql("""
-                        select p.id as produit_id, p.code, p.nom, p.unite_base, p.unites_par_boite, p.forme_dosage,
-                               l.id as lot_id, l.numero, l.date_peremption, l.bloque, st.quantite
+                        select p.id as produit_id, p.code, p.nom, p.unite_base, p.unites_par_boite,
+                               l.id as lot_id, l.numero, l.date_peremption, st.quantite
                         from stock st
                         join lot l on l.id = st.lot_id
                         join produit p on p.id = l.produit_id
@@ -130,7 +129,7 @@ class StockLectures {
                 .query((rs, i) -> new LotEmplacementResponse(rs.getLong("produit_id"), rs.getString("code"),
                         rs.getString("nom"), rs.getString("unite_base"), rs.getInt("unites_par_boite"),
                         rs.getLong("lot_id"), rs.getString("numero"), rs.getObject("date_peremption", LocalDate.class),
-                        rs.getInt("quantite"), rs.getString("forme_dosage"), rs.getBoolean("bloque")))
+                        rs.getInt("quantite")))
                 .list();
     }
 

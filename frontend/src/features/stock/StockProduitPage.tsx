@@ -1,19 +1,13 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
-import Badge from '../../components/Badge'
 import Button from '../../components/Button'
-import ConfirmDialog from '../../components/ConfirmDialog'
-import { useToast } from '../../components/Toast'
 import { useErrorMessage } from '../../components/useErrorMessage'
 import { formatMontant } from '../../format'
 import type { LigneEtiquette } from '../etiquettes/api'
 import { ROLES_ECRITURE_PRODUIT, useProduit, type ProduitDto } from '../produits/api'
-import { CLES_QUARANTAINE, debloquerLot } from '../quarantaine/api'
-import { BlocageModal, OperationModal, type LotCible } from '../quarantaine/QuarantainePage'
 import EtiquettesDialog from '../receptions/EtiquettesDialog'
 import { useMouvements, useStockProduit, type StockLotDto } from './api'
 import { DatePeremption, EtiquetteLot, Quantite } from './affichage'
@@ -47,39 +41,12 @@ function Detail({ produit: p }: { produit: ProduitDto }) {
   const mouvements = useMouvements({ produitId: p.id, size: 10 })
   const [aImprimer, setAImprimer] = useState<LigneEtiquette | null>(null)
   const peutImprimer = aRole(...ROLES_ECRITURE_PRODUIT)
-  const decideur = aRole('ADMIN', 'PHARMACIEN')
-  const avecActions = peutImprimer || decideur
-  const client = useQueryClient()
-  const toast = useToast()
-  const [aIsoler, setAIsoler] = useState<LotCible | null>(null)
-  const [aBloquer, setABloquer] = useState<Omit<LotCible, 'uniteBase'> | null>(null)
-  const [aDebloquer, setADebloquer] = useState<StockLotDto | null>(null)
-  const [deblocage, setDeblocage] = useState(false)
 
   const liste = lots.data ?? []
   const central = liste.filter((l) => l.emplacementType === 'CENTRAL')
   const qCentrale = central.reduce((s, l) => s + l.quantite, 0)
   const qTotale = liste.reduce((s, l) => s + l.quantite, 0)
   const valeur = central.reduce((s, l) => s + l.quantite * l.prixAchatUnitaire, 0)
-
-  /** Le blocage porte sur le lot entier : on le propose sur sa première ligne. */
-  const premiereLigne = (l: StockLotDto) => liste.find((x) => x.lotId === l.lotId) === l
-  const centraleDuLot = (lotId: number) => central.filter((x) => x.lotId === lotId).reduce((s, x) => s + x.quantite, 0)
-
-  const debloquer = async () => {
-    if (!aDebloquer) return
-    setDeblocage(true)
-    try {
-      await debloquerLot(aDebloquer.lotId)
-      await Promise.all([client.invalidateQueries({ queryKey: ['stock'] }), client.invalidateQueries({ queryKey: CLES_QUARANTAINE.tout })])
-      toast.succes(t('quarantaine.deblocage.fait', { nom: p.nom, lot: aDebloquer.numeroLot }))
-      setADebloquer(null)
-    } catch (e) {
-      toast.erreur(message(e))
-    } finally {
-      setDeblocage(false)
-    }
-  }
 
   const reimprimer = (l: StockLotDto) =>
     setAImprimer({
@@ -160,7 +127,7 @@ function Detail({ produit: p }: { produit: ProduitDto }) {
                   <th scope="col" className="fin">
                     {t('stock.coutUnitaire')}
                   </th>
-                  {avecActions && (
+                  {peutImprimer && (
                     <th scope="col">
                       <span className="visually-hidden">{t('commun.actions')}</span>
                     </th>
@@ -172,82 +139,28 @@ function Detail({ produit: p }: { produit: ProduitDto }) {
                   <tr key={`${l.lotId}-${l.emplacementId}`}>
                     <td>
                       <EtiquetteLot numero={l.numeroLot} datePeremption={l.datePeremption} />
-                      {l.bloque && (
-                        <span className="sous-texte" title={l.motifBlocage ?? undefined}>
-                          <Badge ton="danger">{t('quarantaine.bloque')}</Badge> {l.motifBlocage}
-                        </span>
-                      )}
                     </td>
                     <td>
                       <DatePeremption iso={l.datePeremption} />
                     </td>
-                    <td>
-                      {l.emplacementType === 'CENTRAL' ? (
-                        <strong>{l.emplacementNom}</strong>
-                      ) : l.emplacementType === 'QUARANTAINE' ? (
-                        <Link to="/quarantaine">{l.emplacementNom}</Link>
-                      ) : (
-                        l.emplacementNom
-                      )}
-                    </td>
+                    <td>{l.emplacementType === 'CENTRAL' ? <strong>{l.emplacementNom}</strong> : l.emplacementNom}</td>
                     <td className="fin">
                       <Quantite n={l.quantite} unite={p.uniteBase} />
                     </td>
                     <td className="fin">{formatMontant(l.prixAchatUnitaire)}</td>
-                    {avecActions && (
+                    {peutImprimer && (
                       <td className="fin">
-                        <div className="actions-lot">
-                          {peutImprimer && (
-                            <Button
-                              taille="petite"
-                              variant="ghost"
-                              onClick={() => reimprimer(l)}
-                              aria-label={t('stock.reimprimerLot', {
-                                lot: l.numeroLot,
-                                emplacement: l.emplacementNom,
-                              })}
-                            >
-                              {t('stock.reimprimer')}
-                            </Button>
-                          )}
-                          {decideur && l.emplacementType === 'CENTRAL' && (
-                            <Button
-                              taille="petite"
-                              variant="ghost"
-                              onClick={() =>
-                                setAIsoler({
-                                  lotId: l.lotId,
-                                  produitNom: p.nom,
-                                  lotNumero: l.numeroLot,
-                                  quantiteMax: l.quantite,
-                                  uniteBase: p.uniteBase,
-                                })
-                              }
-                              aria-label={t('stock.isolerLot', { lot: l.numeroLot })}
-                            >
-                              {t('stock.isoler')}
-                            </Button>
-                          )}
-                          {decideur && premiereLigne(l) && (
-                            <Button
-                              taille="petite"
-                              variant="ghost"
-                              onClick={() =>
-                                l.bloque
-                                  ? setADebloquer(l)
-                                  : setABloquer({
-                                      lotId: l.lotId,
-                                      produitNom: p.nom,
-                                      lotNumero: l.numeroLot,
-                                      quantiteMax: centraleDuLot(l.lotId),
-                                    })
-                              }
-                              aria-label={t(l.bloque ? 'stock.debloquerLot' : 'stock.bloquerLot', { lot: l.numeroLot })}
-                            >
-                              {l.bloque ? t('quarantaine.debloquer') : t('stock.bloquer')}
-                            </Button>
-                          )}
-                        </div>
+                        <Button
+                          taille="petite"
+                          variant="ghost"
+                          onClick={() => reimprimer(l)}
+                          aria-label={t('stock.reimprimerLot', {
+                            lot: l.numeroLot,
+                            emplacement: l.emplacementNom,
+                          })}
+                        >
+                          {t('stock.reimprimer')}
+                        </Button>
                       </td>
                     )}
                   </tr>
@@ -270,17 +183,6 @@ function Detail({ produit: p }: { produit: ProduitDto }) {
       </section>
 
       {aImprimer && <EtiquettesDialog lignes={[aImprimer]} onFermer={() => setAImprimer(null)} />}
-      {aIsoler && <OperationModal type="ISOLEMENT" lot={aIsoler} onClose={() => setAIsoler(null)} />}
-      {aBloquer && <BlocageModal lot={aBloquer} onClose={() => setABloquer(null)} />}
-      <ConfirmDialog
-        open={aDebloquer !== null}
-        titre={t('quarantaine.deblocage.titre')}
-        message={aDebloquer ? t('quarantaine.deblocage.message', { nom: p.nom, lot: aDebloquer.numeroLot }) : ''}
-        libelleConfirmer={t('quarantaine.debloquer')}
-        enCours={deblocage}
-        onConfirmer={debloquer}
-        onAnnuler={() => setADebloquer(null)}
-      />
     </>
   )
 }
