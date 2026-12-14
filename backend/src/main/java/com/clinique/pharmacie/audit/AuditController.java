@@ -27,6 +27,13 @@ class AuditController {
             Long entiteId, String reference, String details) {
     }
 
+    /** Ce qui figure déjà dans le journal, pour proposer des filtres qui donnent un résultat. */
+    record ValeursAuditResponse(List<String> actions, List<String> entites, List<AuteurAudit> utilisateurs) {
+    }
+
+    record AuteurAudit(long id, String nom) {
+    }
+
     private final JdbcClient jdbc;
 
     AuditController(JdbcClient jdbc) {
@@ -82,5 +89,20 @@ class AuditController {
                         rs.getObject("entite_id", Long.class), rs.getString("reference"), rs.getString("details")))
                 .list();
         return new PageResponse<>(contenu, total, pageable.getPageNumber(), pageable.getPageSize());
+    }
+
+    @GetMapping("/api/audit/valeurs")
+    @Transactional(readOnly = true)
+    ValeursAuditResponse valeurs() {
+        List<String> actions = jdbc.sql("select distinct action from journal_audit order by action")
+                .query(String.class).list();
+        List<String> entites = jdbc.sql("select distinct entite from journal_audit order by entite")
+                .query(String.class).list();
+        List<AuteurAudit> utilisateurs = jdbc.sql("""
+                        select u.id, u.nom_complet from app_user u
+                        where exists (select 1 from journal_audit j where j.utilisateur_id = u.id)
+                        order by u.nom_complet""")
+                .query((rs, i) -> new AuteurAudit(rs.getLong("id"), rs.getString("nom_complet"))).list();
+        return new ValeursAuditResponse(actions, entites, utilisateurs);
     }
 }

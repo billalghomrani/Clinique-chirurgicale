@@ -1,5 +1,6 @@
 package com.clinique.pharmacie.fournisseur;
 
+import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.fournisseur.HistoriquePrix.DernierPrix;
 import com.clinique.pharmacie.fournisseur.HistoriquePrix.FournisseurProduit;
@@ -39,14 +40,16 @@ public class TarifService {
     private final HistoriquePrix historique;
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final AuditService audit;
 
     TarifService(TarifIndicatifRepository tarifs, FournisseurRepository fournisseurs, HistoriquePrix historique,
-            JdbcClient jdbc, Clock clock) {
+            JdbcClient jdbc, Clock clock, AuditService audit) {
         this.tarifs = tarifs;
         this.fournisseurs = fournisseurs;
         this.historique = historique;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -63,17 +66,29 @@ public class TarifService {
         if (!produitExiste) {
             throw new NotFoundException("PRODUIT_INTROUVABLE", "Produit introuvable");
         }
+        List<TarifResponse> avant = reponses(fournisseurId, lignes(fournisseurId, produitId));
         TarifIndicatif tarif = tarifs.findByFournisseurIdAndProduitId(fournisseurId, produitId)
                 .orElseGet(() -> new TarifIndicatif(fournisseurId, produitId));
         tarif.changerPrix(prixBoite.setScale(2, RoundingMode.HALF_UP), Instant.now(clock));
         tarifs.saveAndFlush(tarif);
-        return reponses(fournisseurId, lignes(fournisseurId, produitId)).get(0);
+        TarifResponse reponse = reponses(fournisseurId, lignes(fournisseurId, produitId)).get(0);
+        audit.journaliserUtilisateurCourant("MODIFICATION_TARIF", "FOURNISSEUR", fournisseurId,
+                reponse.produitCode(), reponse.produitNom() + " : " + reponse.prixBoite().toPlainString()
+                        + " DA la boîte" + (avant.isEmpty() ? "" : " (avant " + avant.get(0).prixBoite().toPlainString()
+                                + " DA)"));
+        return reponse;
     }
 
     @Transactional
     public void supprimer(long fournisseurId, long produitId) {
         verifierFournisseur(fournisseurId);
+        List<TarifResponse> avant = reponses(fournisseurId, lignes(fournisseurId, produitId));
         tarifs.supprimer(fournisseurId, produitId);
+        if (!avant.isEmpty()) {
+            audit.journaliserUtilisateurCourant("SUPPRESSION_TARIF", "FOURNISSEUR", fournisseurId,
+                    avant.get(0).produitCode(), avant.get(0).produitNom() + " : "
+                            + avant.get(0).prixBoite().toPlainString() + " DA la boîte retiré");
+        }
     }
 
     private void verifierFournisseur(long fournisseurId) {

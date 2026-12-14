@@ -2,6 +2,7 @@
 const TRACES = {
   tableau: 'M3.5 3.5h7v9h-7Z M13.5 3.5h7v5h-7Z M13.5 11.5h7v9h-7Z M3.5 15.5h7v5h-7Z',
   alerte: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5h-15Z M10 21h4',
+  audit: 'M6 3h8.5L19 7.5V21H6Z M14 3v5h5 M9 12.5l1.8 1.8 3.7-3.8 M9 17.5h7',
   seuil: 'M4 20V4 M4 20h16 M7 15l4-5 3 3 5-6 M15 7h4v4',
   matrice: 'M3.5 4h17v16h-17Z M3.5 9.5h17 M3.5 15h17 M9.5 4v16 M15 4v16',
   stock: 'M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z M3 7.5v9L12 21l9-4.5v-9 M12 12v9',

@@ -4,6 +4,7 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 
+import com.clinique.pharmacie.auth.CurrentUser;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -52,5 +53,21 @@ public class AuditService {
                 .param("reference", reference)
                 .param("details", texte)
                 .update();
+    }
+
+    /**
+     * Comme {@link #journaliser}, pour l'utilisateur connecté. Une opération lancée sans utilisateur connecté
+     * (création du premier administrateur au démarrage…) ne laisse pas de ligne : personne n'en est l'auteur.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void journaliserUtilisateurCourant(String action, String entite, Long entiteId, String reference,
+            String details) {
+        long utilisateur;
+        try {
+            utilisateur = CurrentUser.id();
+        } catch (IllegalStateException sansUtilisateur) {
+            return;
+        }
+        journaliser(utilisateur, action, entite, entiteId, reference, details);
     }
 }

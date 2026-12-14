@@ -53,6 +53,7 @@ export const MENU: MenuGroupe[] = [
       { cle: 'personnel', chemin: '/parametres/personnel', icone: 'personnel' },
       { cle: 'seuils', chemin: '/parametres/seuils', icone: 'seuil' },
       { cle: 'utilisateurs', chemin: '/parametres/utilisateurs', icone: 'utilisateur', roles: ['ADMIN'] },
+      { cle: 'audit', chemin: '/parametres/audit', icone: 'audit' },
     ],
   },
 ]

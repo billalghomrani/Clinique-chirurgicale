@@ -53,6 +53,7 @@ import TableauDeBordPage from './features/tableau-de-bord/TableauDeBordPage'
 import AlertesPage from './features/alertes/AlertesPage'
 import MatriceStockPage from './features/stock/MatriceStockPage'
 import SeuilsPage from './features/parametres/SeuilsPage'
+import JournalAuditPage from './features/audit/JournalAuditPage'
 
 export default function App() {
   return (
@@ -93,6 +94,7 @@ export default function App() {
                   <Route path="parametres/personnel" element={<PersonnelPage />} />
                   <Route element={<RequireRole roles={['ADMIN', 'PHARMACIEN']} redirection="/" />}>
                     <Route path="parametres/seuils" element={<SeuilsPage />} />
+                    <Route path="parametres/audit" element={<JournalAuditPage />} />
                   </Route>
                   <Route path="sorties-pharmacies" element={<SortiesPage />} />
                   <Route path="sorties-pharmacies/:id" element={<SortieDetailPage />} />
