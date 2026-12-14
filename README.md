@@ -5,6 +5,24 @@ Application web de gestion de la pharmacie centrale (stock, réceptions, étique
 - Conception : `docs/superpowers/specs/2026-12-08-pharmacie-centrale-design.md`
 - Plan de réalisation : `docs/superpowers/plans/`
 
+- Guide d'utilisation en arabe : `docs/guide-utilisation-ar/guide.html` (PDF : `docs/guide-utilisation-ar.pdf`, à régénérer avec `python docs/guide-utilisation-ar/rendre_guide.py`, qui demande Edge et Playwright)
+
+## Fonctions
+
+| Domaine | Ce que fait l'application |
+|---|---|
+| Achats | Bons de demande aux fournisseurs, comparaison des tarifs, choix du fournisseur, suivi du reçu et du reste à recevoir |
+| Réceptions | Saisie au scanner (DataMatrix GS1 ou code-barres), lots et péremptions, étiquettes pour les boîtes sans lot |
+| Stock central | Stock par lot, mouvements tracés, blocage d'un lot, mise en quarantaine |
+| Pharmacies des blocs | Demandes à la centrale, validation, préparation au scanner (FEFO), transfert, réception et écarts |
+| Sorties | Remise au médecin, à l'infirmier(e), à la sage-femme ou au patient, retours du service, totaux par personne |
+| Retours | Retours des pharmacies vers la centrale ; décision par lot : accepter, quarantaine, détruire, refuser |
+| Inventaires | Inventaire complet ou par catégorie, comptage à l'aveugle ou au scanner, validation et régularisation par la centrale |
+| Tableau de bord | Chiffres clés, courbes, consommation, ruptures, péremptions, non servi ; blocs à ajouter, retirer et réordonner, disposition enregistrée par utilisateur |
+| Alertes et seuils | Ruptures, sous le seuil, péremptions, transferts non réceptionnés, écarts d'inventaire, lots bloqués ; seuils minimum et maximum par pharmacie, quantité suggérée |
+| Traçabilité | Journal d'audit (avant / après) des demandes, validations, achats, réceptions, fiches et comptes, en lecture seule |
+| Interface | Menu repliable, accès rapide à un écran avec Ctrl K, cloche des alertes |
+
 ## Prérequis (développement)
 
 - JDK 17
