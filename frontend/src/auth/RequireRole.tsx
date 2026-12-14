@@ -7,8 +7,7 @@ export default function RequireRole({ roles, redirection }: { roles: Role[]; red
   return aRole(...roles) ? <Outlet /> : <Navigate to={redirection} replace />
 }
 
-/** Page d'accueil : la pharmacie satellite ouvre sa pharmacie, l'équipe centrale le stock. */
+/** Page d'accueil : le tableau de bord, adapté au rôle (pharmacie satellite ou équipe centrale). */
 export function Accueil() {
-  const { aRole } = useAuth()
-  return <Navigate to={aRole('SATELLITE') ? '/ma-pharmacie' : '/stock'} replace />
+  return <Navigate to="/tableau-de-bord" replace />
 }

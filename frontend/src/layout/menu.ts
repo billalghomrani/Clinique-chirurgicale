@@ -12,7 +12,10 @@ export const MENU: MenuGroupe[] = [
   {
     roles: ROLES_CENTRAUX,
     items: [
+      { cle: 'tableauDeBord', chemin: '/tableau-de-bord', icone: 'tableau' },
+      { cle: 'alertes', chemin: '/alertes', icone: 'alerte', compteur: 'alertes' },
       { cle: 'stock', chemin: '/stock', icone: 'stock' },
+      { cle: 'stockPharmacies', chemin: '/stock-pharmacies', icone: 'matrice' },
       { cle: 'achats', chemin: '/achats', icone: 'achat' },
       { cle: 'receptions', chemin: '/receptions', icone: 'reception' },
       { cle: 'produits', chemin: '/produits', icone: 'produit' },
@@ -29,6 +32,8 @@ export const MENU: MenuGroupe[] = [
   {
     roles: ['SATELLITE'],
     items: [
+      { cle: 'tableauDeBord', chemin: '/tableau-de-bord', icone: 'tableau' },
+      { cle: 'alertes', chemin: '/alertes', icone: 'alerte', compteur: 'alertes' },
       { cle: 'maPharmacie', chemin: '/ma-pharmacie', icone: 'pharmacie' },
       { cle: 'demandes', chemin: '/demandes', icone: 'demande' },
       { cle: 'sorties', chemin: '/sorties', icone: 'sortie' },
@@ -46,6 +51,7 @@ export const MENU: MenuGroupe[] = [
       { cle: 'services', chemin: '/parametres/services', icone: 'service', roles: ['ADMIN'] },
       { cle: 'categories', chemin: '/parametres/categories', icone: 'categorie', roles: ['ADMIN'] },
       { cle: 'personnel', chemin: '/parametres/personnel', icone: 'personnel' },
+      { cle: 'seuils', chemin: '/parametres/seuils', icone: 'seuil' },
       { cle: 'utilisateurs', chemin: '/parametres/utilisateurs', icone: 'utilisateur', roles: ['ADMIN'] },
     ],
   },

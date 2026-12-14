@@ -6,6 +6,7 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.clinique.pharmacie.config.ClockConfig;
 import com.clinique.pharmacie.demande.DemandeDtos.CompteursResponse;
@@ -14,6 +15,8 @@ import com.clinique.pharmacie.demande.DemandeDtos.EnvoiEnTransitResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.LotCentralResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
 import com.clinique.pharmacie.tableau.AlerteLectures;
+import com.clinique.pharmacie.tableau.NiveauxStock;
+import com.clinique.pharmacie.tableau.ParametresAlerte;
 import com.clinique.pharmacie.utilisateur.AppUserDetails;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -27,11 +30,16 @@ class DemandeLectures {
     private final JdbcClient jdbc;
     private final Clock clock;
     private final AlerteLectures alertes;
+    private final NiveauxStock niveaux;
+    private final ParametresAlerte parametres;
 
-    DemandeLectures(JdbcClient jdbc, Clock clock, AlerteLectures alertes) {
+    DemandeLectures(JdbcClient jdbc, Clock clock, AlerteLectures alertes, NiveauxStock niveaux,
+            ParametresAlerte parametres) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.alertes = alertes;
+        this.niveaux = niveaux;
+        this.parametres = parametres;
     }
 
     /**
@@ -56,26 +64,68 @@ class DemandeLectures {
     }
 
     /** Produits actifs dont le nom ou le code contient {@code q}, avec la quantité disponible à la centrale. */
-    List<ProduitDemandableResponse> produits(String q) {
+    List<ProduitDemandableResponse> produits(String q, AppUserDetails u) {
         if (q == null || q.isBlank()) {
             return List.of();
         }
-        return jdbc.sql("""
+        return lire(" and (lower(p.nom) like :motif or lower(p.code) like :motif)", " order by lower(p.nom), p.id limit 20",
+                Map.of("motif", "%" + q.strip().toLowerCase(Locale.ROOT) + "%"), u);
+    }
+
+    /** Produits de la pharmacie satellite au seuil minimal ou en dessous, avec la quantité suggérée. */
+    List<ProduitDemandableResponse> suggestions(AppUserDetails u) {
+        List<Long> ids = niveaux.sousSeuil(u.emplacementId(), parametres.lire().couvertureJours()).stream()
+                .map(NiveauxStock.Niveau::produitId).toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return lire(" and p.id in (:ids)", " order by lower(p.nom), p.id", Map.of("ids", ids), u);
+    }
+
+    private List<ProduitDemandableResponse> lire(String filtre, String ordre, Map<String, Object> params,
+            AppUserDetails u) {
+        LocalDate jour = LocalDate.now(clock);
+        boolean satellite = u.estSatellite();
+        String pharmacie = !satellite ? "" : """
+                , coalesce((select sum(st.quantite) from stock st join lot l on l.id = st.lot_id
+                            where l.produit_id = p.id and st.emplacement_id = :emplacement and not l.bloque
+                              and l.date_peremption >= :jour), 0) as qp,
+                  coalesce((select sum(m.quantite) from mouvement m join lot l on l.id = m.lot_id
+                            where l.produit_id = p.id and m.type = 'SORTIE' and m.source_id = :emplacement
+                              and m.date_mouvement >= :depuis), 0) as conso,
+                  se.seuil_min, se.seuil_max""";
+        String jointure = !satellite ? ""
+                : " left join seuil_emplacement se on se.produit_id = p.id and se.emplacement_id = :emplacement";
+        var requete = jdbc.sql("""
                         select p.id, p.code, p.nom, p.forme_dosage, p.unite_base, p.unites_par_boite,
                                coalesce((select sum(st.quantite)
                                          from stock st
                                          join lot l on l.id = st.lot_id
                                          join emplacement e on e.id = st.emplacement_id
-                                         where l.produit_id = p.id and e.type = 'CENTRAL'), 0) as qc
-                        from produit p
-                        where p.actif and (lower(p.nom) like :motif or lower(p.code) like :motif)
-                        order by lower(p.nom), p.id
-                        limit 20""")
-                .param("motif", "%" + q.strip().toLowerCase(Locale.ROOT) + "%")
-                .query((rs, i) -> new ProduitDemandableResponse(rs.getLong("id"), rs.getString("code"),
-                        rs.getString("nom"), rs.getString("forme_dosage"), rs.getString("unite_base"),
-                        rs.getInt("unites_par_boite"), rs.getLong("qc")))
-                .list();
+                                         where l.produit_id = p.id and e.type = 'CENTRAL'), 0) as qc""" + pharmacie
+                        + " from produit p" + jointure + " where p.actif" + filtre + ordre)
+                .params(params);
+        if (satellite) {
+            requete = requete.param("emplacement", u.emplacementId()).param("jour", jour)
+                    .param("depuis", NiveauxStock.debutJour(jour.minusDays(30)));
+        }
+        int couverture = satellite ? parametres.lire().couvertureJours() : 0;
+        return requete.query((rs, i) -> {
+            Long qp = null;
+            Integer min = null;
+            Integer max = null;
+            Long suggeree = null;
+            if (satellite) {
+                qp = rs.getLong("qp");
+                min = (Integer) rs.getObject("seuil_min");
+                max = (Integer) rs.getObject("seuil_max");
+                suggeree = min == null || min == 0 && max == null ? null
+                        : NiveauxStock.suggestion(qp, min, max, rs.getLong("conso"), couverture);
+            }
+            return new ProduitDemandableResponse(rs.getLong("id"), rs.getString("code"), rs.getString("nom"),
+                    rs.getString("forme_dosage"), rs.getString("unite_base"), rs.getInt("unites_par_boite"),
+                    rs.getLong("qc"), qp, min, max, suggeree);
+        }).list();
     }
 
     /** Écarts de réception pas encore traités, les plus anciens d'abord. */

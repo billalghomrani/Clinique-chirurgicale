@@ -303,6 +303,27 @@ class TableauIntegrationTest {
     }
 
     @Test
+    void demandeAideeParLesSeuils() throws Exception {
+        ecrire(users.pharmacien(), "/api/seuils/" + bloc + "/" + serum, "{\"seuilMin\":10,\"seuilMax\":40}")
+                .andExpect(status().isOk());
+        // Le bloc a 8 sérums (seuil 10, maximum 40) : 32 suggérés ; 100 gants sans seuil : rien.
+        lire(users.satellite(bloc), "/api/demandes/suggestions")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].nom").value("Sérum salé 500 ml"))
+                .andExpect(jsonPath("$[0].quantitePharmacie").value(8))
+                .andExpect(jsonPath("$[0].quantiteCentrale").value(30))
+                .andExpect(jsonPath("$[0].quantiteSuggeree").value(32));
+        lire(users.satellite(bloc), "/api/demandes/produits?q=gants")
+                .andExpect(jsonPath("$[0].quantitePharmacie").value(100))
+                .andExpect(jsonPath("$[0].seuilMin").doesNotExist())
+                .andExpect(jsonPath("$[0].quantiteSuggeree").doesNotExist());
+        lire(users.pharmacien(), "/api/demandes/produits?q=sérum")
+                .andExpect(jsonPath("$[0].quantitePharmacie").doesNotExist());
+        lire(users.pharmacien(), "/api/demandes/suggestions").andExpect(status().isForbidden());
+    }
+
+    @Test
     void parametresDAlerte() throws Exception {
         lire(users.pharmacien(), "/api/parametres/alertes").andExpect(jsonPath("$.peremptionJours").value(90));
         String corps = "{\"peremptionJours\":30,\"transfertJours\":3,\"ecartInventaireJours\":15,\"couvertureJours\":7}";

@@ -62,3 +62,32 @@
   justify-content: flex-end;
   gap: var(--space-1);
 }
+
+/* Stock de toutes les pharmacies */
+.matrice th[scope='row'] {
+  font-weight: 400;
+  text-align: start;
+}
+
+.matrice-cellule {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.matrice-cellule.rupture {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.matrice-cellule.faible {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.matrice-legende {
+  margin-block: var(--space-3);
+}

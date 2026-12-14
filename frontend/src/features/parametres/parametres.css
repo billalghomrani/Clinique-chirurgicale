@@ -118,3 +118,18 @@
     position: static;
   }
 }
+
+/* Seuils d'alerte et délais */
+.seuils-aide {
+  margin-block-end: var(--space-3);
+}
+
+.seuils-delais {
+  margin-block-start: var(--space-6);
+}
+
+.seuils-delais-champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-4);
+}

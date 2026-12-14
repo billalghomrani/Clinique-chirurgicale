@@ -35,8 +35,9 @@ export const CLES = {
 }
 
 export const useServices = () => useQuery({ queryKey: CLES.services, queryFn: () => apiFetch<ServiceDto[]>('/api/services') })
-export const useEmplacements = () =>
-  useQuery({ queryKey: CLES.emplacements, queryFn: () => apiFetch<EmplacementDto[]>('/api/emplacements') })
+/** {@code enabled} à faux pour une pharmacie satellite, qui n'a pas accès à la liste des emplacements. */
+export const useEmplacements = (enabled = true) =>
+  useQuery({ queryKey: CLES.emplacements, queryFn: () => apiFetch<EmplacementDto[]>('/api/emplacements'), enabled })
 export const useCategories = () =>
   useQuery({ queryKey: CLES.categories, queryFn: () => apiFetch<CategorieDto[]>('/api/categories') })
 export const useUtilisateurs = () =>

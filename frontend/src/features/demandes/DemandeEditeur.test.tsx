@@ -113,4 +113,45 @@ describe('DemandeEditeur', () => {
     expect(screen.getByRole('button', { name: 'Envoyer à la pharmacie centrale' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
   })
+
+  it('ajoute les produits sous le seuil avec la quantité suggérée, sans toucher aux lignes déjà saisies', async () => {
+    const fetchMock = mockFetch({
+      'GET /api/demandes/produits': () => json(200, [SERINGUE]),
+      'GET /api/demandes/suggestions': () =>
+        json(200, [
+          { ...SERINGUE, quantitePharmacie: 40, seuilMin: 100, seuilMax: 300, quantiteSuggeree: 260 },
+          {
+            produitId: 9,
+            code: 'P00009',
+            nom: 'Compresse stérile',
+            formeDosage: null,
+            uniteBase: 'pièce',
+            unitesParBoite: 1,
+            quantiteCentrale: 500,
+            quantitePharmacie: 0,
+            seuilMin: 20,
+            seuilMax: null,
+            quantiteSuggeree: 40,
+          },
+        ]),
+      'POST /api/demandes': () => json(201, brouillon),
+    })
+    afficher()
+    const user = userEvent.setup()
+    await choisirSeringue(user)
+    await saisir(user, screen.getByLabelText('Quantité, Seringue 5 ml'), '150')
+    await user.click(screen.getByRole('button', { name: 'Ajouter les produits sous le seuil' }))
+
+    expect(await screen.findByLabelText('Quantité, Compresse stérile')).toHaveValue('40')
+    expect(screen.getByLabelText('Quantité, Seringue 5 ml')).toHaveValue('150')
+    expect(screen.getByText('Mon stock : 0 pièce (seuil 20 pièces)')).toBeInTheDocument()
+    expect(await screen.findByText('1 produit sous le seuil ajouté.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await waitFor(() => expect(appels(fetchMock, 'POST', '/api/demandes')).toHaveLength(1))
+    expect(JSON.parse(String((appels(fetchMock, 'POST', '/api/demandes')[0][1] as RequestInit).body)).lignes).toEqual([
+      { produitId: 3, quantite: 150 },
+      { produitId: 9, quantite: 40 },
+    ])
+  })
 })

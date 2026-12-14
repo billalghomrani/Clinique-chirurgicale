@@ -100,12 +100,17 @@ export type ProduitDemandableDto = {
   uniteBase: string
   unitesParBoite: number
   quantiteCentrale: number
+  /** Champs suivants : pour une pharmacie seulement (null côté centrale). */
+  quantitePharmacie?: number | null
+  seuilMin?: number | null
+  seuilMax?: number | null
+  quantiteSuggeree?: number | null
 }
 
 export type DemandeReq = { urgent: boolean; note: string | null; lignes: { produitId: number; quantite: number }[] }
 
 /** Nombres affichés en pastille dans le menu, selon le rôle de la personne connectée. */
-export type CompteursDto = { aTraiter: number; aReceptionner: number; ecarts: number; retours: number; inventaires: number }
+export type CompteursDto = { aTraiter: number; aReceptionner: number; ecarts: number; retours: number; inventaires: number; alertes?: number }
 
 export type DemandesParams = { aTraiter?: boolean; statuts?: StatutDemande[]; emplacementId?: number; page?: number; size?: number }
 
@@ -232,3 +237,6 @@ export const useEnvoisEnTransit = () =>
 /** Règle un écart : la quantité manquante revient au stock central, ou sort comme perte (motif requis). */
 export const traiterEcart = (ligneEnvoiId: number, req: { traitement: TraitementEcart; motif: string | null }) =>
   apiFetch<{ demandeId: number; statut: StatutDemande }>(`/api/ecarts/${ligneEnvoiId}/traiter`, { method: 'POST', json: req })
+
+/** Produits de la pharmacie sous leur seuil, avec la quantité suggérée pour revenir au niveau voulu. */
+export const chargerSuggestions = () => apiFetch<ProduitDemandableDto[]>('/api/demandes/suggestions')

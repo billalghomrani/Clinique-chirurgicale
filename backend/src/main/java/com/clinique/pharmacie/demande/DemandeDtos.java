@@ -108,8 +108,13 @@ public final class DemandeDtos {
             int nombreLignes) {
     }
 
+    /**
+     * Produit à demander. Pour une pharmacie satellite : son disponible, ses seuils et la quantité suggérée pour
+     * revenir au seuil maximal (cahier des charges §6, étape 17) ; null pour la centrale.
+     */
     public record ProduitDemandableResponse(long produitId, String code, String nom, String formeDosage,
-            String uniteBase, int unitesParBoite, long quantiteCentrale) {
+            String uniteBase, int unitesParBoite, long quantiteCentrale, Long quantitePharmacie, Integer seuilMin,
+            Integer seuilMax, Long quantiteSuggeree) {
     }
 
     /** Pastilles du menu : à traiter et écarts (centrale), à réceptionner (pharmacie satellite). */

@@ -68,7 +68,11 @@
     "retours": "Retours",
     "retoursPharmacies": "Retours des pharmacies",
     "quarantaine": "Quarantaine",
-    "inventaires": "Inventaires"
+    "inventaires": "Inventaires",
+    "tableauDeBord": "Tableau de bord",
+    "alertes": "Alertes",
+    "stockPharmacies": "Stock des pharmacies",
+    "seuils": "Seuils d’alerte"
   },
   "scan": {
     "label": "Lecture de code-barres",
@@ -569,7 +573,14 @@
       "enregistree": "Brouillon enregistré.",
       "envoyer": "Envoyer à la pharmacie centrale",
       "envoyee": "Demande {{numero}} envoyée à la pharmacie centrale.",
-      "sansLigne": "Ajoutez au moins un produit."
+      "sansLigne": "Ajoutez au moins un produit.",
+      "ajouterSousSeuil": "Ajouter les produits sous le seuil",
+      "ajouterSousSeuilAide": "Avec la quantité suggérée pour revenir au niveau voulu ; vous pouvez la modifier.",
+      "aucuneSuggestion": "Aucun autre produit sous le seuil.",
+      "suggestionsAjoutees_one": "{{count}} produit sous le seuil ajouté.",
+      "suggestionsAjoutees_other": "{{count}} produits sous le seuil ajoutés.",
+      "monStock": "Mon stock : {{quantite}}",
+      "monStockSeuil": "Mon stock : {{quantite}} (seuil {{seuil}})"
     },
     "traitements": {
       "RETOUR_CENTRAL": "Retourné au stock central",
@@ -965,7 +976,10 @@
     "INVENTAIRE_NON_SOUMIS": "Seul un inventaire soumis peut être renvoyé au comptage.",
     "COMPTAGE_INCOMPLET": "Tous les lots doivent être comptés avant de soumettre l'inventaire.",
     "MOTIF_ECART_REQUIS": "Chaque écart doit avoir une raison avant la validation.",
-    "LOT_HORS_INVENTAIRE": "Ce lot n'appartient pas à la catégorie inventoriée."
+    "LOT_HORS_INVENTAIRE": "Ce lot n'appartient pas à la catégorie inventoriée.",
+    "SEUIL_MAX_INVALIDE": "Le maximum doit être supérieur ou égal au minimum.",
+    "PERIODE_INVALIDE": "La période doit compter entre 1 et 366 jours, la date de début avant la date de fin.",
+    "BLOC_INVALIDE": "Ce bloc n’existe pas ou figure déjà sur le tableau de bord."
   },
   "sorties": {
     "titre": "Sorties",
@@ -1519,6 +1533,267 @@
       "titre": "Annuler l'inventaire",
       "aide": "Le stock ne sera pas modifié. Indiquez pourquoi l'inventaire est abandonné.",
       "bouton": "Annuler l'inventaire"
+    }
+  },
+  "tableau": {
+    "titre": "Tableau de bord",
+    "intro": "Vue d’ensemble de la pharmacie centrale et des pharmacies des blocs.",
+    "introSatellite": "Vue d’ensemble de {{nom}}.",
+    "periodeDu": "Période du {{du}} au {{au}}.",
+    "periode": "Période",
+    "periodes": {
+      "7": "7 jours",
+      "30": "30 jours",
+      "90": "3 mois",
+      "365": "12 mois",
+      "perso": "Personnalisée"
+    },
+    "du": "Du",
+    "au": "Au",
+    "datesInvalides": "La date de fin doit suivre la date de début.",
+    "pharmacie": "Pharmacie",
+    "toutes": "Toutes les pharmacies",
+    "centrale": "centrale",
+    "vide": "Rien à afficher pour cette période.",
+    "produit": "Produit",
+    "quantite": "Quantité",
+    "date": "Date",
+    "voirAlertes": "Voir toutes les alertes",
+    "voirTableau": "Afficher les valeurs",
+    "masquerTableau": "Masquer les valeurs",
+    "aideCourbes": "Flèches gauche et droite pour lire chaque date.",
+    "blocs": {
+      "INDICATEURS": "Chiffres clés",
+      "ALERTES": "Alertes",
+      "VALEUR_PHARMACIES": "Valeur du stock par pharmacie",
+      "EVOLUTION": "Évolution des flux",
+      "CONSOMMATION_PHARMACIES": "Consommation par pharmacie",
+      "TOP_PRODUITS": "Produits les plus consommés",
+      "RUPTURES": "À réapprovisionner",
+      "PEREMPTIONS": "Péremptions proches",
+      "NON_SERVIS": "Quantités demandées non servies",
+      "DEMANDES": "Demandes en cours"
+    },
+    "perso": {
+      "personnaliser": "Personnaliser",
+      "titre": "Personnaliser le tableau de bord",
+      "aide": "Retirez les blocs inutiles, changez leur ordre avec les flèches, ajoutez ceux qui manquent, puis enregistrez. Ce réglage ne vaut que pour votre compte.",
+      "ajouter": "Ajouter « {{bloc}} »",
+      "tousAffiches": "Tous les blocs sont affichés.",
+      "retirer": "Retirer",
+      "retirerBloc": "Retirer le bloc {{bloc}}",
+      "monter": "Monter le bloc {{bloc}}",
+      "descendre": "Descendre le bloc {{bloc}}",
+      "enregistrer": "Enregistrer la disposition",
+      "enregistre": "Disposition du tableau de bord enregistrée.",
+      "retablir": "Disposition par défaut",
+      "retabli": "Disposition par défaut rétablie.",
+      "aucunBloc": "Aucun bloc affiché",
+      "aucunBlocTexte": "Personnalisez le tableau de bord pour y ajouter des blocs."
+    },
+    "indicateurs": {
+      "valeurStock": "Valeur du stock disponible",
+      "produitsEnStock_one": "{{count}} produit en stock",
+      "produitsEnStock_other": "{{count}} produits en stock",
+      "consommation": "Consommation de la période",
+      "variation": "{{variation}} par rapport à la période précédente",
+      "pasDeComparaison": "Pas de consommation sur la période précédente",
+      "sorties_one": "{{count}} sortie, {{quantite}} unités",
+      "sorties_other": "{{count}} sorties, {{quantite}} unités",
+      "ruptures": "Ruptures",
+      "sousSeuil_one": "{{count}} autre produit sous le seuil",
+      "sousSeuil_other": "{{count}} autres produits sous le seuil",
+      "peremptionProche": "Lots proches de la péremption",
+      "lotsValeur": "Valeur : {{valeur}}",
+      "perimes": "Lots périmés",
+      "perimesValeur": "Périmé : {{valeur}} · bloqué : {{bloque}}",
+      "demandes": "Demandes à traiter",
+      "mesDemandes": "Mes demandes en cours",
+      "demandesDetail": "{{attente}} à valider, {{preparer}} à préparer, {{transit}} en route",
+      "tauxService": "Taux de service",
+      "tauxServiceDetail": "{{accorde}} unités accordées sur {{demande}} demandées",
+      "tauxServiceVide": "Aucune demande traitée sur la période",
+      "flux": "Reçu des fournisseurs",
+      "recuCentrale": "Reçu de la pharmacie centrale",
+      "envoye": "Envoyé aux pharmacies : {{valeur}}",
+      "repartition": "Répartition de la valeur du stock",
+      "centrale": "Pharmacie centrale",
+      "satellites": "Pharmacies des blocs",
+      "transit": "En transit",
+      "quarantaine": "En quarantaine, hors stock disponible : {{valeur}}"
+    },
+    "alertes": {
+      "aucune": "Aucune alerte",
+      "aucuneTexte": "Tout est en ordre pour l’instant."
+    },
+    "valeur": {
+      "titre": "Valeur",
+      "ruptures_one": "{{count}} rupture",
+      "ruptures_other": "{{count}} ruptures",
+      "faibles_one": "{{count}} sous le seuil",
+      "faibles_other": "{{count}} sous le seuil",
+      "perime": "périmé {{valeur}}",
+      "bloque": "bloqué {{valeur}}",
+      "lots_one": "{{count}} lot",
+      "lots_other": "{{count}} lots"
+    },
+    "evolution": {
+      "sorties": "Sorties (patients et services)",
+      "receptions": "Réceptions fournisseurs",
+      "envois": "Envois aux pharmacies",
+      "recuCentrale": "Reçu de la centrale",
+      "granularites": {
+        "JOUR": "Valeurs par jour, au prix d’achat.",
+        "SEMAINE": "Valeurs par semaine, au prix d’achat.",
+        "MOIS": "Valeurs par mois, au prix d’achat."
+      }
+    },
+    "consommation": {
+      "vide": "Aucune sortie sur la période.",
+      "detail_one": "{{count}} sortie, {{quantite}} unités",
+      "detail_other": "{{count}} sorties, {{quantite}} unités"
+    },
+    "top": {
+      "vide": "Aucune sortie sur la période."
+    },
+    "ruptures": {
+      "vide": "Aucun produit sous son seuil.",
+      "disponible": "Disponible",
+      "rupture": "Rupture",
+      "faible": "Sous le seuil",
+      "surSeuil": "{{disponible}} pour un seuil de {{seuil}}",
+      "conso": "Consommé sur 30 jours",
+      "suggestion": "À commander"
+    },
+    "peremptions": {
+      "vide": "Aucun lot proche de la péremption.",
+      "lot": "Lot",
+      "date": "Péremption",
+      "perime": "Périmé",
+      "jours_one": "dans {{count}} jour",
+      "jours_other": "dans {{count}} jours"
+    },
+    "nonServis": {
+      "vide": "Toutes les quantités demandées ont été servies.",
+      "demandes_one": "{{count}} demande",
+      "demandes_other": "{{count}} demandes",
+      "demande": "Demandé",
+      "accorde": "Accordé",
+      "nonServi": "Non servi",
+      "motif": "Motif principal",
+      "motifs": {
+        "STOCK_INSUFFISANT": "Stock insuffisant",
+        "RUPTURE": "Rupture",
+        "AUTRE": "Autre",
+        "REFUS": "Demande refusée"
+      }
+    },
+    "demandes": {
+      "vide": "Aucune demande en cours.",
+      "date": "Envoyée le"
+    }
+  },
+  "alertes": {
+    "titre": "Alertes",
+    "intro": "Ce qui demande une action : ruptures, péremptions, demandes, transferts et écarts d’inventaire. Chaque ligne mène à l’écran où agir.",
+    "toutes": "Toutes",
+    "type": "Type d’alerte",
+    "objet": "Concerne",
+    "pharmacie": "Pharmacie",
+    "detail": "Détail",
+    "lot": "lot {{numero}}",
+    "vide": "Aucune alerte",
+    "videTexte": "Rien ne demande votre attention pour l’instant.",
+    "types": {
+      "RUPTURE": "Rupture",
+      "STOCK_FAIBLE": "Sous le seuil",
+      "PERIME": "Périmé",
+      "PEREMPTION_PROCHE": "Péremption proche",
+      "NOUVELLE_DEMANDE": "Nouvelle demande",
+      "TRANSFERT_NON_RECEPTIONNE": "Transfert non réceptionné",
+      "ECART_INVENTAIRE": "Écart d’inventaire",
+      "STOCK_BLOQUE": "Stock bloqué"
+    },
+    "gravites": {
+      "CRITIQUE": "Critique",
+      "ATTENTION": "À surveiller",
+      "INFO": "Information"
+    },
+    "details": {
+      "stock": "{{quantite}} {{unite}} pour un seuil de {{seuil}}",
+      "suggestion": "Quantité suggérée : {{quantite}} {{unite}}",
+      "perimeDepuis_one": "périmé depuis {{count}} jour",
+      "perimeDepuis_other": "périmé depuis {{count}} jours",
+      "dans_one": "dans {{count}} jour",
+      "dans_other": "dans {{count}} jours",
+      "quantite": "{{quantite}} {{unite}}",
+      "expedie_one": "Expédié il y a {{count}} jour",
+      "expedie_other": "Expédié il y a {{count}} jours",
+      "ecarts_one": "{{count}} écart, inventaire validé le {{date}}",
+      "ecarts_other": "{{count}} écarts, inventaire validé le {{date}}",
+      "recue": "Reçue le {{date}}"
+    }
+  },
+  "matrice": {
+    "titre": "Stock des pharmacies",
+    "intro": "Le stock disponible de chaque produit dans toutes les pharmacies, avec le réservé, le transit et la quarantaine.",
+    "alerteUniquement": "Sous le seuil dans au moins une pharmacie",
+    "produit": "Produit",
+    "total": "Total disponible",
+    "reserve": "Réservé",
+    "transit": "En transit",
+    "quarantaine": "Quarantaine",
+    "rupture": "(rupture)",
+    "faible": "(sous le seuil)",
+    "seuil": "seuil {{seuil}}",
+    "perime": "{{quantite}} périmé",
+    "bloque": "{{quantite}} bloqué",
+    "vide": "Aucun produit ne correspond.",
+    "legende": "Disponible = hors lots périmés et bloqués. Fond rouge : rupture ; fond orange : sous le seuil. Réservé : accordé aux demandes validées, pas encore expédié."
+  },
+  "seuils": {
+    "titre": "Seuils d’alerte",
+    "intro": "Le minimum qui déclenche l’alerte et le maximum visé au réapprovisionnement, pour chaque produit et chaque pharmacie.",
+    "pharmacie": "Pharmacie",
+    "produit": "Produit",
+    "disponible": "Disponible",
+    "conso": "Consommé sur 30 jours",
+    "min": "Seuil minimum",
+    "max": "Stock maximum",
+    "etat": "État",
+    "suggestion": "À commander",
+    "deLaFiche": "seuil de la fiche produit",
+    "etats": {
+      "RUPTURE": "Rupture",
+      "FAIBLE": "Sous le seuil",
+      "OK": "Suffisant",
+      "SANS_SEUIL": "Sans seuil"
+    },
+    "aideCentrale": "Sans réglage ici, la pharmacie centrale reprend le seuil minimum de la fiche produit.",
+    "aideSatellite": "Une pharmacie des blocs n’a de seuil que pour les produits réglés ici.",
+    "vide": "Aucun produit ne correspond.",
+    "modifierDe": "Modifier les seuils de {{nom}}",
+    "fenetre": "Seuils de {{nom}}",
+    "contexte": "Disponible : {{disponible}} {{unite}} · consommé sur 30 jours : {{conso}} {{unite}}",
+    "minAide": "En unités. L’alerte se déclenche quand le disponible descend à ce niveau ; 0 = pas d’alerte.",
+    "maxAide": "Facultatif. Niveau visé par la quantité suggérée ; sans maximum, deux fois le minimum ou la couverture de consommation.",
+    "nombreRequis": "Saisissez un nombre entier.",
+    "enregistre": "Seuils de {{nom}} enregistrés.",
+    "retabli": "Seuils de {{nom}} rétablis.",
+    "retablirFiche": "Reprendre le seuil de la fiche",
+    "supprimer": "Supprimer le seuil",
+    "delais": {
+      "titre": "Délais des alertes",
+      "peremptionJours": "Péremption proche (jours)",
+      "peremptionJoursAide": "Alerte quand un lot périme dans ce délai.",
+      "transfertJours": "Transfert non réceptionné (jours)",
+      "transfertJoursAide": "Alerte quand un envoi n’est pas réceptionné après ce délai.",
+      "ecartInventaireJours": "Écarts d’inventaire (jours)",
+      "ecartInventaireJoursAide": "Durée d’affichage d’un inventaire validé avec écarts.",
+      "couvertureJours": "Couverture visée (jours)",
+      "couvertureJoursAide": "Jours de consommation que la quantité suggérée doit couvrir.",
+      "entre": "Entre 1 et {{max}}.",
+      "adminSeulement": "Seul l’administrateur peut modifier ces délais."
     }
   }
 }

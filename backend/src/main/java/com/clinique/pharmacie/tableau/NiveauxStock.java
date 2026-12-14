@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  * le plus grand ; la décision reste à l'utilisateur.
  */
 @Component
-class NiveauxStock {
+public class NiveauxStock {
 
     /** Seuil effectif : celui de la pharmacie, sinon celui du produit pour la centrale. */
     static final String SEUILS = """
@@ -46,11 +46,11 @@ class NiveauxStock {
             )
             """;
 
-    record Niveau(long produitId, String produitCode, String produitNom, String uniteBase, long emplacementId,
+    public record Niveau(long produitId, String produitCode, String produitNom, String uniteBase, long emplacementId,
             String emplacement, String emplacementType, long disponible, int seuilMin, Integer seuilMax,
             long consommation30j, long quantiteSuggeree) {
 
-        boolean rupture() {
+        public boolean rupture() {
             return disponible == 0;
         }
     }
@@ -64,7 +64,7 @@ class NiveauxStock {
     }
 
     /** Produits au seuil ou en dessous (seuil &gt; 0), ruptures d'abord. */
-    List<Niveau> sousSeuil(Long emplacementId, int couvertureJours) {
+    public List<Niveau> sousSeuil(Long emplacementId, int couvertureJours) {
         LocalDate jour = LocalDate.now(clock);
         String filtre = emplacementId == null ? "" : " and s.emplacement_id = :emplacement";
         var requete = jdbc.sql("with " + SEUILS + """
@@ -94,12 +94,12 @@ class NiveauxStock {
         }).list();
     }
 
-    static long suggestion(long disponible, int min, Integer max, long conso30j, int couvertureJours) {
+    public static long suggestion(long disponible, int min, Integer max, long conso30j, int couvertureJours) {
         long cible = max != null ? max : Math.max(2L * min, (long) Math.ceil(conso30j * couvertureJours / 30.0));
         return Math.max(cible - disponible, 0);
     }
 
-    static OffsetDateTime debutJour(LocalDate jour) {
+    public static OffsetDateTime debutJour(LocalDate jour) {
         return jour.atStartOfDay(ClockConfig.ZONE).toOffsetDateTime();
     }
 }

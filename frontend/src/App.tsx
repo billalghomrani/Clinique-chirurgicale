@@ -49,6 +49,10 @@ import InventairesPage from './features/inventaires/InventairesPage'
 import RetourDetailPage from './features/retours/RetourDetailPage'
 import RetourEditeur from './features/retours/RetourEditeur'
 import RetoursPage from './features/retours/RetoursPage'
+import TableauDeBordPage from './features/tableau-de-bord/TableauDeBordPage'
+import AlertesPage from './features/alertes/AlertesPage'
+import MatriceStockPage from './features/stock/MatriceStockPage'
+import SeuilsPage from './features/parametres/SeuilsPage'
 
 export default function App() {
   return (
@@ -64,6 +68,7 @@ export default function App() {
                 <Route element={<RequireRole roles={ROLES_CENTRAUX} redirection="/ma-pharmacie" />}>
                   <Route path="stock" element={<StockPage />} />
                   <Route path="stock/produits/:id" element={<StockProduitPage />} />
+                  <Route path="stock-pharmacies" element={<MatriceStockPage />} />
                   <Route path="mouvements" element={<MouvementsPage />} />
                   <Route path="achats" element={<BonsPage />} />
                   <Route path="achats/nouveau" element={<BonEditeur />} />
@@ -86,6 +91,9 @@ export default function App() {
                   <Route path="parametres/categories" element={<CategoriesPage />} />
                   <Route path="parametres/utilisateurs" element={<UtilisateursPage />} />
                   <Route path="parametres/personnel" element={<PersonnelPage />} />
+                  <Route element={<RequireRole roles={['ADMIN', 'PHARMACIEN']} redirection="/" />}>
+                    <Route path="parametres/seuils" element={<SeuilsPage />} />
+                  </Route>
                   <Route path="sorties-pharmacies" element={<SortiesPage />} />
                   <Route path="sorties-pharmacies/:id" element={<SortieDetailPage />} />
                   <Route path="retours-pharmacies" element={<RetoursPage />} />
@@ -107,6 +115,8 @@ export default function App() {
                   <Route path="a-receptionner" element={<AReceptionnerPage />} />
                   <Route path="a-receptionner/:id" element={<ReceptionEnvoiPage />} />
                 </Route>
+                <Route path="tableau-de-bord" element={<TableauDeBordPage />} />
+                <Route path="alertes" element={<AlertesPage />} />
                 <Route path="inventaires" element={<InventairesPage />} />
                 <Route path="inventaires/:id" element={<InventaireDetailPage />} />
                 <Route path="*" element={<PageIntrouvable />} />
