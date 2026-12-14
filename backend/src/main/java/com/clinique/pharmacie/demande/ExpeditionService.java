@@ -99,6 +99,10 @@ public class ExpeditionService {
                 throw new BusinessException(HttpStatus.CONFLICT, "LOT_PERIME",
                         "Le lot " + lot.getNumero() + " de " + ligne.getProduit().getNom() + " est périmé");
             }
+            if (lot.isBloque()) {
+                throw new BusinessException(HttpStatus.CONFLICT, "LOT_BLOQUE",
+                        "Le lot " + lot.getNumero() + " de " + ligne.getProduit().getNom() + " est bloqué");
+            }
             if (!paires.add(List.of(ligne.getId(), lot.getId()))) {
                 throw new BusinessException(HttpStatus.BAD_REQUEST, "LIGNES_EN_DOUBLE",
                         "Le lot " + lot.getNumero() + " apparaît plusieurs fois");

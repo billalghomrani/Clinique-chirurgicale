@@ -100,7 +100,7 @@ class StockLectures {
     /** Lots en stock d'un produit, par emplacement, dans l'ordre de sortie (péremption la plus proche d'abord). */
     List<StockLotResponse> detailProduit(long produitId) {
         return jdbc.sql("""
-                        select l.id, l.numero, l.date_peremption, l.prix_achat_unitaire,
+                        select l.id, l.numero, l.date_peremption, l.prix_achat_unitaire, l.bloque, l.motif_blocage,
                                e.id as emplacement_id, e.nom as emplacement_nom, e.type, st.quantite
                         from stock st
                         join lot l on l.id = st.lot_id
@@ -111,7 +111,8 @@ class StockLectures {
                 .query((rs, i) -> new StockLotResponse(rs.getLong("id"), rs.getString("numero"),
                         rs.getObject("date_peremption", LocalDate.class), rs.getLong("emplacement_id"),
                         rs.getString("emplacement_nom"), EmplacementType.valueOf(rs.getString("type")),
-                        rs.getInt("quantite"), rs.getBigDecimal("prix_achat_unitaire")))
+                        rs.getInt("quantite"), rs.getBigDecimal("prix_achat_unitaire"), rs.getBoolean("bloque"),
+                        rs.getString("motif_blocage")))
                 .list();
     }
 

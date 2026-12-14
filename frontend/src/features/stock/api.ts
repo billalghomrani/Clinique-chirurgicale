@@ -22,9 +22,12 @@ export type StockLotDto = {
   datePeremption: string
   emplacementId: number
   emplacementNom: string
-  emplacementType: 'CENTRAL' | 'TRANSIT' | 'SATELLITE'
+  emplacementType: 'CENTRAL' | 'TRANSIT' | 'SATELLITE' | 'QUARANTAINE'
   quantite: number
   prixAchatUnitaire: number
+  /** Lot bloqué (rappel, doute qualité) : ni envoyé ni remis. */
+  bloque: boolean
+  motifBlocage: string | null
 }
 
 export type MouvementType =
@@ -38,6 +41,12 @@ export type MouvementType =
   | 'RECEPTION_ENVOI'
   | 'RETOUR_TRANSIT'
   | 'PERTE_TRANSIT'
+  | 'SORTIE'
+  | 'RETOUR_PHARMACIE'
+  | 'RETOUR_ACCEPTE'
+  | 'RETOUR_REFUSE'
+  | 'ISOLEMENT'
+  | 'LIBERATION'
 
 export type MouvementDto = {
   id: number

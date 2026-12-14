@@ -95,12 +95,13 @@ public class StructureService {
                 .toList();
     }
 
-    /** Ordre d'affichage : la pharmacie centrale, puis « En transit », puis les pharmacies satellites. */
+    /** Ordre d'affichage : la pharmacie centrale, puis « En transit » et la quarantaine, puis les pharmacies satellites. */
     private static int rang(EmplacementType type) {
         return switch (type) {
             case CENTRAL -> 0;
             case TRANSIT -> 1;
-            case SATELLITE -> 2;
+            case QUARANTAINE -> 2;
+            case SATELLITE -> 3;
         };
     }
 

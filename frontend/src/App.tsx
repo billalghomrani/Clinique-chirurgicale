@@ -43,6 +43,10 @@ import PersonnelPage from './features/parametres/PersonnelPage'
 import SortieDetailPage from './features/sorties/SortieDetailPage'
 import SortieEditeur from './features/sorties/SortieEditeur'
 import SortiesPage from './features/sorties/SortiesPage'
+import QuarantainePage from './features/quarantaine/QuarantainePage'
+import RetourDetailPage from './features/retours/RetourDetailPage'
+import RetourEditeur from './features/retours/RetourEditeur'
+import RetoursPage from './features/retours/RetoursPage'
 
 export default function App() {
   return (
@@ -82,6 +86,9 @@ export default function App() {
                   <Route path="parametres/personnel" element={<PersonnelPage />} />
                   <Route path="sorties-pharmacies" element={<SortiesPage />} />
                   <Route path="sorties-pharmacies/:id" element={<SortieDetailPage />} />
+                  <Route path="retours-pharmacies" element={<RetoursPage />} />
+                  <Route path="retours-pharmacies/:id" element={<RetourDetailPage />} />
+                  <Route path="quarantaine" element={<QuarantainePage />} />
                 </Route>
                 <Route element={<RequireRole roles={['SATELLITE']} redirection="/" />}>
                   <Route path="ma-pharmacie" element={<MaPharmaciePage />} />
@@ -92,6 +99,9 @@ export default function App() {
                   <Route path="sorties" element={<SortiesPage />} />
                   <Route path="sorties/nouvelle" element={<SortieEditeur />} />
                   <Route path="sorties/:id" element={<SortieDetailPage />} />
+                  <Route path="retours" element={<RetoursPage />} />
+                  <Route path="retours/nouveau" element={<RetourEditeur />} />
+                  <Route path="retours/:id" element={<RetourDetailPage />} />
                   <Route path="a-receptionner" element={<AReceptionnerPage />} />
                   <Route path="a-receptionner/:id" element={<ReceptionEnvoiPage />} />
                 </Route>

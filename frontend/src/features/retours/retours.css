@@ -1,0 +1,96 @@
+/* Retours vers la pharmacie centrale : saisie par la pharmacie satellite, décisions de la centrale */
+
+.table-retour td {
+  vertical-align: top;
+}
+
+.table-retour select,
+.table-retour input:not(.champ-quantite) {
+  inline-size: 100%;
+  min-inline-size: 10rem;
+}
+
+.decisions-retour {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision-retour {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(20rem, 1.4fr);
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+@media (width < 60rem) {
+  .decision-retour {
+    grid-template-columns: 1fr;
+  }
+}
+
+.decision-retour-produit {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.decision-retour-faits {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.decision-retour-faits div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.decision-retour-faits dt {
+  min-inline-size: 6rem;
+  color: var(--color-text-muted);
+}
+
+.decision-retour-faits dd {
+  margin: 0;
+}
+
+.decision-retour-choix .segments {
+  margin-block-end: var(--space-2);
+}
+
+.decision-retour-choix .sous-texte {
+  margin-block: var(--space-1);
+}
+
+.segment.desactive {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.decision-retour-motif {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.decision-retour-motif input {
+  font-weight: 400;
+}
+
+.liste-simple {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.liste-simple li + li {
+  margin-block-start: var(--space-1);
+}

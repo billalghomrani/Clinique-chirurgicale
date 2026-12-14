@@ -24,7 +24,8 @@ public final class StockDtos {
     }
 
     public record StockLotResponse(long lotId, String numeroLot, LocalDate datePeremption, long emplacementId,
-            String emplacementNom, EmplacementType emplacementType, int quantite, BigDecimal prixAchatUnitaire) {
+            String emplacementNom, EmplacementType emplacementType, int quantite, BigDecimal prixAchatUnitaire,
+            boolean bloque, String motifBlocage) {
     }
 
     public record MouvementResponse(long id, OffsetDateTime date, MouvementType type, long produitId,

@@ -41,7 +41,7 @@ class DemandeLectures {
                         from stock st
                         join lot l on l.id = st.lot_id
                         join emplacement e on e.id = st.emplacement_id
-                        where e.type = 'CENTRAL' and st.quantite > 0 and l.date_peremption >= :aujourdhui
+                        where e.type = 'CENTRAL' and st.quantite > 0 and l.date_peremption >= :aujourdhui and not l.bloque
                           and l.produit_id in (select produit_id from ligne_demande where demande_id = :demande)
                         order by l.produit_id, l.date_peremption, l.id""")
                 .param("aujourdhui", LocalDate.now(clock))
@@ -131,7 +131,7 @@ class DemandeLectures {
         if (u.estSatellite()) {
             long aReceptionner = jdbc.sql("select count(*) from demande where emplacement_id = ? and statut = 'EXPEDIEE'")
                     .param(u.emplacementId()).query(Long.class).single();
-            return new CompteursResponse(0, aReceptionner, 0);
+            return new CompteursResponse(0, aReceptionner, 0, 0);
         }
         long aTraiter = jdbc.sql("select count(*) from demande where statut in ('ENVOYEE', 'VALIDEE')")
                 .query(Long.class).single();
@@ -139,6 +139,7 @@ class DemandeLectures {
                         select count(*) from ligne_envoi
                         where quantite_recue is not null and quantite_recue < quantite_envoyee and traitement is null""")
                 .query(Long.class).single();
-        return new CompteursResponse(aTraiter, 0, ecarts);
+        long retours = jdbc.sql("select count(*) from retour where statut = 'ENVOYE'").query(Long.class).single();
+        return new CompteursResponse(aTraiter, 0, ecarts, retours);
     }
 }

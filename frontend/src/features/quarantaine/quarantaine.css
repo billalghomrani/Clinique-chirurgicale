@@ -1,0 +1,53 @@
+/* Quarantaine et lots bloqués */
+
+.cartes-resume {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.carte-resume {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.carte-resume.alerte {
+  border-inline-start-color: var(--color-warning);
+}
+
+.carte-resume.danger {
+  border-inline-start-color: var(--color-danger);
+}
+
+.carte-resume-titre {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.carte-resume-valeur {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.repartition-lot {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.repartition-lot .alerte {
+  color: var(--color-danger);
+}

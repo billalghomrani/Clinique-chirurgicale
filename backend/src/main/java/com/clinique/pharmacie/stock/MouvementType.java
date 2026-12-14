@@ -16,5 +16,15 @@ public enum MouvementType {
     /** En transit → sortie : écart réglé par « Déclarer une perte ». */
     PERTE_TRANSIT,
     /** Pharmacie satellite → sortie : remise à un médecin, un(e) infirmier(e), une sage-femme ou un patient. */
-    SORTIE
+    SORTIE,
+    /** Pharmacie satellite → en transit : retour vers la centrale, en attente de décision. */
+    RETOUR_PHARMACIE,
+    /** En transit → pharmacie centrale : retour accepté. */
+    RETOUR_ACCEPTE,
+    /** En transit → pharmacie satellite : retour refusé, rendu à la pharmacie. */
+    RETOUR_REFUSE,
+    /** Pharmacie centrale ou en transit → quarantaine. */
+    ISOLEMENT,
+    /** Quarantaine → pharmacie centrale. */
+    LIBERATION
 }

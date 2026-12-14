@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**", "/api/demandes/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/codes/decoder").authenticated()
                         .requestMatchers("/api/sorties/**").authenticated()
+                        .requestMatchers("/api/retours/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/personnel").authenticated()
                         .requestMatchers("/api/ma-pharmacie/**").hasRole("SATELLITE")
                         .requestMatchers("/api/**").hasAnyRole("ADMIN", "PHARMACIEN", "PREPARATEUR", "CONSULTATION")

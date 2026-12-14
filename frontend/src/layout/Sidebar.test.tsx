@@ -90,7 +90,7 @@ describe('Sidebar', () => {
   it('compte les envois à réceptionner', async () => {
     mockFetch({
       'GET /api/etablissement': () => json(200, { nomCourt: 'Rose des Sables', logoVersion: 3 }),
-      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 0, aReceptionner: 2, ecarts: 0 }),
+      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 0, aReceptionner: 2, ecarts: 0, retours: 0 }),
     })
     afficher('SATELLITE', '/ma-pharmacie')
     const lien = await screen.findByRole('link', { name: 'À réceptionner 2 en attente' })
@@ -100,7 +100,7 @@ describe('Sidebar', () => {
   it('compte les demandes et les écarts à traiter, sans pastille à zéro', async () => {
     mockFetch({
       'GET /api/etablissement': () => json(200, { nomCourt: 'Rose des Sables', logoVersion: 3 }),
-      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 3, aReceptionner: 0, ecarts: 1 }),
+      'GET /api/demandes/compteurs': () => json(200, { aTraiter: 3, aReceptionner: 0, ecarts: 1, retours: 0 }),
     })
     afficher('PHARMACIEN')
     const demandes = await screen.findByRole('link', { name: 'Demandes des pharmacies 3 en attente' })
