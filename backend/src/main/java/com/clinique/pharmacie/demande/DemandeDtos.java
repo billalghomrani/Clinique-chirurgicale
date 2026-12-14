@@ -113,6 +113,7 @@ public final class DemandeDtos {
     }
 
     /** Pastilles du menu : à traiter et écarts (centrale), à réceptionner (pharmacie satellite). */
-    public record CompteursResponse(long aTraiter, long aReceptionner, long ecarts, long retours, long inventaires) {
+    public record CompteursResponse(long aTraiter, long aReceptionner, long ecarts, long retours, long inventaires,
+            long alertes) {
     }
 }

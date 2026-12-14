@@ -13,6 +13,7 @@ import com.clinique.pharmacie.demande.DemandeDtos.EcartResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.EnvoiEnTransitResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.LotCentralResponse;
 import com.clinique.pharmacie.demande.DemandeDtos.ProduitDemandableResponse;
+import com.clinique.pharmacie.tableau.AlerteLectures;
 import com.clinique.pharmacie.utilisateur.AppUserDetails;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -25,10 +26,12 @@ class DemandeLectures {
 
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final AlerteLectures alertes;
 
-    DemandeLectures(JdbcClient jdbc, Clock clock) {
+    DemandeLectures(JdbcClient jdbc, Clock clock, AlerteLectures alertes) {
         this.jdbc = jdbc;
         this.clock = clock;
+        this.alertes = alertes;
     }
 
     /**
@@ -125,7 +128,7 @@ class DemandeLectures {
 
     /**
      * Centrale : demandes à traiter (envoyées ou validées), écarts de réception non traités,
-     * retours à décider et inventaires à valider.
+     * retours à décider et inventaires à valider. Pour tous : les alertes critiques (ruptures, lots périmés).
      * Pharmacie satellite : ses envois expédiés, à réceptionner, et ses inventaires renvoyés au comptage.
      */
     CompteursResponse compteurs(AppUserDetails u) {
@@ -136,7 +139,7 @@ class DemandeLectures {
                             select count(*) from inventaire
                             where emplacement_id = ? and statut = 'EN_COURS' and motif_renvoi is not null""")
                     .param(u.emplacementId()).query(Long.class).single();
-            return new CompteursResponse(0, aReceptionner, 0, 0, renvoyes);
+            return new CompteursResponse(0, aReceptionner, 0, 0, renvoyes, alertes.critiques(u));
         }
         long aTraiter = jdbc.sql("select count(*) from demande where statut in ('ENVOYEE', 'VALIDEE')")
                 .query(Long.class).single();
@@ -147,6 +150,6 @@ class DemandeLectures {
         long retours = jdbc.sql("select count(*) from retour where statut = 'ENVOYE'").query(Long.class).single();
         long inventaires = jdbc.sql("select count(*) from inventaire where statut = 'SOUMIS'").query(Long.class)
                 .single();
-        return new CompteursResponse(aTraiter, 0, ecarts, retours, inventaires);
+        return new CompteursResponse(aTraiter, 0, ecarts, retours, inventaires, alertes.critiques(u));
     }
 }
