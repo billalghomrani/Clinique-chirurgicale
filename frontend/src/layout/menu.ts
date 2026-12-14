@@ -57,3 +57,10 @@ export const MENU: MenuGroupe[] = [
     ],
   },
 ]
+
+/** Les groupes et entrées du menu que ce rôle peut ouvrir. */
+export function menuVisible(aRole: (...roles: Role[]) => boolean): MenuGroupe[] {
+  return MENU.filter((g) => !g.roles || aRole(...g.roles))
+    .map((g) => ({ ...g, items: g.items.filter((item) => !item.roles || aRole(...item.roles)) }))
+    .filter((g) => g.items.length > 0)
+}

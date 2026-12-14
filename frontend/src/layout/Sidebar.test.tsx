@@ -6,7 +6,7 @@ import { AuthContext, type AuthValeur, type Role } from '../auth/AuthContext'
 import { json, mockFetch } from '../test/fetchMock'
 import Sidebar from './Sidebar'
 
-function afficher(role: Role, route = '/stock') {
+function afficher(role: Role, route = '/stock', reduit?: boolean, onBasculer?: () => void) {
   const valeur: AuthValeur = {
     me: {
       id: 1,
@@ -26,7 +26,7 @@ function afficher(role: Role, route = '/stock') {
     <QueryClientProvider client={client}>
       <AuthContext.Provider value={valeur}>
         <MemoryRouter initialEntries={[route]}>
-          <Sidebar />
+          <Sidebar reduit={reduit} onBasculer={onBasculer} />
         </MemoryRouter>
       </AuthContext.Provider>
     </QueryClientProvider>,
@@ -109,5 +109,17 @@ describe('Sidebar', () => {
     expect(within(ecarts).getByText('1')).toHaveClass('sidebar-badge')
     expect(document.querySelectorAll('.sidebar-badge')).toHaveLength(2)
     expect(screen.queryByRole('link', { name: 'À réceptionner' })).not.toBeInTheDocument()
+  })
+
+  it('se replie en gardant le nom de chaque lien pour les lecteurs d’écran et en infobulle', async () => {
+    const basculer = vi.fn()
+    afficher('PHARMACIEN', '/stock', true, basculer)
+    const lien = screen.getByRole('link', { name: 'Stock' })
+    expect(lien).toHaveAttribute('title', 'Stock')
+    const bouton = screen.getByRole('button', { name: 'Déplier le menu' })
+    expect(bouton).toHaveAttribute('aria-expanded', 'false')
+    bouton.click()
+    expect(basculer).toHaveBeenCalledOnce()
+    expect(document.querySelector('.sidebar')).toHaveClass('sidebar--reduite')
   })
 })

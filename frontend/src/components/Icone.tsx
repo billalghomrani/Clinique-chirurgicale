@@ -1,5 +1,8 @@
 /** Pictogrammes au trait (couleur du texte courant). */
 const TRACES = {
+  menu: 'M4 6.5h16 M4 12h16 M4 17.5h16',
+  cloche: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z M10 20.5a2 2 0 0 0 4 0',
+  aller: 'M4 12h14 M13 6.5 18.5 12 13 17.5',
   tableau: 'M3.5 3.5h7v9h-7Z M13.5 3.5h7v5h-7Z M13.5 11.5h7v9h-7Z M3.5 15.5h7v5h-7Z',
   alerte: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5h-15Z M10 21h4',
   audit: 'M6 3h8.5L19 7.5V21H6Z M14 3v5h5 M9 12.5l1.8 1.8 3.7-3.8 M9 17.5h7',

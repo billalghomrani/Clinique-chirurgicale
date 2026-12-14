@@ -73,7 +73,9 @@
     "alertes": "Alertes",
     "stockPharmacies": "Stock des pharmacies",
     "seuils": "Seuils d’alerte",
-    "audit": "Journal d’audit"
+    "audit": "Journal d’audit",
+    "replier": "Replier le menu",
+    "deplier": "Déplier le menu"
   },
   "scan": {
     "label": "Lecture de code-barres",
@@ -1885,5 +1887,14 @@
       "ETABLISSEMENT": "Établissement",
       "PARAMETRE": "Paramètres"
     }
+  },
+  "navigation": {
+    "allerA": "Aller à…",
+    "titre": "Aller à un écran",
+    "champ": "Nom de l’écran",
+    "aide": "Tapez quelques lettres : stock, demandes, seuils…",
+    "aucun": "Aucun écran ne porte ce nom.",
+    "alertesN_one": "Alertes : {{count}} à traiter",
+    "alertesN_other": "Alertes : {{count}} à traiter"
   }
 }
