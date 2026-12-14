@@ -124,14 +124,19 @@ class DemandeLectures {
     }
 
     /**
-     * Centrale : demandes à traiter (envoyées ou validées) et écarts de réception non traités.
-     * Pharmacie satellite : ses envois expédiés, à réceptionner.
+     * Centrale : demandes à traiter (envoyées ou validées), écarts de réception non traités,
+     * retours à décider et inventaires à valider.
+     * Pharmacie satellite : ses envois expédiés, à réceptionner, et ses inventaires renvoyés au comptage.
      */
     CompteursResponse compteurs(AppUserDetails u) {
         if (u.estSatellite()) {
             long aReceptionner = jdbc.sql("select count(*) from demande where emplacement_id = ? and statut = 'EXPEDIEE'")
                     .param(u.emplacementId()).query(Long.class).single();
-            return new CompteursResponse(0, aReceptionner, 0, 0);
+            long renvoyes = jdbc.sql("""
+                            select count(*) from inventaire
+                            where emplacement_id = ? and statut = 'EN_COURS' and motif_renvoi is not null""")
+                    .param(u.emplacementId()).query(Long.class).single();
+            return new CompteursResponse(0, aReceptionner, 0, 0, renvoyes);
         }
         long aTraiter = jdbc.sql("select count(*) from demande where statut in ('ENVOYEE', 'VALIDEE')")
                 .query(Long.class).single();
@@ -140,6 +145,8 @@ class DemandeLectures {
                         where quantite_recue is not null and quantite_recue < quantite_envoyee and traitement is null""")
                 .query(Long.class).single();
         long retours = jdbc.sql("select count(*) from retour where statut = 'ENVOYE'").query(Long.class).single();
-        return new CompteursResponse(aTraiter, 0, ecarts, retours);
+        long inventaires = jdbc.sql("select count(*) from inventaire where statut = 'SOUMIS'").query(Long.class)
+                .single();
+        return new CompteursResponse(aTraiter, 0, ecarts, retours, inventaires);
     }
 }

@@ -44,6 +44,8 @@ import SortieDetailPage from './features/sorties/SortieDetailPage'
 import SortieEditeur from './features/sorties/SortieEditeur'
 import SortiesPage from './features/sorties/SortiesPage'
 import QuarantainePage from './features/quarantaine/QuarantainePage'
+import InventaireDetailPage from './features/inventaires/InventaireDetailPage'
+import InventairesPage from './features/inventaires/InventairesPage'
 import RetourDetailPage from './features/retours/RetourDetailPage'
 import RetourEditeur from './features/retours/RetourEditeur'
 import RetoursPage from './features/retours/RetoursPage'
@@ -105,6 +107,8 @@ export default function App() {
                   <Route path="a-receptionner" element={<AReceptionnerPage />} />
                   <Route path="a-receptionner/:id" element={<ReceptionEnvoiPage />} />
                 </Route>
+                <Route path="inventaires" element={<InventairesPage />} />
+                <Route path="inventaires/:id" element={<InventaireDetailPage />} />
                 <Route path="*" element={<PageIntrouvable />} />
               </Route>
             </Route>

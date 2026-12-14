@@ -105,7 +105,7 @@ export type ProduitDemandableDto = {
 export type DemandeReq = { urgent: boolean; note: string | null; lignes: { produitId: number; quantite: number }[] }
 
 /** Nombres affichés en pastille dans le menu, selon le rôle de la personne connectée. */
-export type CompteursDto = { aTraiter: number; aReceptionner: number; ecarts: number; retours: number }
+export type CompteursDto = { aTraiter: number; aReceptionner: number; ecarts: number; retours: number; inventaires: number }
 
 export type DemandesParams = { aTraiter?: boolean; statuts?: StatutDemande[]; emplacementId?: number; page?: number; size?: number }
 

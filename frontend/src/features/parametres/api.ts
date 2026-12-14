@@ -4,7 +4,7 @@ import type { Role } from '../../auth/AuthContext'
 
 export type UniteDto = { id: number; nom: string; actif: boolean; emplacementId: number }
 export type ServiceDto = { id: number; nom: string; actif: boolean; unites: UniteDto[] }
-export type EmplacementDto = { id: number; type: 'CENTRAL' | 'TRANSIT' | 'SATELLITE'; nom: string; actif: boolean }
+export type EmplacementDto = { id: number; type: 'CENTRAL' | 'TRANSIT' | 'SATELLITE' | 'QUARANTAINE'; nom: string; actif: boolean }
 export type CategorieDto = { id: number; nom: string; actif: boolean }
 export type UtilisateurDto = {
   id: number

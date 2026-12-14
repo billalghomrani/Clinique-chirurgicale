@@ -69,6 +69,9 @@ export default function TableMouvements({ mouvements, sansProduit, satellite }: 
                     {t('mouvements.voirRetour')}
                   </Link>
                 )}
+                {m.documentType === 'INVENTAIRE' && m.documentId != null && (
+                  <Link to={`/inventaires/${m.documentId}`}>{t('mouvements.voirInventaire')}</Link>
+                )}
                 {m.documentType === 'QUARANTAINE' && !satellite && (
                   <Link to="/quarantaine">{t('mouvements.voirQuarantaine')}</Link>
                 )}

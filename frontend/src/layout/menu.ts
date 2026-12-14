@@ -23,6 +23,7 @@ export const MENU: MenuGroupe[] = [
       { cle: 'sortiesPharmacies', chemin: '/sorties-pharmacies', icone: 'sortie' },
       { cle: 'retoursPharmacies', chemin: '/retours-pharmacies', icone: 'retour', compteur: 'retours' },
       { cle: 'quarantaine', chemin: '/quarantaine', icone: 'quarantaine' },
+      { cle: 'inventaires', chemin: '/inventaires', icone: 'inventaire', compteur: 'inventaires' },
     ],
   },
   {
@@ -32,6 +33,7 @@ export const MENU: MenuGroupe[] = [
       { cle: 'demandes', chemin: '/demandes', icone: 'demande' },
       { cle: 'sorties', chemin: '/sorties', icone: 'sortie' },
       { cle: 'retours', chemin: '/retours', icone: 'retour' },
+      { cle: 'inventaires', chemin: '/inventaires', icone: 'inventaire', compteur: 'inventaires' },
       { cle: 'aReceptionner', chemin: '/a-receptionner', icone: 'transfert', compteur: 'aReceptionner' },
       { cle: 'mesMouvements', chemin: '/ma-pharmacie/mouvements', icone: 'mouvement' },
     ],
