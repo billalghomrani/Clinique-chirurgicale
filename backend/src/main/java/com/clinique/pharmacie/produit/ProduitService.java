@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
+import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.categorie.Categorie;
 import com.clinique.pharmacie.categorie.CategorieRepository;
 import com.clinique.pharmacie.code.BarcodeDecoder;
@@ -31,11 +32,28 @@ public class ProduitService {
     private final ProduitRepository produits;
     private final CodeFabricantRepository codes;
     private final CategorieRepository categories;
+    private final AuditService audit;
 
-    ProduitService(ProduitRepository produits, CodeFabricantRepository codes, CategorieRepository categories) {
+    ProduitService(ProduitRepository produits, CodeFabricantRepository codes, CategorieRepository categories,
+            AuditService audit) {
         this.produits = produits;
         this.codes = codes;
         this.categories = categories;
+        this.audit = audit;
+    }
+
+    /** Type d'objet des lignes du journal d'audit écrites pour un produit. */
+    static final String DOCUMENT_AUDIT = "PRODUIT";
+
+    /** Les champs d'une fiche produit qui comptent pour le journal d'audit. */
+    private static String decrire(Produit p) {
+        return p.getCode() + " " + p.getNom()
+                + (p.getFormeDosage() == null ? "" : ", " + p.getFormeDosage())
+                + ", " + p.getUnitesParBoite() + " " + p.getUniteBase() + "/boîte"
+                + ", seuil min " + p.getSeuilMin()
+                + ", prix d'achat " + (p.getPrixAchat() == null ? "–" : p.getPrixAchat().toPlainString())
+                + ", prix d'usage " + (p.getPrixUsage() == null ? "–" : p.getPrixUsage().toPlainString())
+                + (p.isActif() ? "" : ", désactivé");
     }
 
     @Transactional(readOnly = true)
@@ -75,12 +93,16 @@ public class ProduitService {
                 }
             }
         }
-        return ProduitResponse.of(produits.save(p));
+        Produit cree = produits.save(p);
+        audit.journaliserUtilisateurCourant("CREATION_PRODUIT", DOCUMENT_AUDIT, cree.getId(), cree.getCode(),
+                decrire(cree));
+        return ProduitResponse.of(cree);
     }
 
     @Transactional
     public ProduitResponse modifier(long id, ProduitRequest req) {
         Produit p = trouver(id);
+        String avant = decrire(p);
         String code = normaliserCode(req.code());
         if (produits.existsByCodeAndIdNot(code, id)) {
             throw codeExiste();
@@ -89,6 +111,11 @@ public class ProduitService {
         appliquer(p, req);
         if (req.actif() != null) {
             p.setActif(req.actif());
+        }
+        String apres = decrire(p);
+        if (!apres.equals(avant)) {
+            audit.journaliserUtilisateurCourant("MODIFICATION_PRODUIT", DOCUMENT_AUDIT, id, p.getCode(),
+                    "Avant : " + avant + "\nAprès : " + apres);
         }
         return ProduitResponse.of(p);
     }

@@ -210,7 +210,7 @@
   </div>
   <div class="couverture-bas">
     <span>لصيادلة المصحة والمحضّرين والصيدليات الفرعية ومسؤول البرنامج</span>
-    <span>الإصدار 3 — ديسمبر 2026</span>
+    <span>الإصدار 4 — ديسمبر 2026</span>
   </div>
 </section>
 
@@ -240,8 +240,17 @@
     <li><span class="n">16</span><span class="t">في الصيدلية الفرعية: الاستلام بالمسح</span><span class="p" data-p="19"></span></li>
     <li class="sous">مسح العلب، الوحدات بلا علبة، تأكيد الاستلام وأسباب الفروق</li>
     <li><span class="n">17</span><span class="t">في المركزية: الفروق والإرساليات غير المستلمة</span><span class="p" data-p="20"></span></li>
-    <li><span class="n">18</span><span class="t">ضبط قارئ الأكواد</span><span class="p" data-p="11"></span></li>
-    <li><span class="n">19</span><span class="t">مشاكل شائعة وحلولها</span><span class="p" data-p="13"></span></li>
+    <li><span class="n">18</span><span class="t">لوحة القيادة وتخصيصها</span><span class="p" data-p="21"></span></li>
+    <li class="sous">الفترة والصيدلية، البلوكات والمنحنيات، إضافة بلوك أو حذفه أو تغيير ترتيبه</li>
+    <li><span class="n">19</span><span class="t">التنبيهات وعتبات التنبيه</span><span class="p" data-p="22"></span></li>
+    <li><span class="n">20</span><span class="t">مخزون كل الصيدليات</span><span class="p" data-p="23"></span></li>
+    <li><span class="n">21</span><span class="t">الصرف من الصيدلية الفرعية وإرجاع المصلحة</span><span class="p" data-p="24"></span></li>
+    <li><span class="n">22</span><span class="t">المرتجعات نحو الصيدلية المركزية</span><span class="p" data-p="25"></span></li>
+    <li><span class="n">23</span><span class="t">الحجر واللوتات المحظورة</span><span class="p" data-p="26"></span></li>
+    <li><span class="n">24</span><span class="t">الجرد</span><span class="p" data-p="27"></span></li>
+    <li><span class="n">25</span><span class="t">سجل التدقيق</span><span class="p" data-p="28"></span></li>
+    <li><span class="n">26</span><span class="t">ضبط قارئ الأكواد</span><span class="p" data-p="11"></span></li>
+    <li><span class="n">27</span><span class="t">مشاكل شائعة وحلولها</span><span class="p" data-p="13"></span></li>
   </ol>
 </section>
 
@@ -252,7 +261,7 @@
 
 <div class="encadre astuce">
   <span class="titre">كيف تقرأ هذا الدليل</span>
-  <p>واجهة البرنامج بالفرنسية حالياً، لذلك نكتب أسماء الأزرار والخانات كما تظهر على الشاشة، مثل <span class="fr">«Nouvelle réception»</span>، حتى تجدها بسهولة. الصور مأخوذة من البرنامج نفسه ببيانات تجريبية.</p>
+  <p>واجهة البرنامج بالفرنسية حالياً، لذلك نكتب أسماء الأزرار والخانات كما تظهر على الشاشة، مثل <span class="fr">«Nouvelle réception»</span>، حتى تجدها بسهولة. الصور مأخوذة من البرنامج نفسه ببيانات تجريبية. الفصول من 18 إلى 25 جديدة في هذا الإصدار، وصورها تُضاف لاحقاً، وقد تختلف ألوان القائمة قليلاً عن الصور القديمة.</p>
   <p>إذا كنت محضّراً وتريد البدء بسرعة: اقرأ الفصلين 2 و5، ثم بطاقة الاستلام السريعة في الصفحة <span data-p="12"></span>. وإذا كنت صيدلياً فابدأ بالفصل 4 لطلب السلع من الموردين.</p>
   <p>وإذا كنت تعمل في صيدلية فرعية (صيدلية بلوك): اقرأ الفصل 11 لمراحل الطلب، ثم الفصول 12 و13 و16.</p>
 </div>
@@ -291,7 +300,7 @@
 <ol class="etapes">
   <li>افتح المتصفح واكتب عنوان البرنامج الذي يعطيك إياه المسؤول، مثل <code>http://10.236.7.101:8080</code>.</li>
   <li>اكتب اسم المستخدم في <span class="fr">«Nom d'utilisateur»</span> وكلمة المرور في <span class="fr">«Mot de passe»</span>، ثم اضغط <span class="fr">«Se connecter»</span>.</li>
-  <li>تظهر شاشة المخزون، وهي الشاشة الرئيسية.</li>
+  <li>تظهر لوحة القيادة، وهي الشاشة الرئيسية (الفصل 18).</li>
 </ol>
 <figure class="moyen"><img src="imgc/01-connexion.png" alt=""><figcaption>شاشة الدخول</figcaption></figure>
 <ul>
@@ -309,12 +318,15 @@
 <p>تتكون كل شاشة من ثلاثة أجزاء:</p>
 <ul>
   <li><b>القائمة الجانبية</b> (الشريط الأزرق الداكن): للتنقل بين أقسام البرنامج. القسم المفتوح يظهر مضاءً. في أعلاها شعار المؤسسة واسمها المختصر.</li>
-  <li><b>الشريط العلوي</b>: تاريخ اليوم، اسمك ودورك، وزر الخروج.</li>
+  <li><b>الشريط العلوي</b>: تاريخ اليوم، زر البحث السريع <span class="fr">«Aller à…»</span>، جرس التنبيهات مع عددها، الحرفان الأولان من اسمك مع اسمك ودورك، وزر الخروج.</li>
   <li><b>المحتوى</b>: الشاشة التي تعمل عليها.</li>
 </ul>
 <table>
   <tr><th style="width:26%">عنصر القائمة</th><th>ما تجده فيه</th></tr>
+  <tr><td><span class="fr">Tableau de bord</span></td><td>لوحة القيادة: الأرقام الأساسية والمنحنيات، ويمكن تخصيصها (الفصل 18).</td></tr>
+  <tr><td><span class="fr">Alertes</span></td><td>كل ما يحتاج إلى عمل: انقطاع، قرب الصلاحية، طلبات، إرساليات، فروق جرد (الفصل 19).</td></tr>
   <tr><td><span class="fr">Stock</span></td><td>الكميات الموجودة لكل منتج، ولوتاته، وأقرب تاريخ صلاحية.</td></tr>
+  <tr><td><span class="fr">Stock des pharmacies</span></td><td>مخزون كل منتج في كل الصيدليات في جدول واحد (الفصل 20).</td></tr>
   <tr><td><span class="fr">Bons de demande</span></td><td>سندات الطلب المرسلة إلى الموردين وحالة كل منها: ما وصل وما بقي.</td></tr>
   <tr><td><span class="fr">Réceptions</span></td><td>استلام جديد، وسجل كل الاستلامات السابقة.</td></tr>
   <tr><td><span class="fr">Produits</span></td><td>بطاقات المنتجات وأكواد المصنع المربوطة بها.</td></tr>
@@ -322,11 +334,21 @@
   <tr><td><span class="fr">Mouvements</span></td><td>سجل كل حركات المخزون: من، متى، ماذا، كم.</td></tr>
   <tr><td><span class="fr">Demandes des pharmacies</span></td><td>طلبات الصيدليات الفرعية: تأكيدها وتحضيرها وإرسالها (الفصلان 14 و15).</td></tr>
   <tr><td><span class="fr">Écarts</span></td><td>الفروق بين ما أُرسل وما وصل، والإرساليات التي لم تُستلم بعد (الفصل 17).</td></tr>
-  <tr><td><span class="fr">Paramètres</span></td><td>للمسؤول فقط: معلومات المؤسسة وشعارها، المصالح والبلوكات، الفئات، المستخدمون.</td></tr>
+  <tr><td><span class="fr">Sorties des pharmacies</span></td><td>ما صرفته كل صيدلية فرعية، ولمن، ولأي مريض (الفصل 21).</td></tr>
+  <tr><td><span class="fr">Retours des pharmacies</span></td><td>ما أرجعته الصيدليات الفرعية، والقرار لكل لوت (الفصل 22).</td></tr>
+  <tr><td><span class="fr">Quarantaine</span></td><td>الحجر واللوتات المحظورة (الفصل 23).</td></tr>
+  <tr><td><span class="fr">Inventaires</span></td><td>الجرد والمصادقة على فروقه (الفصل 24).</td></tr>
+  <tr><td><span class="fr">Paramètres</span></td><td>معلومات المؤسسة وشعارها، المصالح والبلوكات، الفئات، المستخدمون (للمسؤول)، والطاقم الطبي وعتبات التنبيه وسجل التدقيق (للصيدلي والمسؤول).</td></tr>
 </table>
 <div class="encadre astuce">
   <span class="titre">أرقام الانتظار</span>
   <p>الرقم الأصفر بجانب <span class="fr">«Demandes des pharmacies»</span> هو عدد الطلبات التي تنتظر تأكيداً أو تحضيراً، وبجانب <span class="fr">«Écarts»</span> عدد الفروق التي تنتظر الصيدلي. يُحدَّث كل دقيقة، ويختفي حين لا يبقى شيء. ولحساب الصيدلية الفرعية قائمة خاصة به (الفصل 12).</p>
+</div>
+
+<div class="encadre astuce">
+  <span class="titre">التنقل السريع وطي القائمة</span>
+  <p>اضغط <span class="fr">Ctrl K</span> (أو زر <span class="fr">«Aller à…»</span>) واكتب بعض حروف اسم الشاشة، ثم <span class="fr">Entrée</span>، لتنتقل إليها مباشرة دون البحث في القائمة. والسهمان للأعلى والأسفل يختاران بين النتائج.</p>
+  <p>الزر في أعلى القائمة الجانبية يطويها فلا تبقى إلا الأيقونات، فيتسع مكان العمل. اضغط عليه مرة أخرى لفتحها. يتذكر المتصفح اختيارك.</p>
 </div>
 
 <!-- ============ 4 ============ -->
@@ -467,7 +489,7 @@
 <h3><span class="num">5.5</span>كود غير مقروء</h3>
 <p>إذا لم يُفهم الكود تظهر رسالة برتقالية تعرض ما وصل من القارئ:</p>
 <figure><img src="imgc/13-code-illisible.png" alt=""><figcaption>رسالة «Code non reconnu» مع النص الذي أرسله القارئ</figcaption></figure>
-<p>أعد المسح. إذا كان النص المعروض لا يشبه الأرقام المطبوعة على العلبة (مثلاً رموز <code>&amp;é"</code> بدل <code>123</code>) فالقارئ غير مضبوط على لوحة المفاتيح الفرنسية AZERTY. راجع الفصل 18.</p>
+<p>أعد المسح. إذا كان النص المعروض لا يشبه الأرقام المطبوعة على العلبة (مثلاً رموز <code>&amp;é"</code> بدل <code>123</code>) فالقارئ غير مضبوط على لوحة المفاتيح الفرنسية AZERTY. راجع الفصل 26.</p>
 
 <h3><span class="num">5.6</span>علبة بدون كود</h3>
 <ol class="etapes">
@@ -995,7 +1017,197 @@
 <p>تحت الفروقات قائمة <span class="fr">«Envois non réceptionnés»</span>: الطلبات التي أُرسلت ولم تؤكد الصيدلية الفرعية استلامها، مع عدد الأيام منذ الإرسال في <span class="fr">«Depuis»</span>. إذا طال إرسال، اتصل بالصيدلية الفرعية حتى لا تبقى سلعة في الطريق دون أن يراها أحد.</p>
 
 <!-- ============ 18 ============ -->
-<h2><span class="num">18</span>ضبط قارئ الأكواد<span class="marqueur">@@11@@</span></h2>
+<h2><span class="num">18</span>لوحة القيادة وتخصيصها<span class="marqueur">@@21@@</span></h2>
+<p>لوحة القيادة <span class="fr">«Tableau de bord»</span> هي أول شاشة تظهر بعد الدخول، وهي أول عنصر في القائمة. ترى فيها حال الصيدلية المركزية والصيدليات الفرعية في نظرة واحدة. حساب الصيدلية الفرعية يرى لوحة خاصة بصيدليته فقط.</p>
+<h3><span class="num">18.1</span>اختيار الفترة والصيدلية</h3>
+<ul>
+  <li>في أعلى الشاشة اختر الفترة في <span class="fr">«Période»</span>: <span class="fr">7 jours</span> أو <span class="fr">30 jours</span> (الاختيار المعتاد) أو <span class="fr">3 mois</span> أو <span class="fr">12 mois</span>، أو <span class="fr">«Personnalisée»</span> ثم تاريخ البداية <span class="fr">«Du»</span> والنهاية <span class="fr">«Au»</span>.</li>
+  <li>في المركزية، اختر في <span class="fr">«Pharmacie»</span> صيدلية واحدة، أو <span class="fr">«Toutes les pharmacies»</span> لرؤية المجموع.</li>
+  <li>كل الأرقام والمنحنيات تُحسب من جديد حسب الفترة والصيدلية المختارتين.</li>
+</ul>
+<h3><span class="num">18.2</span>البلوكات</h3>
+<p>اللوحة مكوّنة من بلوكات، لكل بلوك موضوع:</p>
+<table>
+  <tr><th style="width:30%">البلوك</th><th>ما يعرضه</th></tr>
+  <tr><td><span class="fr">Chiffres clés</span></td><td>الأرقام الأساسية: قيمة المخزون المتاح، استهلاك الفترة ومقارنته بالفترة السابقة، المنتجات المنقطعة وتحت العتبة، اللوتات القريبة من انتهاء الصلاحية والمنتهية، الطلبات التي تنتظر، نسبة تلبية الطلبات <span class="fr">(Taux de service)</span>، وما وصل من الموردين.</td></tr>
+  <tr><td><span class="fr">Alertes</span></td><td>أهم التنبيهات الحالية، مع زر <span class="fr">«Voir toutes les alertes»</span> (الفصل 19).</td></tr>
+  <tr><td><span class="fr">Valeur du stock par pharmacie</span></td><td>قيمة مخزون كل صيدلية، مع عدد الانقطاعات وما هو منتهي الصلاحية أو محظور.</td></tr>
+  <tr><td><span class="fr">Évolution des flux</span></td><td>منحنى الصرف، والاستلام من الموردين، والإرسال إلى الصيدليات، بقيمة سعر الشراء، يوماً بيوم أو أسبوعاً بأسبوع أو شهراً بشهر حسب طول الفترة.</td></tr>
+  <tr><td><span class="fr">Consommation par pharmacie</span></td><td>ما صرفته كل صيدلية خلال الفترة.</td></tr>
+  <tr><td><span class="fr">Produits les plus consommés</span></td><td>المنتجات الأكثر استهلاكاً.</td></tr>
+  <tr><td><span class="fr">À réapprovisionner</span></td><td>المنتجات تحت العتبة أو المنقطعة، مع الكمية المقترح طلبها <span class="fr">«À commander»</span>.</td></tr>
+  <tr><td><span class="fr">Péremptions proches</span></td><td>اللوتات التي تنتهي صلاحيتها قريباً، وعدد الأيام المتبقية.</td></tr>
+  <tr><td><span class="fr">Quantités demandées non servies</span></td><td>ما طلبته الصيدليات الفرعية ولم تُلبِّه المركزية، وسببه الغالب.</td></tr>
+  <tr><td><span class="fr">Demandes en cours</span></td><td>الطلبات التي لم تنته بعد.</td></tr>
+</table>
+<div class="encadre astuce">
+  <span class="titre">قراءة المنحنيات</span>
+  <p>مرّر الفأرة على المنحنى لترى قيمة كل تاريخ، أو استعمل سهمي لوحة المفاتيح. وزر <span class="fr">«Afficher les valeurs»</span> يعرض الأرقام نفسها في جدول.</p>
+</div>
+<h3><span class="num">18.3</span>إضافة بلوك أو حذفه أو تغيير ترتيبه</h3>
+<ol class="etapes">
+  <li>اضغط <span class="fr">«Personnaliser»</span> في أعلى اللوحة.</li>
+  <li>لحذف بلوك لا تحتاجه اضغط <span class="fr">«Retirer»</span> بجانبه.</li>
+  <li>لتغيير الترتيب استعمل السهمين: الأعلى يصعد البلوك، والأسفل ينزله.</li>
+  <li>لإضافة بلوك محذوف اضغط <span class="fr">«Ajouter « … »»</span> باسمه. إذا ظهرت <span class="fr">«Tous les blocs sont affichés.»</span> فكل البلوكات معروضة.</li>
+  <li>اضغط <span class="fr">«Enregistrer la disposition»</span>. يحفظ البرنامج هذا الترتيب لحسابك، فيجده كما تركته في كل مرة.</li>
+</ol>
+<p>للرجوع إلى الترتيب الأصلي اضغط <span class="fr">«Disposition par défaut»</span>.</p>
+
+<!-- ============ 19 ============ -->
+<h2><span class="num">19</span>التنبيهات وعتبات التنبيه<span class="marqueur">@@22@@</span></h2>
+<h3><span class="num">19.1</span>شاشة التنبيهات</h3>
+<p>شاشة <span class="fr">«Alertes»</span> تجمع كل ما يحتاج إلى عمل. الرقم بجانبها في القائمة، وعلى الجرس في الشريط العلوي، هو عدد التنبيهات. الضغط على الجرس يفتح هذه الشاشة.</p>
+<table>
+  <tr><th style="width:30%">نوع التنبيه</th><th>متى يظهر</th></tr>
+  <tr><td><span class="fr">Rupture</span></td><td>لم يبق من المنتج شيء متاح في الصيدلية.</td></tr>
+  <tr><td><span class="fr">Sous le seuil</span></td><td>نزل المتاح إلى العتبة الدنيا أو أقل. يذكر التنبيه الكمية المقترح طلبها.</td></tr>
+  <tr><td><span class="fr">Périmé</span></td><td>لوت انتهت صلاحيته وما زال في المخزون.</td></tr>
+  <tr><td><span class="fr">Péremption proche</span></td><td>لوت تنتهي صلاحيته خلال المدة المحددة (90 يوماً في الأصل).</td></tr>
+  <tr><td><span class="fr">Nouvelle demande</span></td><td>طلب من صيدلية فرعية ينتظر المركزية.</td></tr>
+  <tr><td><span class="fr">Transfert non réceptionné</span></td><td>إرسال لم تؤكد الصيدلية الفرعية استلامه بعد المدة المحددة (يومان في الأصل).</td></tr>
+  <tr><td><span class="fr">Écart d’inventaire</span></td><td>جرد صُودق عليه بفروق (يبقى ظاهراً 30 يوماً في الأصل).</td></tr>
+  <tr><td><span class="fr">Stock bloqué</span></td><td>بقي في صيدلية مخزون من لوت محظور (الفصل 23).</td></tr>
+</table>
+<p>لكل تنبيه درجة: <span class="fr">«Critique»</span> (عاجل)، <span class="fr">«À surveiller»</span>، أو <span class="fr">«Information»</span>. يمكنك تصفية القائمة حسب النوع والصيدلية، والضغط على السطر يفتح المنتج أو الطلب المعني.</p>
+<h3><span class="num">19.2</span>عتبات التنبيه</h3>
+<p>في <span class="fr">«Paramètres» ‹ «Seuils d’alerte»</span> (للصيدلي والمسؤول) تضبط لكل منتج في كل صيدلية:</p>
+<ul>
+  <li><span class="fr">«Seuil minimum»</span>: إذا نزل المتاح إلى هذا الحد ظهر التنبيه. القيمة 0 تعني لا تنبيه.</li>
+  <li><span class="fr">«Stock maximum»</span> (اختياري): المستوى الذي تحاول الكمية المقترحة الوصول إليه.</li>
+</ul>
+<ol class="etapes">
+  <li>اختر الصيدلية، وابحث عن المنتج.</li>
+  <li>اضغط على السطر لتفتح نافذة العتبات. ترى فيها المتاح والاستهلاك في آخر 30 يوماً.</li>
+  <li>اكتب العتبة الدنيا وعند الحاجة المخزون الأقصى، ثم احفظ.</li>
+</ol>
+<div class="encadre astuce">
+  <span class="titre">كيف تُحسب الكمية المقترحة</span>
+  <p>الكمية المقترحة هي ما ينقص للوصول إلى المخزون الأقصى. إذا لم يُحدَّد الأقصى، يأخذ البرنامج الأكبر بين ضعف العتبة الدنيا واستهلاك مدة التغطية (14 يوماً في الأصل). المتاح لا يشمل اللوتات المنتهية ولا المحظورة.</p>
+</div>
+<ul>
+  <li>الصيدلية المركزية: إذا لم تضبط لها عتبة هنا، تأخذ العتبة الدنيا المكتوبة في بطاقة المنتج. الزر <span class="fr">«Reprendre le seuil de la fiche»</span> يرجعها إليها.</li>
+  <li>الصيدلية الفرعية: لا عتبة لها إلا للمنتجات المضبوطة هنا.</li>
+  <li>في أسفل الشاشة <span class="fr">«Délais des alertes»</span>: مدد التنبيهات (قرب الصلاحية، الإرسال غير المستلم، فروق الجرد، مدة التغطية). يغيّرها المسؤول وحده.</li>
+</ul>
+
+<!-- ============ 20 ============ -->
+<h2><span class="num">20</span>مخزون كل الصيدليات<span class="marqueur">@@23@@</span></h2>
+<p>شاشة <span class="fr">«Stock des pharmacies»</span> جدول واحد: سطر لكل منتج، وعمود لكل صيدلية فيه الكمية المتاحة، ثم المجموع <span class="fr">«Total disponible»</span> وما هو محجوز <span class="fr">(Réservé)</span> وفي الطريق <span class="fr">(En transit)</span> وفي الحجر <span class="fr">(Quarantaine)</span>.</p>
+<ul>
+  <li>الخانة ذات الخلفية الحمراء: انقطاع. البرتقالية: تحت العتبة.</li>
+  <li>علّم <span class="fr">«Sous le seuil dans au moins une pharmacie»</span> لترى فقط المنتجات الناقصة في صيدلية واحدة على الأقل.</li>
+  <li>الكميات المنتهية الصلاحية والمحظورة تُكتب تحت الرقم ولا تُحسب في المتاح.</li>
+</ul>
+<div class="encadre astuce">
+  <span class="titre">نصيحة</span>
+  <p>قبل تأكيد طلب صيدلية فرعية، انظر هنا: قد تجد المنتج زائداً في صيدلية أخرى.</p>
+</div>
+
+<!-- ============ 21 ============ -->
+<h2><span class="num">21</span>الصرف من الصيدلية الفرعية وإرجاع المصلحة<span class="marqueur">@@24@@</span></h2>
+<p>الصرف <span class="fr">(Sortie)</span> هو ما تسلّمه الصيدلية الفرعية لطبيب أو ممرض أو قابلة أو مريض. كل صرف يُنقص مخزون الصيدلية ويبقى مسجلاً باسم من استلم ولأي مريض.</p>
+<h3><span class="num">21.1</span>قائمة المستخدمين الطبيين</h3>
+<p>في <span class="fr">«Paramètres» ‹ «Personnel»</span> يضيف الصيدلي أو المسؤول الأطباء والممرضين والقابلات: الاسم، اللقب، الفئة، المصلحة، ورقم الممارس إن وُجد. لا يحتاج هؤلاء إلى حساب في البرنامج. الشخص الذي غادر يُعطَّل ولا يُحذف، حتى يبقى تاريخه.</p>
+<h3><span class="num">21.2</span>تسجيل صرف</h3>
+<ol class="etapes">
+  <li>في الصيدلية الفرعية افتح <span class="fr">«Sorties»</span> ثم <span class="fr">«Nouvelle sortie»</span>.</li>
+  <li>في <span class="fr">«Remis à»</span> اختر الفئة، ثم اكتب بعض حروف الاسم في <span class="fr">«Personne»</span> واختر الشخص. لمريض اختر <span class="fr">«Patient»</span>.</li>
+  <li>اكتب اسم المريض <span class="fr">«Nom du patient»</span> ورقم ملفه <span class="fr">«N° de dossier»</span>. إذا لم يكن الصرف لمريض محدد، اكتب الاستعمال في <span class="fr">«Usage prévu»</span>، مثل: عربة العلاج، غرفة العمليات.</li>
+  <li>امسح العلب: كل مسح يضيف وحدة. إذا كان الكود يحمل رقم اللوت، يُصرف ذلك اللوت. يمكنك أيضاً البحث بالاسم في <span class="fr">«Ajouter un produit de votre stock»</span> وتعديل الكمية.</li>
+  <li>اضغط <span class="fr">«Valider la sortie»</span>. يحصل الصرف على رقم ويمكن طباعته.</li>
+</ol>
+<div class="encadre attention">
+  <span class="titre">تنبيه</span>
+  <p>البرنامج يرفض صرف لوت منتهي الصلاحية أو لوت محظور من المركزية، ويرفض صرف أكثر من المخزون.</p>
+</div>
+<h3><span class="num">21.3</span>ما تُرجعه المصلحة</h3>
+<p>إذا أعادت المصلحة جزءاً مما صُرف: افتح الصرف، ثم <span class="fr">«Enregistrer un retour»</span>. اكتب من أعاده، والكمية، والحالة: <span class="fr">«Intact»</span> (سليم) أو <span class="fr">«Ouvert»</span> (مفتوح) أو <span class="fr">«Endommagé»</span> (تالف)، والسبب. السليم وحده يعود إلى مخزون الصيدلية.</p>
+<h3><span class="num">21.4</span>في المركزية</h3>
+<p>شاشة <span class="fr">«Sorties des pharmacies»</span> تعرض صرف كل الصيدليات، مع البحث بالرقم أو الاسم أو المريض أو رقم الملف، والتصفية بالصيدلية والفئة والتاريخ. ولسان <span class="fr">«Totaux par personne»</span> يعطي لكل شخص عدد الصرف والكمية والقيمة، بعد طرح ما أُرجع.</p>
+
+<!-- ============ 22 ============ -->
+<h2><span class="num">22</span>المرتجعات نحو الصيدلية المركزية<span class="marqueur">@@25@@</span></h2>
+<p>ترجع الصيدلية الفرعية إلى المركزية ما انتهت صلاحيته أو قربت، أو استُدعي من الصانع، أو زاد عن الحاجة، أو تلفت علبته، أو وصل خطأً.</p>
+<h3><span class="num">22.1</span>في الصيدلية الفرعية: إرسال مرتجع</h3>
+<ol class="etapes">
+  <li>افتح <span class="fr">«Retours»</span> ثم <span class="fr">«Nouveau retour»</span>.</li>
+  <li>امسح العلب أو ابحث عن اللوت في <span class="fr">«Chercher dans votre stock»</span>. اللوتات المنتهية والمحظورة تُقترح أولاً.</li>
+  <li>لكل لوت: الكمية، الحالة، والسبب.</li>
+  <li>اضغط <span class="fr">«Envoyer à la pharmacie centrale»</span>. تخرج السلعة من مخزونك وتُحسب «في الطريق» إلى أن تقرر المركزية.</li>
+</ol>
+<h3><span class="num">22.2</span>في المركزية: القرار لكل لوت</h3>
+<p>في <span class="fr">«Retours des pharmacies»</span> افتح المرتجع، واختر لكل لوت قراراً، ثم <span class="fr">«Enregistrer les décisions»</span> و<span class="fr">«Confirmer les décisions»</span>:</p>
+<table>
+  <tr><th style="width:24%">القرار</th><th>ماذا يحدث</th></tr>
+  <tr><td><span class="fr">Accepter</span></td><td>يدخل اللوت المخزون المتاح للمركزية. غير ممكن للوت منتهٍ أو محظور أو غير سليم.</td></tr>
+  <tr><td><span class="fr">Quarantaine</span></td><td>يُعزل في الحجر: لا يُرسل ولا يُصرف إلى أن يُحرَّر (الفصل 23).</td></tr>
+  <tr><td><span class="fr">Détruire</span></td><td>يخرج من المخزون نهائياً. يجب كتابة السبب.</td></tr>
+  <tr><td><span class="fr">Refuser</span></td><td>يرجع إلى مخزون الصيدلية الفرعية. يجب كتابة السبب.</td></tr>
+</table>
+
+<!-- ============ 23 ============ -->
+<h2><span class="num">23</span>الحجر واللوتات المحظورة<span class="marqueur">@@26@@</span></h2>
+<p>شاشة <span class="fr">«Quarantaine et lots bloqués»</span> للمركزية. في أعلاها: عدد اللوتات في الحجر وقيمتها، وكم منها منتهٍ، وعدد اللوتات المحظورة.</p>
+<h3><span class="num">23.1</span>الحجر</h3>
+<p>الكمية في الحجر خارج المخزون المتاح. تصل إليه من قرار مرتجع، أو بعزل كمية من مخزون المركزية من بطاقة المخزون. في لسان <span class="fr">«En quarantaine»</span> لكل سطر زران:</p>
+<ul>
+  <li><span class="fr">«Libérer»</span>: ترجع الكمية إلى المخزون المتاح. غير ممكن للوت منتهٍ، ولا للوت محظور قبل رفع الحظر.</li>
+  <li><span class="fr">«Détruire»</span>: تخرج الكمية نهائياً، ولا يمكن التراجع.</li>
+</ul>
+<h3><span class="num">23.2</span>حظر لوت</h3>
+<p>عند استدعاء لوت من الصانع، أو الشك في جودته، افتح بطاقة مخزون المنتج واضغط <span class="fr">«Bloquer le lot»</span> واكتب السبب. لا يُقترح اللوت المحظور بعد ذلك للإرسال ولا للصرف في أي صيدلية. ويمكنك أيضاً عزل كميته الموجودة في المركزية في الحجر في الخطوة نفسها.</p>
+<ul>
+  <li>لسان <span class="fr">«Lots bloqués»</span> يعرض أين بقي مخزون كل لوت محظور: المركزية، الصيدليات، في الطريق، الحجر. ما بقي في الصيدليات يظهر بالأحمر: يمكنها إرجاعه بمرتجع (الفصل 22).</li>
+  <li><span class="fr">«Débloquer»</span> يرفع الحظر. ما في الحجر يبقى فيه إلى أن يُحرَّر.</li>
+  <li>لسان <span class="fr">«Historique»</span> يسجل كل عزل وتحرير وإتلاف، مع التاريخ ومن قام به.</li>
+</ul>
+
+<!-- ============ 24 ============ -->
+<h2><span class="num">24</span>الجرد<span class="marqueur">@@27@@</span></h2>
+<p>الجرد <span class="fr">(Inventaire)</span> يقارن ما يوجد فعلاً في الرفوف بما يسجله البرنامج، لوتاً بلوت. تعدّ كل صيدلية مخزونها، والمركزية تصادق على الفروق.</p>
+<h3><span class="num">24.1</span>فتح جرد</h3>
+<ol class="etapes">
+  <li>في <span class="fr">«Inventaires»</span> اضغط <span class="fr">«Nouvel inventaire»</span>.</li>
+  <li>اختر النطاق: <span class="fr">«Tout le stock»</span>، أو فئة واحدة لجرد دوري.</li>
+  <li>علّم <span class="fr">«Comptage à l'aveugle»</span> إذا أردت إخفاء الكميات المتوقعة عن العادّين إلى المصادقة.</li>
+  <li>اضغط <span class="fr">«Ouvrir l'inventaire»</span>. يأخذ البرنامج صورة المخزون في تلك اللحظة: كل لوت يصبح سطراً للعدّ.</li>
+</ol>
+<h3><span class="num">24.2</span>العدّ</h3>
+<ul>
+  <li><span class="fr">«Imprimer la feuille de comptage»</span> يطبع ورقة للعدّ باليد.</li>
+  <li><span class="fr">«Compter au scanner»</span>: كل مسح يضيف وحدة أو علبة (حسب الاختيار في <span class="fr">«Chaque lecture compte»</span>) إلى اللوت المعني. إذا كان للمنتج عدة لوتات، امسح كود DataMatrix أو اكتب الكمية في السطر الصحيح.</li>
+  <li>أو اكتب الكمية المعدودة مباشرة في عمود <span class="fr">«Compté»</span>.</li>
+  <li>لوت وجدته في الرف وليس في القائمة: أضفه من <span class="fr">«Ajouter un lot trouvé en rayon»</span>.</li>
+  <li>لكل فرق اختر السبب: كسر، منتهٍ أُتلف، خطأ في الصرف، خطأ في الاستلام، ضياع أو سرقة، خطأ في الترتيب.</li>
+  <li>اللوتات التي لم تجدها: <span class="fr">«Mettre à zéro les … lots restants»</span> يسجلها 0.</li>
+</ul>
+<h3><span class="num">24.3</span>الإرسال والمصادقة</h3>
+<ol class="etapes">
+  <li>عند الانتهاء اضغط <span class="fr">«Soumettre»</span>. لا يمكن تعديل العدّ بعد ذلك.</li>
+  <li>في المركزية يراجع الصيدلي الفروق: النواقص <span class="fr">(Manquants)</span> والزوائد <span class="fr">(Excédents)</span> وقيمتها.</li>
+  <li>إذا كان شيء يحتاج إلى إعادة عدّ: <span class="fr">«Renvoyer au comptage»</span> مع رسالة يراها العادّ.</li>
+  <li>وإلا: <span class="fr">«Valider et régulariser»</span>. يُعدَّل المخزون حسب الكميات المعدودة، وتُسجل كل تسوية في الحركات. هذه العملية نهائية.</li>
+</ol>
+<p>حالات الجرد: <span class="fr">«En cours»</span> (العدّ جارٍ)، <span class="fr">«Soumis»</span> (ينتظر المصادقة)، <span class="fr">«Validé»</span>، <span class="fr">«Annulé»</span>.</p>
+
+<!-- ============ 25 ============ -->
+<h2><span class="num">25</span>سجل التدقيق<span class="marqueur">@@28@@</span></h2>
+<p>في <span class="fr">«Paramètres» ‹ «Journal d’audit»</span> (للصيدلي والمسؤول) تجد كل عملية مهمة: من قام بها، ومتى، وعلى أي وثيقة، وما الذي تغيّر.</p>
+<ul>
+  <li>طلبات الصيدليات: الإنشاء، التعديل، الإرسال، المصادقة بالكميات المطلوبة والممنوحة، الرفض وسببه، الإرسال، الاستلام، معالجة الفروق.</li>
+  <li>المشتريات: سندات الطلب واختيار المورد، والاستلام من المورد.</li>
+  <li>البطاقات: المنتجات، الموردون والأسعار، المصالح والوحدات، المؤسسة، والحسابات (دون كلمات المرور أبداً).</li>
+  <li>الصرف والمرتجعات والحجر والجرد.</li>
+</ul>
+<p>التعديلات تُعرض <span class="fr">«Avant»</span> و<span class="fr">«Après»</span> جنباً إلى جنب. ابحث بالكلمات، أو صفِّ حسب نوع الوثيقة والعملية والمستخدم والتاريخ، و<span class="fr">«Effacer les filtres»</span> يعيد كل شيء. الضغط على المرجع يفتح الوثيقة.</p>
+<div class="encadre attention">
+  <span class="titre">تنبيه</span>
+  <p>السجل لا يُعدَّل ولا يُحذف، ولا حتى من المسؤول.</p>
+</div>
+
+<!-- ============ 26 ============ -->
+<h2><span class="num">26</span>ضبط قارئ الأكواد<span class="marqueur">@@11@@</span></h2>
 <p>يعمل القارئ كلوحة مفاتيح: يكتب الكود في الخانة المفتوحة ثم يضغط <span class="fr">Entrée</span>. يُضبط مرة واحدة بمسح أكواد الإعداد الموجودة في دليل القارئ.</p>
 <table>
   <tr><th style="width:28%">الإعداد</th><th>القيمة المطلوبة</th></tr>
@@ -1017,14 +1229,14 @@
   <p>بعض المستلزمات الطبية تحمل كودين HIBC: كود المنتج، وكود ثانٍ للوت والصلاحية. امسح كود المنتج أولاً ثم الكود الثاني. إذا ظهرت الرسالة <span class="fr long">«Ce code ne contient que le lot et la péremption…»</span> فقد مسحت الكود الثاني قبل الأول.</p>
 </div>
 
-<!-- ============ 19 ============ -->
-<h2><span class="num">19</span>مشاكل شائعة وحلولها<span class="marqueur">@@13@@</span></h2>
+<!-- ============ 27 ============ -->
+<h2><span class="num">27</span>مشاكل شائعة وحلولها<span class="marqueur">@@13@@</span></h2>
 <table>
   <tr><th style="width:36%">ما تراه</th><th style="width:24%">السبب</th><th>الحل</th></tr>
   <tr><td><span class="fr long">«Nom d'utilisateur ou mot de passe incorrect.»</span></td><td>خطأ في الكتابة.</td><td>تحقق من الأحرف الكبيرة والصغيرة. المسؤول يستطيع تعيين كلمة مرور جديدة.</td></tr>
   <tr><td><span class="fr long">«Votre session a expiré.»</span></td><td>مرت 10 ساعات منذ الدخول.</td><td>ادخل من جديد. الاستلام الجاري محفوظ (5.8).</td></tr>
   <tr><td><span class="fr long">«Votre rôle ne permet pas cette action.»</span> أو زر غير ظاهر</td><td>دورك لا يسمح بهذه العملية.</td><td>اطلب من الصيدلي أو المسؤول.</td></tr>
-  <tr><td><span class="fr">«Code non reconnu»</span></td><td>مسح ناقص، أو قارئ غير مضبوط.</td><td>أعد المسح. إن تكرر بأحرف غريبة راجع الفصل 18.</td></tr>
+  <tr><td><span class="fr">«Code non reconnu»</span></td><td>مسح ناقص، أو قارئ غير مضبوط.</td><td>أعد المسح. إن تكرر بأحرف غريبة راجع الفصل 26.</td></tr>
   <tr><td>نافذة <span class="fr">«Code-barres inconnu»</span></td><td>كود لم يُربط بأي منتج.</td><td>اربطه بالمنتج مرة واحدة (5.4).</td></tr>
   <tr><td><span class="fr long">«Ce code-barres est déjà rattaché à un autre produit.»</span></td><td>الكود مربوط بمنتج آخر.</td><td>تحقق من المنتج الصحيح، وأزل الكود من البطاقة الخاطئة (8.2).</td></tr>
   <tr><td><span class="fr long">«Ce lot est déjà enregistré avec une autre date de péremption.»</span></td><td>نفس اللوت بتاريخ مختلف.</td><td>تحقق من التاريخ على العلبة. إن كان مختلفاً فعلاً فأبلغ الصيدلي.</td></tr>

@@ -12,6 +12,7 @@ import { useErrorMessage } from '../../components/useErrorMessage'
 import { quantiteLisible, uniteAuPluriel } from '../achats/quantites'
 import {
   annulerDemande,
+  chargerSuggestions,
   CLES_DEMANDES,
   creerDemande,
   envoyerDemande,
@@ -32,6 +33,9 @@ type LigneSaisie = {
   uniteBase: string
   unitesParBoite: number
   stockCentral: number
+  /** Connus seulement pour un produit choisi dans cette saisie (pas pour un brouillon rouvert). */
+  stockPharmacie?: number | null
+  seuilMin?: number | null
   quantite: number
 }
 
@@ -63,6 +67,7 @@ export default function DemandeEditeur({ demande }: { demande?: DemandeDto }) {
   const [erreur, setErreur] = useState<unknown>(null)
   const [envoi, setEnvoi] = useState(false)
   const [annulation, setAnnulation] = useState(false)
+  const [suggestion, setSuggestion] = useState(false)
   // Champ quantité à rendre actif après un choix de produit (le compteur relance l'effet pour le même produit).
   const [focus, setFocus] = useState<{ produitId: number; n: number } | null>(null)
   const champs = useRef(new Map<number, HTMLInputElement>())
@@ -73,23 +78,41 @@ export default function DemandeEditeur({ demande }: { demande?: DemandeDto }) {
     if (focus) champs.current.get(focus.produitId)?.focus()
   }, [focus])
 
+  const versLigne = (p: ProduitDemandableDto, quantite: number): LigneSaisie => ({
+    produitId: p.produitId,
+    code: p.code,
+    nom: p.nom,
+    formeDosage: p.formeDosage,
+    uniteBase: p.uniteBase,
+    unitesParBoite: p.unitesParBoite,
+    stockCentral: p.quantiteCentrale,
+    stockPharmacie: p.quantitePharmacie,
+    seuilMin: p.seuilMin,
+    quantite,
+  })
+
   function ajouter(p: ProduitDemandableDto) {
-    if (!lignes.some((l) => l.produitId === p.produitId)) {
-      setLignes([
-        ...lignes,
-        {
-          produitId: p.produitId,
-          code: p.code,
-          nom: p.nom,
-          formeDosage: p.formeDosage,
-          uniteBase: p.uniteBase,
-          unitesParBoite: p.unitesParBoite,
-          stockCentral: p.quantiteCentrale,
-          quantite: Number.NaN,
-        },
-      ])
-    }
+    if (!lignes.some((l) => l.produitId === p.produitId)) setLignes([...lignes, versLigne(p, Number.NaN)])
     setFocus((f) => ({ produitId: p.produitId, n: (f?.n ?? 0) + 1 }))
+  }
+
+  /** Ajoute les produits sous leur seuil avec la quantité suggérée ; les lignes déjà saisies restent telles quelles. */
+  async function ajouterSuggestions() {
+    setSuggestion(true)
+    try {
+      const suggeres = await chargerSuggestions()
+      const nouveaux = suggeres.filter((p) => !lignes.some((l) => l.produitId === p.produitId))
+      setLignes((actuelles) => [
+        ...actuelles,
+        ...nouveaux.map((p) => versLigne(p, p.quantiteSuggeree && p.quantiteSuggeree > 0 ? p.quantiteSuggeree : Number.NaN)),
+      ])
+      if (nouveaux.length === 0) toast.succes(t('demandes.editeur.aucuneSuggestion'))
+      else toast.succes(t('demandes.editeur.suggestionsAjoutees', { count: nouveaux.length }))
+    } catch (err) {
+      toast.erreur(message(err))
+    } finally {
+      setSuggestion(false)
+    }
   }
 
   const modifier = (produitId: number, quantite: number) =>
@@ -202,7 +225,15 @@ export default function DemandeEditeur({ demande }: { demande?: DemandeDto }) {
           <h2 id="demande-produits">{t('demandes.editeur.produits')}</h2>
           {lignes.length > 0 && <span className="muet">{t('demandes.editeur.resume', { count: lignes.length })}</span>}
         </div>
-        <ChoixProduitDemande onChoisir={ajouter} />
+        <div className="demande-ajout">
+          <ChoixProduitDemande onChoisir={ajouter} />
+          <div className="demande-suggestions">
+            <Button onClick={ajouterSuggestions} disabled={suggestion || envoi}>
+              {t('demandes.editeur.ajouterSousSeuil')}
+            </Button>
+            <span className="sous-texte">{t('demandes.editeur.ajouterSousSeuilAide')}</span>
+          </div>
+        </div>
         {lignes.length === 0 ? (
           <div className="table-vide">
             <EmptyState titre={t('demandes.editeur.vide')} texte={t('demandes.editeur.videTexte')} />
@@ -235,6 +266,13 @@ export default function DemandeEditeur({ demande }: { demande?: DemandeDto }) {
                             <span className="code">{l.code}</span>
                             {l.formeDosage ? `, ${l.formeDosage}` : ''}
                           </span>
+                          {l.stockPharmacie != null && (
+                            <span className={l.seuilMin != null && l.stockPharmacie <= l.seuilMin ? 'sous-texte alerte' : 'sous-texte'}>
+                              {l.seuilMin != null && l.seuilMin > 0
+                                ? t('demandes.editeur.monStockSeuil', { quantite: lisible(l.stockPharmacie), seuil: lisible(l.seuilMin) })
+                                : t('demandes.editeur.monStock', { quantite: lisible(l.stockPharmacie) })}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td>

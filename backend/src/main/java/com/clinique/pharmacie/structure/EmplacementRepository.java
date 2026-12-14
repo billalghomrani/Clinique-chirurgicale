@@ -24,4 +24,10 @@ public interface EmplacementRepository extends JpaRepository<Emplacement, Long> 
         return findFirstByType(EmplacementType.TRANSIT)
                 .orElseThrow(() -> new IllegalStateException("Emplacement En transit absent"));
     }
+
+    /** L'emplacement « Quarantaine » (créé par la migration V14, toujours présent). */
+    default Emplacement quarantaine() {
+        return findFirstByType(EmplacementType.QUARANTAINE)
+                .orElseThrow(() -> new IllegalStateException("Emplacement Quarantaine absent"));
+    }
 }

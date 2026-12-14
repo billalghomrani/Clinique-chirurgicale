@@ -59,6 +59,22 @@ export default function TableMouvements({ mouvements, sansProduit, satellite }: 
                     {t('mouvements.voirDemande')}
                   </Link>
                 )}
+                {m.documentType === 'SORTIE' && m.documentId != null && (
+                  <Link to={satellite ? `/sorties/${m.documentId}` : `/sorties-pharmacies/${m.documentId}`}>
+                    {t('mouvements.voirSortie')}
+                  </Link>
+                )}
+                {m.documentType === 'RETOUR' && m.documentId != null && (
+                  <Link to={satellite ? `/retours/${m.documentId}` : `/retours-pharmacies/${m.documentId}`}>
+                    {t('mouvements.voirRetour')}
+                  </Link>
+                )}
+                {m.documentType === 'INVENTAIRE' && m.documentId != null && (
+                  <Link to={`/inventaires/${m.documentId}`}>{t('mouvements.voirInventaire')}</Link>
+                )}
+                {m.documentType === 'QUARANTAINE' && !satellite && (
+                  <Link to="/quarantaine">{t('mouvements.voirQuarantaine')}</Link>
+                )}
               </td>
             </tr>
           ))}

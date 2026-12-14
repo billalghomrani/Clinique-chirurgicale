@@ -19,11 +19,13 @@ public final class StockDtos {
 
     /** Un lot présent dans un emplacement donné (« Ma pharmacie »). */
     public record LotEmplacementResponse(long produitId, String produitCode, String produitNom, String uniteBase,
-            int unitesParBoite, long lotId, String numeroLot, LocalDate datePeremption, int quantite) {
+            int unitesParBoite, long lotId, String numeroLot, LocalDate datePeremption, int quantite,
+            String formeDosage, boolean bloque) {
     }
 
     public record StockLotResponse(long lotId, String numeroLot, LocalDate datePeremption, long emplacementId,
-            String emplacementNom, EmplacementType emplacementType, int quantite, BigDecimal prixAchatUnitaire) {
+            String emplacementNom, EmplacementType emplacementType, int quantite, BigDecimal prixAchatUnitaire,
+            boolean bloque, String motifBlocage) {
     }
 
     public record MouvementResponse(long id, OffsetDateTime date, MouvementType type, long produitId,

@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.clinique.pharmacie.audit.AuditService;
 import com.clinique.pharmacie.common.BusinessException;
 import com.clinique.pharmacie.common.NotFoundException;
 import com.clinique.pharmacie.demande.DemandeDtos.DemandeResponse;
@@ -49,10 +50,11 @@ public class ExpeditionService {
     private final AppUserRepository utilisateurs;
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final AuditService audit;
 
     ExpeditionService(DemandeService demandes, DemandeRepository repository, LigneEnvoiRepository envois,
             LotRepository lots, StockService stock, EmplacementRepository emplacements,
-            AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock) {
+            AppUserRepository utilisateurs, JdbcClient jdbc, Clock clock, AuditService audit) {
         this.demandes = demandes;
         this.repository = repository;
         this.envois = envois;
@@ -62,6 +64,7 @@ public class ExpeditionService {
         this.utilisateurs = utilisateurs;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Transactional
@@ -98,6 +101,10 @@ public class ExpeditionService {
             if (lot.getDatePeremption().isBefore(aujourdhui)) {
                 throw new BusinessException(HttpStatus.CONFLICT, "LOT_PERIME",
                         "Le lot " + lot.getNumero() + " de " + ligne.getProduit().getNom() + " est périmé");
+            }
+            if (lot.isBloque()) {
+                throw new BusinessException(HttpStatus.CONFLICT, "LOT_BLOQUE",
+                        "Le lot " + lot.getNumero() + " de " + ligne.getProduit().getNom() + " est bloqué");
             }
             if (!paires.add(List.of(ligne.getId(), lot.getId()))) {
                 throw new BusinessException(HttpStatus.BAD_REQUEST, "LIGNES_EN_DOUBLE",
@@ -136,6 +143,11 @@ public class ExpeditionService {
         }
         d.expedier(utilisateurs.getReferenceById(u.id()), Instant.now(clock));
         repository.flush();
+        audit.journaliser(u.id(), "EXPEDITION_DEMANDE", DemandeService.DOCUMENT, id, d.getNumero(),
+                req.lignes().stream()
+                        .map(l -> lignes.get(l.ligneDemandeId()).getProduit().getNom() + " lot "
+                                + lotsParId.get(l.lotId()).getNumero() + " × " + l.quantite())
+                        .collect(Collectors.joining(" ; ")));
         return demandes.detail(id, u);
     }
 
@@ -193,6 +205,14 @@ public class ExpeditionService {
         }
         d.recevoir(utilisateurs.getReferenceById(u.id()), Instant.now(clock), ecart);
         repository.flush();
+        audit.journaliser(u.id(), "RECEPTION_DEMANDE", DemandeService.DOCUMENT, id, d.getNumero(),
+                lignes.stream()
+                        .map(e -> e.getLigneDemande().getProduit().getNom() + " lot " + e.getLot().getNumero()
+                                + " : envoyé " + e.getQuantiteEnvoyee() + ", reçu " + e.getQuantiteRecue()
+                                + (e.getMotif() == null ? ""
+                                        : " (" + e.getMotif() + (e.getMotifTexte() == null ? "" : " – "
+                                                + e.getMotifTexte()) + ")"))
+                        .collect(Collectors.joining(" ; ")));
         return demandes.detail(id, u);
     }
 
@@ -228,6 +248,9 @@ public class ExpeditionService {
         stock.enregistrer(mouvement, u.id());
         Instant maintenant = Instant.now(clock);
         e.traiter(req.traitement(), motif, utilisateurs.getReferenceById(u.id()), maintenant);
+        audit.journaliser(u.id(), "TRAITEMENT_ECART", DemandeService.DOCUMENT, d.getId(), d.getNumero(),
+                e.getLigneDemande().getProduit().getNom() + " lot " + e.getLot().getNumero() + " : " + ecart
+                        + " manquant(s), " + req.traitement() + (motif == null ? "" : " – " + motif));
         if (envois.findDetailByDemandeId(d.getId()).stream().noneMatch(LigneEnvoi::ecartATraiter)) {
             d.cloturer(maintenant);
         }
